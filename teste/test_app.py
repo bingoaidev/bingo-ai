@@ -847,6 +847,16 @@ async def test_pwa_imagini_optimizate(pg, ctx):
     return {"index_html_octeti": len(html), "original_octeti": (RADACINA / "BINGO_v07_telefon.html").stat().st_size}
 
 
+async def test_pwa_instalabila_dupa_chrome(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    cdp = await ctx.new_cdp_session(pg)
+    r = await cdp.send("Page.getInstallabilityErrors")
+    erori = [e["errorId"] for e in r["installabilityErrors"]]
+    verifica(not erori, f"erori de instalare: {erori}")
+    return {"erori_instalare": erori}
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -867,7 +877,7 @@ TESTE = [
     test_pwa_service_worker_si_cache, test_pwa_offline_dupa_prima_incarcare, test_pwa_offline_ai_si_cautare_fara_simulare,
     test_pwa_la_radacina_worker_api_fara_cache, test_pwa_control_fara_service_worker_offline_esueaza,
     test_pwa_actualizare_controlata_fara_pierderea_datelor, test_pwa_versiune_raportata,
-    test_pwa_mascota_intro_identica_vizual, test_pwa_imagini_optimizate,
+    test_pwa_mascota_intro_identica_vizual, test_pwa_imagini_optimizate, test_pwa_instalabila_dupa_chrome,
 ]
 
 if __name__ == "__main__":

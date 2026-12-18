@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 55,
-  "trecute": 55,
+  "total": 56,
+  "trecute": 56,
   "esuate": 0
  },
  "teste": {
@@ -41,7 +41,7 @@
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.2
+   "durata_s": 5.1
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -53,7 +53,7 @@
   },
   "test_localstorage_indisponibil": {
    "stare": "TRECUT",
-   "durata_s": 5.0
+   "durata_s": 5.1
   },
   "test_cota_depasita": {
    "stare": "TRECUT",
@@ -96,11 +96,11 @@
   "test_regresie_cautare_google": {
    "stare": "TRECUT",
    "url": "https://www.google.com/search?q=Dacia%20Logan%202015%20filtru%20ulei%20piese%20auto",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_chat_contract_xp_xss": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
@@ -108,7 +108,7 @@
   },
   "test_regresie_export": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_design_identic": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.4
+   "durata_s": 2.5
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -135,11 +135,11 @@
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_android_enter_cautare_piese": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_android_atribute": {
    "stare": "TRECUT",
@@ -168,7 +168,7 @@
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
@@ -186,7 +186,7 @@
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
@@ -208,7 +208,7 @@
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
@@ -227,11 +227,11 @@
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_service_worker_si_cache": {
    "stare": "TRECUT",
@@ -284,7 +284,7 @@
   "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
    "stare": "TRECUT",
    "date_pastrate_octeti": 402,
-   "durata_s": 1.5
+   "durata_s": 1.4
   },
   "test_pwa_versiune_raportata": {
    "stare": "TRECUT",
@@ -304,12 +304,17 @@
     "diferenta_medie": 0.091,
     "pixeli_diferiti_vizibil_%": 0.001
    },
-   "durata_s": 5.4
+   "durata_s": 5.3
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
    "index_html_octeti": 24260,
    "original_octeti": 889551,
+   "durata_s": 0.2
+  },
+  "test_pwa_instalabila_dupa_chrome": {
+   "stare": "TRECUT",
+   "erori_instalare": [],
    "durata_s": 0.2
   }
  }
