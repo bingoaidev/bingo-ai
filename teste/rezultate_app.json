@@ -1,14 +1,14 @@
 {
  "rezumat": {
-  "total": 39,
-  "trecute": 39,
+  "total": 43,
+  "trecute": 43,
   "esuate": 0
  },
  "teste": {
   "test_date_corupte_fara_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat (bingo06_corupt).",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_date_corupte_restaurate_din_backup": {
    "stare": "TRECUT",
@@ -87,7 +87,7 @@
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -96,11 +96,11 @@
   "test_regresie_cautare_google": {
    "stare": "TRECUT",
    "url": "https://www.google.com/search?q=Dacia%20Logan%202015%20filtru%20ulei%20piese%20auto",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_chat_contract_xp_xss": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.4
+   "durata_s": 2.5
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -143,7 +143,7 @@
   },
   "test_android_atribute": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_chat_fara_cereri_simultane": {
    "stare": "TRECUT",
@@ -176,7 +176,7 @@
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_e2e_interfata_cu_worker_real": {
    "stare": "TRECUT",
@@ -201,6 +201,23 @@
    "stare": "TRECUT",
    "octeti": 278,
    "durata_s": 0.3
+  },
+  "test_import_instantaneu_si_anulare": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_import_anulare_refuzata_nu_modifica": {
+   "stare": "TRECUT",
+   "durata_s": 0.6
+  },
+  "test_import_pastreaza_codul_de_acces": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_dimensiune_maxima_date": {
+   "stare": "TRECUT",
+   "caractere_cheie_plus_backup": 307116,
+   "durata_s": 0.6
   }
  }
 }

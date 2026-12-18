@@ -548,6 +548,52 @@ async def test_compatibilitate_inversa_cu_originalul(pg, ctx):
     return {"octeti": len(salvat)}
 
 
+async def test_import_instantaneu_si_anulare(pg, ctx):
+    await seteaza(pg, date={**DATE_V07, "schema": 1})
+    verifica(await pg.is_hidden("#undoImport"), "butonul de anulare apare fără import")
+    await _import(pg, json.dumps({**DATE_V07, "car": {"make": "BMW", "model": "X3", "year": "2020", "km": "50000"}}))
+    verifica((await stocat(pg, "bingo06_inainte_import"))["car"]["make"] == "Dacia", "instantaneul lipsește")
+    verifica(await pg.is_visible("#undoImport") and "Anulează importul" in await pg.text_content("#settingsStatus"), "anularea nu este oferită")
+    pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
+    await pg.click("#undoImport")
+    await pg.wait_for_function("document.getElementById('settingsStatus').textContent.includes('restaurate')", timeout=5000)
+    verifica("Dacia" in await pg.text_content("#car") and (await stocat(pg))["car"]["make"] == "Dacia", "datele nu au fost restaurate")
+    verifica(await pg.is_hidden("#undoImport") and await stocat(pg, "bingo06_inainte_import") is None, "instantaneul nu a fost eliminat")
+
+
+async def test_import_anulare_refuzata_nu_modifica(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await _import(pg, json.dumps({**DATE_V07, "name": "Nou"}))
+    pg.once("dialog", lambda d: asyncio.ensure_future(d.dismiss()))
+    await pg.click("#undoImport"); await pg.wait_for_timeout(300)
+    verifica((await stocat(pg))["name"] == "Nou" and await pg.is_visible("#undoImport"), "refuzul a modificat datele")
+
+
+async def test_import_pastreaza_codul_de_acces(pg, ctx):
+    await seteaza(pg, date={**DATE_V07, "token": "cod-secret"})
+    await _import(pg, json.dumps({**DATE_V07, "name": "Din export"}))  # exportul nu conține token
+    d = await stocat(pg)
+    verifica(d["name"] == "Din export" and d.get("token") == "cod-secret", f"codul de acces s-a pierdut: {d.get('token')!r}")
+
+
+async def test_dimensiune_maxima_date(pg, ctx):
+    mesaj = "Întreținere șasiu – ăâîșț " * 160  # ~4000 caractere, cu diacritice
+    chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": mesaj} for i in range(40)]
+    await seteaza(pg, date={**DATE_V07, "chat": chat})
+    await pg.route(AI, lambda r: ai_ok(r, "ok"))
+    await pg.fill("#msg", "încă unul"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.getElementById('msg').value === '' && !document.querySelector('#chatForm button').disabled", timeout=10000)
+    await pg.wait_for_timeout(200)
+    marime = await pg.evaluate("localStorage.getItem('bingo06').length + localStorage.getItem('bingo06_backup').length")
+    d = await stocat(pg)
+    verifica(len(d["chat"]) == 40 and d["chat"][-1]["content"] == "ok", "istoricul nu este limitat corect")
+    verifica(await pg.is_hidden("#notice"), "aviz de stocare la dimensiunea maximă")
+    verifica(marime < 1_000_000, f"date prea mari: {marime} caractere")
+    await pg.reload()
+    verifica(await pg.locator("#chat .bubble").count() == 41, "istoricul nu a fost reîncărcat")
+    return {"caractere_cheie_plus_backup": marime}
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -562,7 +608,8 @@ TESTE = [
     test_chat_fara_cereri_simultane, test_chat_timeout_30s, test_chat_erori_in_romana, test_chat_cod_acces_si_export,
     test_chat_istoric_trimis_limitat, test_chat_adresa_automata_workers_dev, test_e2e_interfata_cu_worker_real,
     test_schema_migrare_din_v07, test_schema_invalida_tratata_ca_v07, test_schema_versiune_mai_noua_pastrata,
-    test_compatibilitate_inversa_cu_originalul,
+    test_compatibilitate_inversa_cu_originalul, test_import_instantaneu_si_anulare,
+    test_import_anulare_refuzata_nu_modifica, test_import_pastreaza_codul_de_acces, test_dimensiune_maxima_date,
 ]
 
 if __name__ == "__main__":
