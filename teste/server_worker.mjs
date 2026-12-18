@@ -40,7 +40,9 @@ http
     if (!fisier.startsWith(path.join(RAD, "app"))) return res.writeHead(403).end();
     try {
       const date = await readFile(fisier);
-      res.writeHead(200, { "Content-Type": fisier.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
+      const tipuri = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json",
+        ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
+      res.writeHead(200, { "Content-Type": tipuri[path.extname(fisier)] || "application/octet-stream" });
       res.end(date);
     } catch {
       res.writeHead(404).end();

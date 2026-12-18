@@ -636,6 +636,119 @@ async def test_pwa_etichete_head(pg, ctx):
     verifica(r == {"m": True, "t": "#147f91", "a": True, "i": True}, str(r))
 
 
+async def _sw_activ(pg):
+    await pg.evaluate("navigator.serviceWorker.ready.then(() => true)")
+    await pg.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
+    return await pg.evaluate("""async () => { const k = await caches.keys(); const c = await caches.open(k.find(x => x.startsWith('bingo-shell-')));
+        return {chei: k, fisiere: (await c.keys()).map(r => new URL(r.url).pathname)}; }""")
+
+
+async def test_pwa_service_worker_si_cache(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    st = await _sw_activ(pg)
+    verifica(st["chei"] == ["bingo-shell-0.7.1"], f"cache-uri: {st['chei']}")
+    for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png"]:
+        verifica(f in st["fisiere"], f"{f} lipsește din cache")
+    verifica(await pg.is_hidden("#update"), "anunț de actualizare la prima instalare")
+    return st
+
+
+DATE_COMPLETE = {**DATE_V07, "schema": 1, "token": "cod-local",
+                 "chat": [{"role": "user", "content": "Când schimb uleiul?"}, {"role": "assistant", "content": "La 125000 km."}]}
+
+
+async def test_pwa_offline_dupa_prima_incarcare(pg, ctx):
+    await seteaza(pg, date=DATE_COMPLETE)
+    await _sw_activ(pg)
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        verifica(await pg.is_visible("#app") and "Dacia" in await pg.text_content("#car"), "aplicația nu pornește offline")
+        verifica(await pg.locator("#chat .bubble").count() == 3 and "125000" in await pg.text_content("#chat"), "istoricul lipsește offline")
+        await pg.click("nav >> text=Documente")
+        verifica([await pg.input_value(f"#{k}") for k in ["rca", "itp", "rov"]] == ["2027-01-15", "2026-12-30", "2027-03-01"], "documente lipsă")
+        await pg.click("nav >> text=Întreținere")
+        verifica(await pg.input_value("#oil") == "110000" and "125.000" in await pg.text_content("#nextOil"), "întreținere lipsă")
+        await pg.fill("#oil", "112000"); await pg.dispatch_event("#oil", "change")
+        await pg.click("text=Setări")
+        verifica(await pg.input_value("#agentName") == "Max" and await pg.input_value("#token") == "cod-local", "setări lipsă")
+        await pg.click("text=Editează profilul mașinii")
+        verifica(await pg.input_value("#make") == "Dacia", "profilul nu se poate edita offline")
+        await pg.reload()  # modificarea făcută offline rămâne
+        verifica((await stocat(pg))["oil"] == "112000" and "Dacia" in await pg.text_content("#car"), "modificarea offline s-a pierdut")
+    finally:
+        await ctx.set_offline(False)
+
+
+async def test_pwa_offline_ai_si_cautare_fara_simulare(pg, ctx):
+    cereri = []
+
+    async def h(route):
+        cereri.append(1); await ai_ok(route, "răspuns real de la server")
+    await pg.route(AI, h)
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    ferestre = []
+    ctx.on("page", lambda p: ferestre.append(p))
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+        t = await pg.locator("#chat .bubble").last.text_content()
+        verifica(t.startswith("Ești offline") and cereri == [] and await pg.text_content("#xp") == "30", f"offline: {t!r}, cereri {len(cereri)}")
+        await pg.click("nav >> text=Piese auto"); await pg.fill("#partQuery", "filtru"); await pg.press("#partQuery", "Enter")
+        verifica("conexiune" in await pg.text_content("#partStatus") and not ferestre, "căutarea a pornit fără internet")
+    finally:
+        await ctx.set_offline(False)
+    await pg.click("nav >> text=Asistent")
+    await pg.fill("#msg", "acum online"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelector('#chat .bubble:last-child')?.textContent === 'răspuns real de la server'", timeout=10000)
+    verifica(cereri == [1], f"cereri online: {len(cereri)}")
+    await pg.click("nav >> text=Piese auto")
+    async with ctx.expect_page(timeout=10000) as nou:
+        await pg.press("#partQuery", "Enter")
+    verifica("google.com/search" in (await nou.value).url, "căutarea online nu s-a deschis")
+
+
+async def test_pwa_la_radacina_worker_api_fara_cache(pg, ctx):
+    proc = await asyncio.create_subprocess_exec("node", str(RADACINA / "teste" / "server_worker.mjs"), "8788",
+                                                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    try:
+        await asyncio.wait_for(proc.stdout.readline(), 15)
+        url = "http://127.0.0.1:8788/"
+        await pg.goto(url)
+        await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": "/api/chat"})
+        await pg.goto(url)
+        st = await _sw_activ(pg)
+        for i, m in enumerate(["unu", "doi"]):
+            await pg.fill("#msg", m); await pg.press("#msg", "Enter")
+            await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
+        t = await pg.locator("#chat .bubble").last.text_content()
+        verifica(t.startswith("Ecou: doi") and "istoric: 2" in t, f"răspuns din cache sau greșit: {t!r}")
+        verifica(not any("/api/" in f for f in st["fisiere"]), "API în cache")
+        await ctx.set_offline(True)
+        await pg.reload()
+        verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 5, "offline la rădăcină")
+        await ctx.set_offline(False)
+        return {"fisiere_cache": st["fisiere"]}
+    finally:
+        await ctx.set_offline(False); proc.kill(); await proc.wait()
+
+
+async def test_pwa_control_fara_service_worker_offline_esueaza(pg, ctx):
+    c2 = await ctx.browser.new_context(service_workers="block")
+    try:
+        p2 = await c2.new_page(); await p2.goto(APP); await c2.set_offline(True)
+        try:
+            await p2.reload(timeout=10000); a_mers = True
+        except Exception as e:
+            a_mers, eroare = False, str(e).splitlines()[0][:80]
+        verifica(not a_mers, "fără service worker pagina nu ar trebui să se încarce offline")
+        return {"eroare_asteptata": eroare}
+    finally:
+        await c2.close()
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -653,6 +766,8 @@ TESTE = [
     test_compatibilitate_inversa_cu_originalul, test_import_instantaneu_si_anulare,
     test_import_anulare_refuzata_nu_modifica, test_import_pastreaza_codul_de_acces, test_dimensiune_maxima_date,
     test_pwa_manifest_valid, test_pwa_pictograme, test_pwa_etichete_head,
+    test_pwa_service_worker_si_cache, test_pwa_offline_dupa_prima_incarcare, test_pwa_offline_ai_si_cautare_fara_simulare,
+    test_pwa_la_radacina_worker_api_fara_cache, test_pwa_control_fara_service_worker_offline_esueaza,
 ]
 
 if __name__ == "__main__":

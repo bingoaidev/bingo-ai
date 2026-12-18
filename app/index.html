@@ -19,7 +19,7 @@ button:disabled{opacity:.6;cursor:default}
 .notice{max-width:520px;margin:12px auto 0;padding:11px 15px;border-radius:13px;background:#fff4e8;color:#9c4b18;font-size:13px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.flag:before,.flag:after,.tire,.face{animation:none}}
 </style>
-<div id="notice" class="notice hidden" role="alert"></div>
+<div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" onclick="aplicaActualizarea()">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><h1>BINGO</h1><p>Alege limba aplicației.</p><select id="lang"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button onclick="start()">Continuă</button><span class="muted">Previzualizare v0.6. Steagul are efect textil stilizat, nu simulare 3D.</span></div></div>
 <div id="intro" class="hidden"><div class="flag" id="flag"></div><div class="mascot"><div class="shadow"></div><div class="tire"></div><div class="face"></div></div><div class="welcome" id="welcome"></div></div>
 <div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><input id="make" placeholder="Marcă (ex. Volvo)"><input id="model" placeholder="Model (ex. XC60)"><input id="year" type="number" placeholder="An fabricație"><input id="km" type="number" placeholder="Kilometraj"><p id="profileErr" class="status small" role="alert"></p><button onclick="saveProfile()">Salvează și continuă</button></div></div>
@@ -114,5 +114,14 @@ function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stri
 const L=load();data=L.d;history=data.chat||[];note(L.msg);
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){data=clean(migrate(o).o).d;history=data.chat||[];render();renderChat()}}});
 if(storageOk&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+// BIN-9: PWA. Service worker-ul ține interfața în cache; actualizarea se aplică doar când utilizatorul o cere.
+let swNou=null,swCerut=false;
+function aplicaActualizarea(){if(!swNou)return;persist();swCerut=true;$('updateBtn').disabled=true;swNou.postMessage({tip:'ACTUALIZEAZA'})}
+if('serviceWorker' in navigator&&isSecureContext){
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swCerut){swCerut=false;location.reload()}});
+addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+const ofera=w=>{if(w&&navigator.serviceWorker.controller){swNou=w;$('update').classList.remove('hidden')}};ofera(reg.waiting);
+reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')ofera(w)})});
+setInterval(()=>{if(navigator.onLine)reg.update().catch(()=>{})},3600000)}).catch(()=>{})})}
 if(data.lang)$('lang').value=data.lang;render();renderChat();if(data.car)show('app');
 </script></html>
