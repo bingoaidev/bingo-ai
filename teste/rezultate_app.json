@@ -1,14 +1,14 @@
 {
  "rezumat": {
-  "total": 28,
-  "trecute": 28,
+  "total": 35,
+  "trecute": 35,
   "esuate": 0
  },
  "teste": {
   "test_date_corupte_fara_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat (bingo06_corupt).",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_date_corupte_restaurate_din_backup": {
    "stare": "TRECUT",
@@ -40,7 +40,7 @@
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.2
+   "durata_s": 5.3
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -66,15 +66,15 @@
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_import_valid": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_anulat_nu_modifica": {
    "stare": "TRECUT",
@@ -143,6 +143,45 @@
   "test_android_atribute": {
    "stare": "TRECUT",
    "durata_s": 0.1
+  },
+  "test_chat_fara_cereri_simultane": {
+   "stare": "TRECUT",
+   "durata_s": 2.7
+  },
+  "test_chat_timeout_30s": {
+   "stare": "TRECUT",
+   "mesaj": "Serverul AI nu a răspuns în 30 de secunde. Încearcă din nou.",
+   "durata_s": 30.2
+  },
+  "test_chat_erori_in_romana": {
+   "stare": "TRECUT",
+   "mesaje": [
+    "Limita zilnică gratuită pentru AI a fost atinsă. Încearcă di",
+    "Cod de acces lipsă sau greșit. Verifică Setările.",
+    "Serverul AI are o problemă temporară. Încearcă din nou.",
+    "Serverul AI a trimis un răspuns într-un format necunoscut.",
+    "Serverul AI a trimis un răspuns într-un format necunoscut.",
+    "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
+   ],
+   "durata_s": 0.4
+  },
+  "test_chat_cod_acces_si_export": {
+   "stare": "TRECUT",
+   "durata_s": 0.4
+  },
+  "test_chat_istoric_trimis_limitat": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_chat_adresa_automata_workers_dev": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_e2e_interfata_cu_worker_real": {
+   "stare": "TRECUT",
+   "raspuns": "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2",
+   "eroare_validare": "Mesajul depășește 2000 de caractere.",
+   "durata_s": 0.4
   }
  }
 }

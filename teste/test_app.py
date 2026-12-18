@@ -11,7 +11,7 @@ import sys
 
 from PIL import Image, ImageChops
 
-from cadru import AI, BAZA, ai_ok, ruleaza, verifica
+from cadru import AI, BAZA, HDR, RADACINA, ai_ok, ruleaza, verifica
 
 APP = f"{BAZA}/app/index.html"
 ORIGINAL = f"{BAZA}/BINGO_v07_telefon.html"
@@ -364,6 +364,142 @@ async def test_android_atribute(pg, ctx):
     verifica("safe-area-inset-bottom" in css, "zonele sigure (safe-area) nu sunt tratate")
 
 
+# ---------------- BIN-7: chat (timeout, concurență, erori, Worker) ----------------
+
+async def test_chat_fara_cereri_simultane(pg, ctx):
+    trimise = []
+
+    async def lent(route):
+        trimise.append(json.loads(route.request.post_data)); await asyncio.sleep(1.2); await ai_ok(route, "r")
+    await pg.route(AI, lent)
+    await seteaza(pg, date=DATE_V07)
+    await pg.fill("#msg", "a"); await pg.press("#msg", "Enter")
+    verifica(await pg.is_disabled("#chatForm button"), "butonul nu este blocat în timpul cererii")
+    for m in "bc":
+        await pg.fill("#msg", m); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("!document.querySelector('#chatForm button').disabled", timeout=10000)
+    verifica(len(trimise) == 1, f"{len(trimise)} cereri simultane")
+    verifica(await pg.input_value("#msg") == "c", "mesajul scris în timpul așteptării s-a pierdut")
+    await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 5", timeout=10000)
+    verifica(len(trimise) == 2 and len(trimise[1]["history"]) == 2, "al doilea mesaj nu include istoricul")
+
+
+async def test_chat_timeout_30s(pg, ctx):
+    blocate = []
+    await pg.route(AI, lambda route: blocate.append(route))  # serverul nu răspunde niciodată
+    await seteaza(pg, date=DATE_V07)
+    await pg.fill("#msg", "e cineva?"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=40000)
+    t = await pg.locator("#chat .bubble").last.text_content()
+    verifica("30 de secunde" in t, t)
+    verifica(await pg.text_content("#state") == "" and not await pg.is_disabled("#chatForm button"), "starea nu a fost resetată")
+    return {"mesaj": t}
+
+
+async def test_chat_erori_in_romana(pg, ctx):
+    cazuri = [
+        (429, json.dumps({"error": {"code": "limita_ai", "message": "Limita zilnică gratuită pentru AI a fost atinsă. Încearcă din nou mâine."}}), "Limita zilnică"),
+        (401, "", "Cod de acces"),
+        (500, "<html>eroare</html>", "problemă temporară"),
+        (200, "nu e json", "format necunoscut"),
+        (200, json.dumps({"reply": ""}), "format necunoscut"),
+        (None, None, "Nu s-a putut contacta"),
+    ]
+    stare = {"i": 0}
+
+    async def h(route):
+        st, corp, _ = cazuri[stare["i"]]
+        if st is None:
+            return await route.abort()
+        await route.fulfill(status=st, body=corp, headers=HDR, content_type="application/json")
+    await pg.route(AI, h)
+    await seteaza(pg, date=DATE_V07)
+    gasite = []
+    for i, (_, _, asteptat) in enumerate(cazuri):
+        stare["i"] = i
+        await pg.fill("#msg", f"m{i}"); await pg.press("#msg", "Enter")
+        await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
+        t = await pg.locator("#chat .bubble").last.text_content()
+        verifica(asteptat in t and "HTTP" not in t and "Unexpected" not in t, f"caz {i}: {t!r}")
+        gasite.append(t[:60])
+    return {"mesaje": gasite}
+
+
+async def test_chat_cod_acces_si_export(pg, ctx):
+    antete = []
+
+    async def h(route):
+        antete.append(route.request.headers.get("authorization")); await ai_ok(route)
+    await pg.route(AI, h)
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("text=Setări"); await pg.fill("#token", "cod-123"); await pg.dispatch_event("#token", "change")
+    await pg.click("nav >> text=Asistent"); await pg.fill("#msg", "x"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    verifica(antete == ["Bearer cod-123"], f"antet Authorization: {antete}")
+    await pg.click("text=Setări")
+    async with pg.expect_download(timeout=10000) as info:
+        await pg.click("text=Exportă datele JSON")
+    exp = json.loads(open(await (await info.value).path(), encoding="utf-8").read())
+    verifica("token" not in exp, "codul de acces apare în export")
+
+
+async def test_chat_istoric_trimis_limitat(pg, ctx):
+    trimise = []
+
+    async def h(route):
+        trimise.append(json.loads(route.request.post_data)); await ai_ok(route)
+    await pg.route(AI, h)
+    chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"} for i in range(40)]
+    await seteaza(pg, date={**DATE_V07, "chat": chat})
+    await pg.fill("#msg", "nou"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 43", timeout=10000)
+    verifica(len(trimise[0]["history"]) == 20 and trimise[0]["history"][-1]["content"] == "m39", "istoric nelimitat")
+
+
+async def test_chat_adresa_automata_workers_dev(pg, ctx):
+    html = (RADACINA / "app" / "index.html").read_bytes()
+    gazda = "https://bingo-ai.exemplu.workers.dev"
+    cereri = []
+
+    async def h(route):
+        if route.request.url.endswith("/api/chat"):
+            cereri.append(route.request.url); return await ai_ok(route, "de la Worker")
+        await route.fulfill(status=200, body=html, content_type="text/html; charset=utf-8")
+    await ctx.route(gazda + "/**", h)
+    await pg.goto(gazda + "/")
+    await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": ""})
+    await pg.goto(gazda + "/")
+    await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    verifica(cereri == [gazda + "/api/chat"], f"cereri: {cereri}")
+    verifica(await pg.locator("#chat .bubble").last.text_content() == "de la Worker", "răspuns neafișat")
+
+
+async def test_e2e_interfata_cu_worker_real(pg, ctx):
+    proc = await asyncio.create_subprocess_exec("node", str(RADACINA / "teste" / "server_worker.mjs"), "8787",
+                                                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    try:
+        await asyncio.wait_for(proc.stdout.readline(), 15)
+        url = "http://127.0.0.1:8787/index.html"
+        await pg.goto(url)
+        await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": "/api/chat"})
+        await pg.goto(url)
+        for i, m in enumerate(["Când schimb uleiul?", "Și filtrul?"]):
+            await pg.fill("#msg", m); await pg.press("#msg", "Enter")
+            await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
+        t = await pg.locator("#chat .bubble").last.text_content()
+        verifica(t == "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2", t)
+        verifica(await pg.text_content("#xp") == "50", "XP neactualizat")
+        await pg.fill("#msg", "x" * 2500); await pg.press("#msg", "Enter")
+        await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 7", timeout=10000)
+        t2 = await pg.locator("#chat .bubble").last.text_content()
+        verifica("2000" in t2, f"eroarea de validare a Worker-ului nu ajunge în interfață: {t2!r}")
+        return {"raspuns": t, "eroare_validare": t2}
+    finally:
+        proc.kill(); await proc.wait()
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -375,6 +511,8 @@ TESTE = [
     test_regresie_design_identic,
     test_android_enter_trimite, test_android_buton_o_singura_cerere, test_android_raspuns_in_vizor,
     test_android_tastatura_mica, test_android_enter_cautare_piese, test_android_atribute,
+    test_chat_fara_cereri_simultane, test_chat_timeout_30s, test_chat_erori_in_romana, test_chat_cod_acces_si_export,
+    test_chat_istoric_trimis_limitat, test_chat_adresa_automata_workers_dev, test_e2e_interfata_cu_worker_real,
 ]
 
 if __name__ == "__main__":
