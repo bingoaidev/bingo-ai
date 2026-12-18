@@ -1,10 +1,16 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (planul oficial 2.0 creat; nicio implementare nouă începută).
-Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-59.
+Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BINGO AI Quality Standard adoptat; arhitectura finală și BIN-3 pregătite; nicio implementare nouă începută).
+Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-72.
 
 ## Direcția oficială (din 18.12.2026)
 BINGO AI devine un asistent complet pentru administrarea, întreținerea și diagnoza automobilelor, cu distribuție comercială prin Google Play. Proiectul continuă peste v0.7, fără reconstrucție, păstrând BIN-7/9/10/18, designul, mascota, animațiile și compatibilitatea `bingo06`. Planul complet este în `docs/PLAN_2.0.md`: etape, ordine, arhitectură (PWA + TWA, Capacitor doar la nevoie, Workers AI cu rutare multi-model), costuri, riscuri și strategia Google Play. În Linear există 6 etape (milestones): v0.8, v0.9, v1.0 (prima lansare, gratuită), v1.1, v1.5, v2.0.
+
+## BINGO AI Quality Standard (obligatoriu, din 18.12.2026)
+**Calitate înaintea vitezei, utilitate înaintea monetizării și încredere înaintea popularității.** Standardul complet este în `docs/STANDARD_CALITATE.md`. Fiecare versiune are o poartă de calitate în Linear (BIN-67 … BIN-72) și nu este considerată pregătită de lansare fără dovezi pentru: teste trecute, zero vulnerabilități și erori critice sau majore, Android real, online și offline, AI real, actualizare fără pierderi de date, cerințe Google Play, procedură de revenire. Lista de verificare pentru fiecare modificare este în `.github/pull_request_template.md`.
+
+## Arhitectura finală
+GitHub pentru cod; Cloudflare Workers pentru găzduirea aplicației și API; Cloudflare Workers AI pentru AI. GitHub Pages iese din arhitectură, cu procedura din `docs/BIN-3_MIGRARE.md`, executată doar cu aprobare. Pentru Android se recomandă Capacitor, cu același cod din `app/`; TWA (BIN-17) rămâne plan de rezervă. Decizia se confirmă practic în BIN-37.
 
 ## Confirmat
 - Repository: bingoaidev/bingo-ai.
@@ -42,12 +48,12 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 8b | BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | Următorul: BIN-11 (așteaptă aprobarea proprietarului) |
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
-| v0.8 | BIN-3 → BIN-13 → BIN-14 → BIN-12 → BIN-11 → BIN-19 → BIN-20 → BIN-21 → BIN-16 → BIN-15 | Planificat; următorul: BIN-3 (decizie proprietar) |
-| v0.9 | BIN-22 → BIN-23 → BIN-29 → BIN-24 → BIN-25 → BIN-26 → BIN-27 → BIN-28 → BIN-30 → BIN-31 → BIN-32 | Planificat |
-| v1.0 | BIN-37 → BIN-33 → BIN-36 → BIN-34 → BIN-35 → BIN-38 → BIN-39 → BIN-17 → BIN-40 → BIN-41 → BIN-42 → BIN-43 | Planificat; publicare doar cu acord explicit |
-| v1.1 | BIN-44 → BIN-45 → BIN-46 → BIN-47 → BIN-48 → BIN-49 → BIN-50 | Planificat |
-| v1.5 | BIN-51 → BIN-52 → BIN-55 → BIN-54 | Planificat |
-| v2.0 | BIN-53 → BIN-56 → BIN-57 → BIN-58 → BIN-59 | Planificat |
+| v0.8 | BIN-3 → BIN-13 → BIN-14 → BIN-60 → BIN-12 → BIN-11 → BIN-19 → BIN-20 → BIN-21 → BIN-16 → BIN-15 → BIN-67 | Planificat; următorul: BIN-3 (pregătit, așteaptă aprobarea) |
+| v0.9 | BIN-37 → BIN-22 → BIN-61 → BIN-23 → BIN-29 → BIN-24 → BIN-25 → BIN-26 → BIN-27 → BIN-28 → BIN-30 → BIN-31 → BIN-32 → BIN-68 | Planificat |
+| v1.0 | BIN-33 → BIN-36 → BIN-34 → BIN-35 → BIN-63 → BIN-38 → BIN-65 → BIN-64 → BIN-39 → BIN-62 → aplicația Android (Capacitor; BIN-17 rezervă) → BIN-40 → BIN-41 → BIN-42 → BIN-43 → BIN-69 | Planificat; publicare doar cu acord explicit |
+| v1.1 | BIN-44 → BIN-45 → BIN-46 → BIN-47 → BIN-48 → BIN-49 → BIN-50 → BIN-66 → BIN-70 | Planificat |
+| v1.5 | BIN-51 → BIN-52 → BIN-55 → BIN-54 → BIN-71 | Planificat |
+| v2.0 | BIN-53 → BIN-56 → BIN-57 → BIN-58 → BIN-59 → BIN-72 | Planificat |
 
 ## Jurnal
 - 18.12.2026 18:00 – Perplexity: BIN-2 finalizat, commit `52120f9` (sursă originală, verificare, test).
@@ -71,13 +77,14 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 – Perplexity: BIN-18, etapa 3, commit `7fb15fa`. Câmpul `#kmNow` din Întreținere se salvează în `data.car.km` și e sincron cu editarea profilului. Starea schimbului de ulei apare în `#oilState`. Valorile invalide nu se salvează. Un kilometraj mai mic decât cel anterior se salvează, ca să permită corecturi, dar apare o avertizare.
 - 18.12.2026 – Perplexity: BIN-18, etapa 4, commit `cc5529f`. În tabul Asistent apare rezumatul `#alerte`: documentele care expiră în cel mult 30 de zile sau au expirat și uleiul care se apropie sau e depășit, fiecare rând cu culoarea lui. Termenele se recalculează la fiecare minut și la revenirea în aplicație. Totul funcționează offline. BIN-18 este finalizat. Notificările push rămân în afara scopului: ar cere permisiune și, pentru trimiterea de pe server, un serviciu suplimentar. `VERSIUNE` din `sw.js` a rămas `0.7.1`, pentru că nicio versiune nu a fost publicată.
 - 18.12.2026 – Perplexity: planificarea extinderii 2.0. Starea a fost verificată înainte: `main` `2f176d8` nemodificat, SHA-256 al originalului corect, 70/70 teste aplicație, 8/8 scenarii de verificare, 18/18 teste Worker. Creat `docs/PLAN_2.0.md` (commit separat). În Linear: 6 etape și 40 de sarcini noi (BIN-20 … BIN-59), cu prioritate, dependențe, criterii de acceptare, cost, servicii externe și limite. Sarcinile existente au fost păstrate și atribuite etapelor, fiecare cu un comentariu. Nu s-a implementat nimic, nu s-a publicat nimic, nu s-a activat niciun serviciu cu plată și Cloudflare nu a fost modificat. BIN-11 nu a fost continuat. Se așteaptă aprobarea proprietarului.
+- 18.12.2026 – Perplexity: BINGO AI Quality Standard adoptat oficial. Creat `docs/STANDARD_CALITATE.md`, cu obiective măsurabile, metode de măsurare și porți de calitate, plus lista de verificare `.github/pull_request_template.md`. Linear: 7 sarcini noi pentru cerințele neacoperite (BIN-60 performanță, BIN-61 strat de platformă, BIN-62 stabilitate, BIN-63 scor auto, BIN-64 realizări dezactivabile, BIN-65 preferințe, BIN-66 rapoarte) și 6 porți de calitate (BIN-67 … BIN-72). Sarcinile existente au fost completate prin comentarii. Pornirea a fost măsurată în emulare cu `teste/masurare_pornire.py`: primul conținut afișat la 144–184 ms (CPU ×4) și 276–336 ms (CPU ×6, rețea lentă), 9,5 MB memorie JS; telefonul real rămâne de verificat în BIN-15. BIN-3 este pregătit, nu executat: dependențe verificate, copie de siguranță completă verificată (bundle cu toate ramurile, configurația Pages, pagina publicată), proceduri de migrare și revenire în `docs/BIN-3_MIGRARE.md`. Arhitectura Android recomandată a devenit Capacitor, pentru că WebView-ul nu are Web Bluetooth sau Web Push, iar TWA nu acoperă OBD-II Classic și notificările locale; schimbarea ulterioară ar muta datele utilizatorilor. BIN-37 a fost mutat în v0.9. Nu s-a modificat nimic în GitHub Pages, `main`, Cloudflare sau la servicii cu plată.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
 2. O singură sarcină Linear activă o dată. Pune-o „In Progress” înainte de lucru și scrie în comentariu cine lucrează (ChatGPT sau Perplexity).
 3. Un commit = o sarcină. Mesajul începe cu ID-ul, de exemplu `BIN-10: tratarea datelor corupte din bingo06`.
 4. Nu suprascrie `BINGO_v07_telefon.html` original. Remedierile se fac în commit-uri separate, cu diferențe mici și verificabile, iar designul și funcțiile existente se păstrează. Nu se reconstruiește aplicația.
-5. După fiecare sarcină: rulează `cd teste && python test_app.py` (toate testele trebuie să treacă) și, la nevoie, `python teste/verificare_v07.py` (fiecare test are maximum 60 s; nu rula comenzi fără limită de timp), actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
+5. Fiecare sarcină respectă `docs/STANDARD_CALITATE.md` (lista din `.github/pull_request_template.md`). După fiecare sarcină: rulează `cd teste && python test_app.py` (toate testele trebuie să treacă) și, la nevoie, `python teste/verificare_v07.py` (fiecare test are maximum 60 s; nu rula comenzi fără limită de timp), actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
 6. La întrerupere: reia prima sarcină nefinalizată din tabel. Nu recrea ramura.
 
 ## Restricții
