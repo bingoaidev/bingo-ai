@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 43,
-  "trecute": 43,
+  "total": 46,
+  "trecute": 46,
   "esuate": 0
  },
  "teste": {
@@ -31,7 +31,7 @@
     "schema",
     "xp"
    ],
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
@@ -58,7 +58,7 @@
   "test_cota_depasita": {
    "stare": "TRECUT",
    "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
@@ -83,7 +83,7 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.1
+   "durata_s": 5.2
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.5
+   "durata_s": 2.6
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -176,7 +176,7 @@
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_e2e_interfata_cu_worker_real": {
    "stare": "TRECUT",
@@ -186,11 +186,11 @@
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.9
+   "durata_s": 0.8
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
@@ -218,6 +218,20 @@
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
    "durata_s": 0.6
+  },
+  "test_pwa_manifest_valid": {
+   "stare": "TRECUT",
+   "nume": "BINGO AI – asistent auto",
+   "durata_s": 0.2
+  },
+  "test_pwa_pictograme": {
+   "stare": "TRECUT",
+   "pictograme": 5,
+   "durata_s": 0.1
+  },
+  "test_pwa_etichete_head": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
   }
  }
 }

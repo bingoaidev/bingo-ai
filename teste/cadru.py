@@ -24,6 +24,9 @@ LIMITA_TEST_S = 60
 
 
 class _Silentios(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      ".webmanifest": "application/manifest+json", ".js": "text/javascript", ".webp": "image/webp"}
+
     def log_message(self, *a):
         pass
 

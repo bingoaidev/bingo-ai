@@ -594,6 +594,48 @@ async def test_dimensiune_maxima_date(pg, ctx):
     return {"caractere_cheie_plus_backup": marime}
 
 
+# ---------------- BIN-9: PWA (manifest, pictograme, service worker, offline, actualizare) ----------------
+
+async def test_pwa_manifest_valid(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    cdp = await ctx.new_cdp_session(pg)
+    m = await cdp.send("Page.getAppManifest")
+    verifica(m["url"].endswith("/app/manifest.webmanifest"), f"manifest negăsit: {m['url']}")
+    verifica(not m["errors"], f"erori manifest: {m['errors']}")
+    man = json.loads(m["data"])
+    for k in ["id", "name", "short_name", "start_url", "scope", "display", "theme_color", "background_color", "icons", "lang"]:
+        verifica(k in man, f"lipsește {k}")
+    verifica(man["display"] == "standalone" and man["lang"] == "ro", "display/lang greșite")
+    return {"nume": man["name"]}
+
+
+async def test_pwa_pictograme(pg, ctx):
+    await pg.goto(APP)
+    man = await (await pg.request.get(f"{BAZA}/app/manifest.webmanifest")).json()
+    gasite = {}
+    for ic in man["icons"] + [{"src": "icons/apple-touch-icon.png", "sizes": "180x180", "purpose": "apple"},
+                              {"src": "icons/favicon-48.png", "sizes": "48x48", "purpose": "favicon"}]:
+        r = await pg.request.get(f"{BAZA}/app/{ic['src']}")
+        verifica(r.ok and r.headers["content-type"] == "image/png", f"{ic['src']}: {r.status}")
+        im = Image.open(io.BytesIO(await r.body()))
+        w, h = map(int, ic["sizes"].split("x"))
+        verifica(im.size == (w, h), f"{ic['src']}: {im.size} în loc de {ic['sizes']}")
+        if ic.get("purpose") == "maskable":  # fundal opac complet (zona sigură = cerc de 80%)
+            rgba = im.convert("RGBA")
+            verifica(all(rgba.getpixel(p)[3] == 255 for p in [(0, 0), (511, 0), (0, 511), (511, 511)]), "maskable cu colțuri transparente")
+        gasite[ic["src"]] = im.size
+    verifica(any(i["sizes"] == "192x192" for i in man["icons"]) and any(i["sizes"] == "512x512" for i in man["icons"]), "lipsesc 192/512")
+    return {"pictograme": len(gasite)}
+
+
+async def test_pwa_etichete_head(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    r = await pg.evaluate("""() => ({m: !!document.querySelector('link[rel=manifest]'),
+        t: document.querySelector('meta[name=theme-color]')?.content,
+        a: !!document.querySelector('link[rel=apple-touch-icon]'), i: !!document.querySelector('link[rel=icon]')})""")
+    verifica(r == {"m": True, "t": "#147f91", "a": True, "i": True}, str(r))
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -610,6 +652,7 @@ TESTE = [
     test_schema_migrare_din_v07, test_schema_invalida_tratata_ca_v07, test_schema_versiune_mai_noua_pastrata,
     test_compatibilitate_inversa_cu_originalul, test_import_instantaneu_si_anulare,
     test_import_anulare_refuzata_nu_modifica, test_import_pastreaza_codul_de_acces, test_dimensiune_maxima_date,
+    test_pwa_manifest_valid, test_pwa_pictograme, test_pwa_etichete_head,
 ]
 
 if __name__ == "__main__":
