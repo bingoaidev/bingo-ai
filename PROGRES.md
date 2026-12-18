@@ -1,6 +1,6 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Ultima actualizare: 18 decembrie 2026, 18:25, de Perplexity Computer (BIN-2 finalizat; testele restructurate).
+Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-10 finalizat).
 Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-19.
 
 ## Confirmat
@@ -11,9 +11,15 @@ Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-de
   - `node --check` trecut; fără chei API, secrete sau date personale (verificat și în metadatele imaginilor).
 - Verificarea completă: `docs/VERIFICARE_V07.md`. Test reproductibil pe Android emulat: `teste/verificare_v07.py`. Are 8 teste izolate, fiecare limitat la 60 s; un test eșuat este consemnat și rularea continuă. Ultimele rezultate sunt în `teste/rezultate_v07.json` (toate 8 executate, ~21 s în total).
 - Funcții existente (păstrate): limbă + intro animat cu steag și mascota-anvelopă, profil mașină, RCA/ITP/rovinietă, calcul schimb ulei, căutare piese Google, chat cu server AI configurabil, XP/nivel/accesorii, mesaj offline, export JSON.
-- Cheia `localStorage` `bingo06` trebuie păstrată pentru compatibilitate. Structura actuală: `{lang, car:{make,model,year,km}, name, endpoint, rca, itp, rov, oil, interval, xp}`.
+- Cheia `localStorage` `bingo06` trebuie păstrată pentru compatibilitate. Structura actuală: `{lang, car:{make,model,year,km}, name, endpoint, rca, itp, rov, oil, interval, xp, chat?}`. Valorile numerice și datele rămân text, ca în v0.7. Chei auxiliare: `bingo06_backup` (copie de siguranță), `bingo06_corupt` (date deteriorate păstrate).
 - Contractul AI existent, care se păstrează: `POST {message, history, car}` → `{reply}`.
 - GitHub Pages este încă activ pe `main` (site public). Decizia îi aparține proprietarului (BIN-3).
+
+## Structura de lucru
+- `BINGO_v07_telefon.html` – originalul, **nu se modifică** (referință, verificat prin SHA-256).
+- `app/index.html` – copia de lucru, pe care se aplică remedierile (un commit per sarcină Linear).
+- `teste/verificare_v07.py` – documentează defectele originalului.
+- `teste/test_app.py` + `teste/cadru.py` – teste automate și de regresie pentru `app/index.html` (maximum 60 s per test, continuă la eșec, rezultate în `teste/rezultate_app.json`). Include o comparație pixel cu pixel cu originalul, ca dovadă că designul s-a păstrat.
 
 ## Defecte confirmate în v0.7 (detalii în docs/VERIFICARE_V07.md)
 D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · D3 fără timeout AI · D4 cereri simultane · D5 Enter nu trimite pe Android · D6 răspunsul nou nu e adus în vizor · D7 profil fără validare/editare · D8 istoric nepăstrat · D9 fără offline · D10 erori în engleză · D11 HTML invalid / etichete lipsă.
@@ -23,8 +29,8 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 |---|---|---|
 | 1 | BIN-2 Încărcare sursă + integritate | Finalizat |
 | 2 | BIN-4 Audit securitate v0.7 | Finalizat (riscurile sunt distribuite în BIN-5/7/10/12) |
-| 3 | BIN-10 Stocare robustă (D1, D2, D7, D8) | Următorul |
-| 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | De făcut |
+| 3 | BIN-10 Stocare robustă (D1, D2, D7, D8) | Finalizat – 22/22 teste trecute |
+| 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | Următorul |
 | 5 | BIN-5 + BIN-6 Worker Cloudflare Workers AI, compatibil cu contractul de mai sus | De făcut (fără deploy) |
 | 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | De făcut |
 | 7 | BIN-9 PWA + offline + imagini optimizate (D9) | De făcut |
@@ -36,12 +42,14 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 18:00 – Perplexity: BIN-2 finalizat, commit `52120f9` (sursă originală, verificare, test).
 - 18.12.2026 18:25 – Perplexity: aparent blocaj la testele Android. Cauza: testul inițial rula secvențial, într-un singur proces, și avea două așteptări intenționate (20 s pentru verificarea lipsei de timeout + un server AI simulat care nu răspundea 40 s), fără limită per test. Rularea a durat ~70 s și s-a încheiat cu succes; nu a rămas niciun proces activ. Scriptul a fost restructurat: teste izolate, limită de 60 s per test, continuare la eșec, rezultate salvate în JSON.
 
+- 18.12.2026 – Perplexity: BIN-10 în `app/index.html`. Citire protejată a `bingo06` (date corupte → restaurare din `bingo06_backup` sau pornire curată; conținutul corupt e păstrat în `bingo06_corupt`). Validare la încărcare, profil, documente, întreținere și import. Salvare protejată (cotă depășită, stocare blocată → aviz, aplicația rulează în memorie). Copie de siguranță la fiecare salvare. Câmpurile necunoscute se păstrează. Editare profil, import JSON cu confirmare, conversația păstrată (maximum 40 de mesaje), sincronizare între taburi, `navigator.storage.persist()`. Format `bingo06` compatibil; noul câmp opțional este `chat`.
+
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
 2. O singură sarcină Linear activă o dată. Pune-o „In Progress” înainte de lucru și scrie în comentariu cine lucrează (ChatGPT sau Perplexity).
 3. Un commit = o sarcină. Mesajul începe cu ID-ul, de exemplu `BIN-10: tratarea datelor corupte din bingo06`.
 4. Nu suprascrie `BINGO_v07_telefon.html` original. Remedierile se fac în commit-uri separate, cu diferențe mici și verificabile, iar designul și funcțiile existente se păstrează. Nu se reconstruiește aplicația.
-5. După fiecare sarcină: rulează `python teste/verificare_v07.py` (fiecare test are maximum 60 s; nu rula comenzi fără limită de timp), actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
+5. După fiecare sarcină: rulează `cd teste && python test_app.py` (toate testele trebuie să treacă) și, la nevoie, `python teste/verificare_v07.py` (fiecare test are maximum 60 s; nu rula comenzi fără limită de timp), actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
 6. La întrerupere: reia prima sarcină nefinalizată din tabel. Nu recrea ramura.
 
 ## Restricții

@@ -1,0 +1,122 @@
+{
+ "rezumat": {
+  "total": 22,
+  "trecute": 22,
+  "esuate": 0
+ },
+ "teste": {
+  "test_date_corupte_fara_backup": {
+   "stare": "TRECUT",
+   "aviz": "Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat (bingo06_corupt).",
+   "durata_s": 0.2
+  },
+  "test_date_corupte_restaurate_din_backup": {
+   "stare": "TRECUT",
+   "aviz": "Datele salvate erau deteriorate și au fost restaurate din copia de siguranță.",
+   "durata_s": 0.2
+  },
+  "test_compatibilitate_format_v07": {
+   "stare": "TRECUT",
+   "chei_pastrate": [
+    "camp_viitor",
+    "car",
+    "endpoint",
+    "interval",
+    "itp",
+    "lang",
+    "name",
+    "oil",
+    "rca",
+    "rov",
+    "xp"
+   ],
+   "durata_s": 0.2
+  },
+  "test_valori_invalide_in_stocare": {
+   "stare": "TRECUT",
+   "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
+   "durata_s": 0.2
+  },
+  "test_validare_profil": {
+   "stare": "TRECUT",
+   "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
+   "durata_s": 5.2
+  },
+  "test_editare_profil": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_validare_intretinere_si_documente": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_localstorage_indisponibil": {
+   "stare": "TRECUT",
+   "durata_s": 5.1
+  },
+  "test_cota_depasita": {
+   "stare": "TRECUT",
+   "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
+   "durata_s": 0.2
+  },
+  "test_copie_de_siguranta": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_istoric_chat_pastrat": {
+   "stare": "TRECUT",
+   "mesaje_dupa_reincarcare": 5,
+   "durata_s": 0.4
+  },
+  "test_import_valid": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_import_invalid_nu_modifica": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_import_anulat_nu_modifica": {
+   "stare": "TRECUT",
+   "durata_s": 0.7
+  },
+  "test_regresie_flux_initial": {
+   "stare": "TRECUT",
+   "durata_s": 5.2
+  },
+  "test_regresie_taburi": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_regresie_ulei": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_regresie_cautare_google": {
+   "stare": "TRECUT",
+   "url": "https://www.google.com/search?q=Dacia%20Logan%202015%20filtru%20ulei%20piese%20auto",
+   "durata_s": 0.3
+  },
+  "test_regresie_chat_contract_xp_xss": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_regresie_offline_mesaj": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_regresie_export": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_regresie_design_identic": {
+   "stare": "TRECUT",
+   "Asistent": "identic",
+   "Documente": "identic",
+   "Întreținere": "identic",
+   "Piese auto": "identic",
+   "Start": "identic",
+   "durata_s": 2.5
+  }
+ }
+}
