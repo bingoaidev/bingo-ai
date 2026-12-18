@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 51,
-  "trecute": 51,
+  "total": 53,
+  "trecute": 53,
   "esuate": 0
  },
  "teste": {
@@ -41,7 +41,7 @@
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.3
+   "durata_s": 5.2
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -62,7 +62,7 @@
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
@@ -83,11 +83,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.1
+   "durata_s": 5.2
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -108,7 +108,7 @@
   },
   "test_regresie_export": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_design_identic": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.5
+   "durata_s": 2.6
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -143,7 +143,7 @@
   },
   "test_android_atribute": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_chat_fara_cereri_simultane": {
    "stare": "TRECUT",
@@ -168,7 +168,7 @@
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
@@ -186,7 +186,7 @@
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
@@ -195,12 +195,12 @@
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
    "aviz": "Datele au fost create de o versiune mai nouă a aplicației (schema 7). O copie neschimbată a fost păstrată separat (bingo06_versiune_noua).",
-   "durata_s": 0.2
+   "durata_s": 0.4
   },
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
    "octeti": 278,
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_import_instantaneu_si_anulare": {
    "stare": "TRECUT",
@@ -217,7 +217,7 @@
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
@@ -270,12 +270,21 @@
     "/icons/apple-touch-icon.png",
     "/icons/favicon-48.png"
    ],
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_control_fara_service_worker_offline_esueaza": {
    "stare": "TRECUT",
    "eroare_asteptata": "Page.reload: net::ERR_INTERNET_DISCONNECTED",
    "durata_s": 0.1
+  },
+  "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
+   "stare": "TRECUT",
+   "date_pastrate_octeti": 402,
+   "durata_s": 1.7
+  },
+  "test_pwa_versiune_raportata": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
   }
  }
 }

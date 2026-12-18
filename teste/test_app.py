@@ -749,6 +749,60 @@ async def test_pwa_control_fara_service_worker_offline_esueaza(pg, ctx):
         await c2.close()
 
 
+async def _reg(pg, cod):
+    return await pg.evaluate("async () => { const r = await navigator.serviceWorker.getRegistration(); %s }" % cod)
+
+
+async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
+    import shutil
+    tmp = RADACINA / "teste" / "_tmp_pwa"
+    shutil.rmtree(tmp, ignore_errors=True); shutil.copytree(RADACINA / "app", tmp)
+    url = f"{BAZA}/teste/_tmp_pwa/index.html"
+    try:
+        await seteaza(pg, url=url, date=DATE_COMPLETE)
+        await _sw_activ(pg)
+        await pg.click("nav >> text=Întreținere"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
+        inainte = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
+        # se „publică” local o versiune nouă: VERSIUNE schimbată în sw.js și un marcaj în index.html
+        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.1';", "const VERSIUNE = '0.7.2-test';")
+        verifica("0.7.2-test" in sw, "VERSIUNE negăsită în sw.js")
+        (tmp / "sw.js").write_text(sw, encoding="utf-8")
+        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO 0.7 – test</title>", "<title>BINGO 0.7.2 – test</title>")
+        (tmp / "index.html").write_text(html, encoding="utf-8")
+        await _reg(pg, "await r.update(); return true;")
+        await pg.wait_for_selector("#update:not(.hidden)", timeout=15000)
+        verifica(await pg.title() == "BINGO 0.7 – test", "versiunea nouă s-a aplicat fără acord")
+        await pg.reload()  # reîncărcarea simplă nu forțează actualizarea
+        verifica(await pg.title() == "BINGO 0.7 – test", "reîncărcarea a aplicat actualizarea")
+        await pg.wait_for_selector("#update:not(.hidden)", timeout=10000)
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.1", "bingo-shell-0.7.2-test"], "cache-urile versiunilor")
+        async with pg.expect_navigation(timeout=15000):
+            await pg.click("#updateBtn")
+        await pg.wait_for_load_state()
+        verifica(await pg.title() == "BINGO 0.7.2 – test", "versiunea nouă nu s-a aplicat")
+        dupa = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
+        verifica(dupa == inainte, "datele utilizatorului s-au modificat la actualizare")
+        verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 3, "aplicația/istoricul după actualizare")
+        verifica(await pg.is_hidden("#update"), "anunțul a rămas după actualizare")
+        await pg.wait_for_function("caches.keys().then(k => k.length === 1)", timeout=10000)
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.2-test"], "cache-ul vechi nu a fost șters")
+        await ctx.set_offline(True)
+        await pg.reload()
+        verifica(await pg.title() == "BINGO 0.7.2 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
+        return {"date_pastrate_octeti": len(dupa[0])}
+    finally:
+        await ctx.set_offline(False)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+async def test_pwa_versiune_raportata(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    v = await pg.evaluate("""() => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data);
+        navigator.serviceWorker.controller.postMessage({tip: 'VERSIUNE'}, [c.port2]); })""")
+    verifica(v == {"versiune": "0.7.1", "cache": "bingo-shell-0.7.1"}, str(v))
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -768,6 +822,7 @@ TESTE = [
     test_pwa_manifest_valid, test_pwa_pictograme, test_pwa_etichete_head,
     test_pwa_service_worker_si_cache, test_pwa_offline_dupa_prima_incarcare, test_pwa_offline_ai_si_cautare_fara_simulare,
     test_pwa_la_radacina_worker_api_fara_cache, test_pwa_control_fara_service_worker_offline_esueaza,
+    test_pwa_actualizare_controlata_fara_pierderea_datelor, test_pwa_versiune_raportata,
 ]
 
 if __name__ == "__main__":
