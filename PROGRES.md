@@ -34,7 +34,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 5 | BIN-5 Worker Cloudflare Workers AI (`worker/`) | Finalizat ca cod – 10/10 teste cu AI simulat + `wrangler deploy --dry-run` valid; **nepublicat**, AI real netestat |
 | 5b | BIN-6 Protecție endpoint (CORS, rate limit, acces) | Cod finalizat – 18/18 teste Worker + dry-run valid; **nepublicat** |
 | 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | Finalizat – 35/35 teste, inclusiv test end-to-end cu codul Worker-ului (AI simulat); AI real netestat |
-| 7 | BIN-9 PWA + offline + imagini optimizate (D9) | Următorul (nimic salvat încă) |
+| 7 | BIN-9 PWA + offline + imagini optimizate (D9) | În lucru: etapa 1 (manifest, pictograme) gata, `eb6ff0b`, 46/46 |
 | 8 | BIN-18, BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | De făcut |
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
@@ -51,6 +51,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 18:40 – Perplexity: BIN-9 a fost oprit la cererea proprietarului, după analiza imaginilor; nu s-a salvat nimic. BIN-10 a fost redeschis, pentru că față de criteriile din Linear lipseau migrarea versionată și protecția la import.
 - 18.12.2026 – Perplexity: BIN-10, etapa 1, commit `6c04c76`. S-a adăugat câmpul `schema` (valoarea curentă 1). Formatul rămâne plat, deci originalul v0.7 citește în continuare datele (există test). O schemă lipsă sau invalidă este tratată ca v0.7. Datele dintr-o versiune mai nouă se păstrează neschimbate în `bingo06_versiune_noua`. Pașii de migrare se adaugă în `MIGRARI`. Rulare parțială: `python test_app.py <filtru>`.
 - 18.12.2026 – Perplexity: BIN-10, etapa 2, commit `a00cde2`. Înainte de import, datele se salvează în `bingo06_inainte_import`, iar butonul „Anulează importul” le restaurează, cu confirmare. Reimportul unui export nu mai șterge codul de acces local. Test de dimensiune maximă: 40 de mesaje × 4.000 de caractere înseamnă aproximativ 307.000 de caractere (cheie + backup), mult sub limita de aproximativ 5 MiB, așa că IndexedDB nu este necesar acum. Dacă istoricul se mărește, mutați chatul în IndexedDB. BIN-10 este finalizat: 43/43 teste.
+- 18.12.2026 – Perplexity: BIN-9, etapa 1, commit `eb6ff0b`. S-a adăugat `app/manifest.webmanifest`, cu căi relative, deci funcționează atât sub `/app/`, cât și la rădăcina Worker-ului. Pictogramele din `app/icons/` (192, 512, maskable 512, apple-touch 180, favicon 48) sunt generate din mascota originală. Chrome validează manifestul fără erori (test prin CDP). Designul a rămas identic.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
