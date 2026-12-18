@@ -273,10 +273,16 @@ async def test_regresie_export(pg, ctx):
     verifica(d.suggested_filename == "bingo-date.json" and continut["car"]["make"] == "Dacia", "export greșit")
 
 
+# elemente noi BIN-18 (stare documente, kilometraj actual, stare ulei, rezumat); restul paginii trebuie să rămână identic
+NOI_BIN18 = "#rcaSt, #itpSt, #rovSt, #kmNowLbl, #oilState, #alerte"
+
+
 async def _captura(pg, url, tab=None):
     await seteaza(pg, url=url, date=DATE_V07)
     if tab:
         await pg.click(f"nav >> text={tab}")
+    if url == APP:
+        await pg.add_style_tag(content=NOI_BIN18 + "{display:none!important}")
     return Image.open(io.BytesIO(await pg.screenshot(full_page=True))).convert("RGB")
 
 
@@ -928,6 +934,71 @@ async def test_bin18_calcul_ulei(pg, ctx):
     verifica(not dif, f"diferențe: {dif}")
 
 
+async def _ceas(pg, an=2026, luna=12, zi=18, ora=10):
+    import datetime as dt
+    await pg.clock.set_fixed_time(dt.datetime(an, luna, zi, ora, 0))
+
+
+async def _stari_doc(pg):
+    return await pg.evaluate("['rca','itp','rov'].map(k => { const e = document.getElementById(k + 'St'); return [e.textContent, e.className, getComputedStyle(e).display !== 'none']; })")
+
+
+async def test_bin18_documente_afisare_si_culori(pg, ctx):
+    await _ceas(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=Documente")
+    st = await _stari_doc(pg)
+    verifica(st == [["Expiră în 28 de zile", "small st-warn", True], ["Expiră în 12 zile", "small st-warn", True],
+                    ["Expiră în 73 de zile", "small st-ok", True]], str(st))
+    culori = await pg.evaluate("['st-ok','st-warn','st-bad'].map(c => { const p = document.createElement('p'); p.className = c; document.body.append(p); const v = getComputedStyle(p).color; p.remove(); return v; })")
+    verifica(culori == ["rgb(31, 122, 77)", "rgb(156, 75, 24)", "rgb(179, 38, 30)"], str(culori))
+    return {"stari": [x[0] for x in st]}
+
+
+async def test_bin18_documente_modificare_expirat_azi_golire(pg, ctx):
+    await _ceas(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=Documente")
+    for val, text, cls in [("2026-12-01", "EXPIRAT de 17 zile", "small st-bad"), ("2026-12-18", "Expiră astăzi", "small st-bad"),
+                           ("2026-12-19", "Expiră mâine", "small st-bad"), ("2026-12-25", "Expiră în 7 zile", "small st-bad"),
+                           ("2026-12-26", "Expiră în 8 zile", "small st-warn"), ("2027-01-17", "Expiră în 30 de zile", "small st-warn"),
+                           ("2027-01-18", "Expiră în 31 de zile", "small st-ok"), ("2028-02-29", "Expiră în 438 de zile", "small st-ok")]:
+        await pg.fill("#itp", val); await pg.dispatch_event("#itp", "change")
+        e = await pg.evaluate("[itpSt.textContent, itpSt.className]")
+        verifica(e == [text, cls], f"{val}: {e}")
+        verifica((await stocat(pg))["itp"] == val, f"{val} nesalvat")
+    await pg.fill("#itp", ""); await pg.dispatch_event("#itp", "change")
+    verifica((await _stari_doc(pg))[1] == ["", "small", False] and (await stocat(pg))["itp"] == "", "golirea datei")
+    await pg.reload(); await pg.click("nav >> text=Documente")
+    verifica((await _stari_doc(pg))[0][0] == "Expiră în 28 de zile", "starea după reîncărcare")
+
+
+async def test_bin18_documente_date_vechi_si_corupte(pg, ctx):
+    await _ceas(pg)
+    v06 = {"lang": "ro", "car": {"make": "Opel", "model": "Astra", "year": "2010", "km": "200000"}, "rca": "2026-12-20"}
+    await seteaza(pg, date=v06)
+    await pg.click("nav >> text=Documente")
+    verifica(await _stari_doc(pg) == [["Expiră în 2 zile", "small st-bad", True], ["", "small", False], ["", "small", False]], "date v0.6")
+    await seteaza(pg, date={**DATE_V07, "itp": "2026-13-01", "rov": "2026-02-30", "rca": 12345})
+    await pg.click("nav >> text=Documente")
+    verifica(await _stari_doc(pg) == [["", "small", False]] * 3, "date corupte afișate")
+    verifica("Valori invalide ignorate" in await pg.text_content("#notice"), "lipsește avizul pentru datele corupte")
+
+
+async def test_bin18_documente_offline(pg, ctx):
+    await _ceas(pg)
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    await ctx.set_offline(True)
+    try:
+        await pg.reload(); await pg.click("nav >> text=Documente")
+        verifica((await _stari_doc(pg))[1][0] == "Expiră în 12 zile", "starea documentelor offline")
+        await pg.fill("#rov", "2026-12-10"); await pg.dispatch_event("#rov", "change")
+        verifica((await _stari_doc(pg))[2][:2] == ["EXPIRAT de 8 zile", "small st-bad"], "modificare offline")
+    finally:
+        await ctx.set_offline(False)
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -950,6 +1021,8 @@ TESTE = [
     test_pwa_actualizare_controlata_fara_pierderea_datelor, test_pwa_versiune_raportata,
     test_pwa_mascota_intro_identica_vizual, test_pwa_imagini_optimizate, test_pwa_instalabila_dupa_chrome,
     test_bin18_calcul_zile_bisecti_si_fusuri_orare, test_bin18_texte_si_praguri_documente, test_bin18_calcul_ulei,
+    test_bin18_documente_afisare_si_culori, test_bin18_documente_modificare_expirat_azi_golire,
+    test_bin18_documente_date_vechi_si_corupte, test_bin18_documente_offline,
 ]
 
 if __name__ == "__main__":
