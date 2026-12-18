@@ -1,6 +1,6 @@
 # BINGO AI Quality Standard
 
-Adoptat oficial de proprietar la 18 decembrie 2026. Se aplică tuturor versiunilor, de la 0.8 până la 2.0 și ulterior.
+Adoptat oficial de proprietar la 18 decembrie 2026. Se aplică tuturor versiunilor, de la 0.8 până la 3.0 și ulterior. Actualizat la 18 decembrie 2026 cu extinderea strategică 3.0 (secțiunile 9 și 10).
 
 **Principiul fundamental BINGO AI: calitate înaintea vitezei, utilitate înaintea monetizării și încredere înaintea popularității.**
 
@@ -12,7 +12,7 @@ Standardele de mai jos sunt **obiective măsurabile și criterii de acceptare**,
 |---|---|---|---|
 | Funcționalitate declarată | 100% din funcțiile declarate disponibile trec testele de acceptare | Criteriile de acceptare din Linear + teste automate | Poarta fiecărei versiuni (BIN-67 … BIN-72) |
 | Erori la lansare | 0 erori critice sau majore cunoscute | Lista de defecte deschise din Linear (etichetă Bug, prioritate P0/P1) | Poarta versiunii |
-| Sesiuni fără blocare | ≥ 99,9% | Android vitals (blocări și ANR) + jurnal local de erori JS (BIN-62) | După testarea închisă și în producție |
+| Sesiuni fără blocare | ≥ 99,99% (ridicat de la 99,9% la 18.12.2026, la cererea proprietarului) | Metodologia din secțiunea 9.4: Android vitals (blocări și ANR) + jurnal local de erori JS (BIN-62) | După testarea închisă și în producție, doar peste pragul statistic |
 | Praguri Google Play | Sub 1,09% rată de blocare și sub 0,47% rată ANR (pragurile oficiale de „comportament necorespunzător”), cu ținta internă mult mai strictă de mai sus | [Android vitals](https://developer.android.com/topic/performance/vitals/) | Producție |
 | Date | 0 pierderi sau corupții de date în testele de migrare, import, cotă și actualizare | Teste octet cu octet (model BIN-9, BIN-10) | Fiecare sarcină care atinge datele |
 | Erori și întreruperi | Recuperare fără pierderi după închidere bruscă, lipsă rețea, timeout AI, stocare plină | Teste automate de întrerupere | Fiecare sarcină |
@@ -24,8 +24,8 @@ Dispozitivele de referință (un telefon Android slab și unul mediu) se stabile
 
 | Cerință | Obiectiv | Cum se măsoară |
 |---|---|---|
-| Pornire | ≤ 2 s până la ecranul principal, pe dispozitivele de referință, cu date existente | Script de măsurare (CDP) + telefon real; Android vitals după lansare |
-| Fluiditate | 60 FPS la animații și derulare pe dispozitive compatibile; fără sarcini JS lungi > 50 ms în timpul animațiilor | Urmărire de performanță Chrome DevTools |
+| Pornire | ≤ 2 s până la ecranul principal complet, pe dispozitivele de referință, cu date existente, la rece și la cald | Script de măsurare (CDP) + telefon real; Android vitals după lansare |
+| Fluiditate | Minimum 60 FPS la animații și derulare; derulare la rata ecranului pe 90/120 Hz (secțiunea 9.2); fără sarcini JS lungi > 50 ms în timpul animațiilor | Urmărire de performanță Chrome DevTools |
 | Memorie | Memorie JS ≤ 30 MB în utilizare normală (buget inițial, revizuit în BIN-60) | `performance.memory` / profilare |
 | Internet | Prima încărcare ≤ 300 KB; 0 cereri de rețea pentru funcțiile locale | Măsurare transfer; test offline |
 | Baterie | Fără temporizatoare active când aplicația este ascunsă; fără alarme exacte; fără activitate în fundal nejustificată | Revizuire de cod + Android vitals (baterie) |
@@ -103,11 +103,58 @@ Aceste condiții sunt sarcini Linear separate, câte una pe versiune:
 | 1.1 | BIN-70 |
 | 1.5 | BIN-71 |
 | 2.0 | BIN-72 |
+| 2.5 | GATE25 (se creează în Linear) |
+| 3.0 | GATE30 (se creează în Linear) |
 
 ## 8. Aplicare
 - **GitHub:** acest fișier, plus lista de verificare din `.github/pull_request_template.md`.
-- **Plan:** `docs/PLAN_2.0.md`, secțiunea „Standardul de calitate”.
+- **Plan:** `docs/PLAN_2.0.md`, secțiunea „Standardul de calitate”, și `docs/PLAN_3.0.md`; arhitectura în `docs/ARHITECTURA.md`; riscurile în `docs/RISCURI_DEPENDENTE.md`.
 - **Progres:** `PROGRES.md`, secțiunea „Reguli de coordonare”.
 - **Linear:** porțile de calitate BIN-67 … BIN-72, sarcinile BIN-60 … BIN-66 și comentarii pe sarcinile completate.
 - Nicio sarcină nu se marchează „Done” fără dovezi: teste, capturi, loguri și commit.
 - Testele nu se modifică doar pentru a obține rezultate favorabile. Orice schimbare a unui test se justifică în commit.
+
+## 9. BINGO Adaptive Performance
+### 9.1 Moduri
+Eco, Standard, Ultra și Automat (sarcina ADAPT, v0.9; detalii în `docs/PLAN_3.0.md` §5). Fiecare mod respectă bugetele din secțiunea 2; Eco le are mai stricte. Optimizări obligatorii în toate modurile: încărcare la cerere a modulelor, suspendarea temporizatoarelor și a lucrului în fundal când aplicația este ascunsă, funcționare offline, adaptare la memoria disponibilă, recuperare după erori fără pierderi de date.
+
+### 9.2 Obiective
+| Măsură | Obiectiv | Referință oficială |
+|---|---|---|
+| Pornire la rece | ≤ 2 s (ținta proprietarului) | Google consideră excesivă pornirea la rece ≥ 5 s, la cald ≥ 2 s și „hot” ≥ 1,5 s ([Android vitals – launch time](https://developer.android.com/google/play/vitals/launch-time)) |
+| Pornire la cald | ≤ 1 s (propunere, confirmată în BIN-60) | Idem |
+| Timp de cadru | ≤ 16 ms la 60 Hz; la 90 Hz ≤ 11 ms și la 120 Hz ≤ 8 ms pentru derulare | Cadru lent > 16 ms, cadru înghețat > 700 ms ([Android – slow rendering](https://developer.android.com/topic/performance/vitals/render)) |
+| Cadre pierdute | < 1% cadre lente în ecranele principale; 0 cadre înghețate în testele de referință | Google: excesiv > 50% cadre lente sau > 0,1% cadre înghețate ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/9844486?hl=en)) |
+| Memorie | Buget JS din secțiunea 2; fără creșteri continue într-o sesiune de 30 min | Pragurile de memorie Android vitals ([Android vitals](https://developer.android.com/topic/performance/vitals/)) |
+| Baterie | 0 temporizatoare și 0 lucrări în fundal nejustificate; widgeturile respectă frecvența din `docs/ARHITECTURA.md` §4 | Android vitals |
+| Stabilitate | 99,99% sesiuni fără blocaje (9.4) | Pragurile Play: 1,09% blocări, 0,47% ANR |
+
+Limitare: în Chrome și WebView, callback-urile `requestAnimationFrame` rulează la 60 Hz în afara gesturilor tactile ([Chromium Issue 581558205](https://issuetracker.google.com/issues/581558205)). Animațiile se calculează după timp, astfel încât să fie corecte la orice rată a ecranului.
+
+### 9.3 Matricea de testare pe dispozitive reale
+Modelele exacte se aleg împreună cu proprietarul, din telefoanele disponibile. Fiecare clasă trebuie acoperită de cel puțin un telefon real înainte de poarta v1.0 (BIN-69). Google recomandă testarea pe dispozitive fizice slabe ([Android – app score](https://developer.android.com/topic/performance/app-score)).
+
+| Clasă | RAM | Procesor | Ecran | Android | Rol |
+|---|---|---|---|---|---|
+| A – slab | 3 GB | entry-level | 60 Hz | cea mai veche versiune suportată | Bugete Eco, pornire, memorie |
+| B – slab-mediu | 4 GB | entry/mid | 60 sau 90 Hz | versiune intermediară | Mod Automat, stabilitate |
+| C – mediu | 6–8 GB | mid-range | 90/120 Hz | versiune recentă | Fluiditate la rată mare |
+| D – actual | ≥ 8 GB | high-end | 120 Hz | ultima versiune (API 36) | Compatibilitate țintă Play |
+
+Pentru fiecare telefon se înregistrează: model, versiune Android, versiune WebView/Chrome, RAM, rata ecranului. Măsurătorile se fac de 10 ori și se raportează mediana și p90: pornire la rece și la cald, timp de cadru, cadre pierdute, memorie, baterie (consum în 30 min de utilizare standard), stabilitate (sesiune de 30 min fără blocare).
+
+**Regula de raportare:** fiecare rezultat poartă eticheta „telefon real” sau „emulat”. Rezultatele emulate (CDP, emulator) nu se prezintă niciodată drept rezultate pe dispozitive reale.
+
+### 9.4 Metodologia pentru 99,99% sesiuni fără blocaje
+- **Definiție:** sesiune = o deschidere a aplicației în prim-plan până la închidere sau 30 min de inactivitate. Sesiune cu blocaj = blocare (crash) nativă, ANR sau eroare JS neprinsă care oprește interfața.
+- **Formulă:** rata = 1 − (sesiuni cu blocaj / total sesiuni), pe o fereastră de 28 de zile.
+- **Surse:** Android vitals (blocări și ANR; Google le raportează pe utilizatori zilnici, nu pe sesiuni, deci cele două valori se raportează separat) și jurnalul propriu BIN-62, numai cu consimțământ și fără date personale.
+- **Prag statistic:** cu 0 blocaje în n sesiuni, limita superioară de 95% a ratei de blocaj este aproximativ 3/n („regula lui trei”). Pentru a susține 99,99% (1 la 10.000) sunt necesare **minimum ~30.000 de sesiuni măsurate**. Sub acest prag, rezultatul se raportează ca „nedeterminat statistic”, cu numărul de sesiuni.
+- **Înainte de producție:** testele automate de stres și sesiunile pe telefoane reale verifică doar absența blocajelor cunoscute; nu demonstrează 99,99%.
+
+## 10. Infrastructură și disponibilitate
+- **Disponibilitate backend:** obiectiv SLO 99,99% (cel mult ~4,3 min de indisponibilitate pe lună), măsurat extern pe 30 de zile (OBS) și pe 90 de zile pentru GATE30. Este un obiectiv intern, nu o garanție: planul gratuit Cloudflare nu are SLA, iar SLA-ul de 99,99% pentru Workers există doar în Enterprise ([Cloudflare Workers SLA](https://www.cloudflare.com/workers-service-level-agreement/)). Bugetul de erori lunar: 0,01%.
+- **Obligatorii înainte de v1.0:** monitorizarea erorilor (BIN-62, OBS), testare continuă (BIN-14), analiza dependențelor și vulnerabilităților (BIN-14, BIN-42), teste de încărcare (LOAD), protecție anti-abuz și limitarea costurilor (ABUZ), Business Center faza 1 (BC1), actualizări progresive și revenire (BIN-41), beta închis (BIN-43), evaluare de securitate și confidențialitate (BIN-21, BIN-39, BIN-42).
+- **Ulterior:** internaționalizare extinsă (I18N), arhitectura de disponibilitate (AVAIL).
+- **Siguranța AI (AISIG):** fiecare recomandare de diagnoză are nivel de risc și nivel de încredere; recomandările critice sunt validate prin reguli tehnice deterministe.
+- **OBD-II (OBDSAFE):** strict în citire până la o decizie nouă a proprietarului.
