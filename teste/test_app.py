@@ -803,6 +803,50 @@ async def test_pwa_versiune_raportata(pg, ctx):
     verifica(v == {"versiune": "0.7.1", "cache": "bingo-shell-0.7.1"}, str(v))
 
 
+async def _cadru_intro(pg, url, t_ms):
+    await seteaza(pg, url=url, date=DATE_V07)
+    await pg.click("text=↻ Intro")
+    await pg.evaluate("""() => Promise.all([...document.styleSheets[0].cssRules].flatMap(r => {
+        const m = r.style && r.style.backgroundImage && r.style.backgroundImage.match(/url\\("?([^")]+)"?\\)/);
+        if (!m) return []; const i = new Image(); i.src = m[1]; return [i.decode()]; }))""")
+    await pg.evaluate("t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; })", t_ms)
+    await pg.wait_for_timeout(150)
+    cutie = await pg.locator(".mascot").bounding_box()
+    return Image.open(io.BytesIO(await pg.screenshot())).convert("RGB"), cutie
+
+
+async def test_pwa_mascota_intro_identica_vizual(pg, ctx):
+    from PIL import ImageStat
+    rez = {}
+    for t in [1500, 2200, 3000]:
+        (a, ca), (b, cb) = await _cadru_intro(pg, ORIGINAL, t), await _cadru_intro(pg, APP, t)
+        verifica(ca == cb, f"poziția mascotei diferă la {t} ms: {ca} vs {cb}")
+        dif = ImageChops.difference(a, b)
+        medie = sum(ImageStat.Stat(dif).mean) / 3
+        vizibil = sum(dif.convert("L").histogram()[41:]) / (dif.size[0] * dif.size[1])
+        rez[f"{t}ms"] = {"diferenta_medie": round(medie, 3), "pixeli_diferiti_vizibil_%": round(vizibil * 100, 3)}
+        verifica(medie < 1.0 and vizibil < 0.005, f"mascota diferă vizibil la {t} ms: {rez[f'{t}ms']}")
+    return rez
+
+
+async def test_pwa_imagini_optimizate(pg, ctx):
+    html = (RADACINA / "app" / "index.html").read_bytes()
+    verifica(b"data:image" not in html and len(html) < 60_000, f"index.html are {len(html)} octeți")
+    await seteaza(pg, date=DATE_V07)
+    st = await _sw_activ(pg)
+    for f in ["/app/img/anvelopa.webp", "/app/img/fata.webp"]:
+        verifica(f in st["fisiere"], f"{f} nu este în cache")
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        ok = await pg.evaluate("""() => Promise.all(['img/anvelopa.webp', 'img/fata.webp'].map(u => {
+            const i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth); }))""")
+        verifica(ok == [512, 260], f"imaginile offline: {ok}")
+    finally:
+        await ctx.set_offline(False)
+    return {"index_html_octeti": len(html), "original_octeti": (RADACINA / "BINGO_v07_telefon.html").stat().st_size}
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -823,6 +867,7 @@ TESTE = [
     test_pwa_service_worker_si_cache, test_pwa_offline_dupa_prima_incarcare, test_pwa_offline_ai_si_cautare_fara_simulare,
     test_pwa_la_radacina_worker_api_fara_cache, test_pwa_control_fara_service_worker_offline_esueaza,
     test_pwa_actualizare_controlata_fara_pierderea_datelor, test_pwa_versiune_raportata,
+    test_pwa_mascota_intro_identica_vizual, test_pwa_imagini_optimizate,
 ]
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 {
  "rezumat": {
-  "total": 53,
-  "trecute": 53,
+  "total": 55,
+  "trecute": 55,
   "esuate": 0
  },
  "teste": {
   "test_date_corupte_fara_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat (bingo06_corupt).",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_date_corupte_restaurate_din_backup": {
    "stare": "TRECUT",
@@ -31,7 +31,7 @@
     "schema",
     "xp"
    ],
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
@@ -58,20 +58,20 @@
   "test_cota_depasita": {
    "stare": "TRECUT",
    "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_import_valid": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
@@ -83,11 +83,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.2
+   "durata_s": 5.1
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.6
+   "durata_s": 2.4
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -125,7 +125,7 @@
   },
   "test_android_buton_o_singura_cerere": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_android_raspuns_in_vizor": {
    "stare": "TRECUT",
@@ -147,7 +147,7 @@
   },
   "test_chat_fara_cereri_simultane": {
    "stare": "TRECUT",
-   "durata_s": 2.7
+   "durata_s": 2.6
   },
   "test_chat_timeout_30s": {
    "stare": "TRECUT",
@@ -176,7 +176,7 @@
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_e2e_interfata_cu_worker_real": {
    "stare": "TRECUT",
@@ -190,17 +190,17 @@
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.9
+   "durata_s": 0.7
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
    "aviz": "Datele au fost create de o versiune mai nouă a aplicației (schema 7). O copie neschimbată a fost păstrată separat (bingo06_versiune_noua).",
-   "durata_s": 0.4
+   "durata_s": 0.2
   },
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
    "octeti": 278,
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_import_instantaneu_si_anulare": {
    "stare": "TRECUT",
@@ -208,26 +208,26 @@
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.6
+   "durata_s": 0.7
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
    "nume": "BINGO AI – asistent auto",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
@@ -246,13 +246,15 @@
     "/app/icons/bingo-512.png",
     "/app/icons/bingo-maskable-512.png",
     "/app/icons/apple-touch-icon.png",
-    "/app/icons/favicon-48.png"
+    "/app/icons/favicon-48.png",
+    "/app/img/anvelopa.webp",
+    "/app/img/fata.webp"
    ],
    "durata_s": 0.2
   },
   "test_pwa_offline_dupa_prima_incarcare": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
@@ -268,9 +270,11 @@
     "/icons/bingo-512.png",
     "/icons/bingo-maskable-512.png",
     "/icons/apple-touch-icon.png",
-    "/icons/favicon-48.png"
+    "/icons/favicon-48.png",
+    "/img/anvelopa.webp",
+    "/img/fata.webp"
    ],
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_control_fara_service_worker_offline_esueaza": {
    "stare": "TRECUT",
@@ -280,10 +284,32 @@
   "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
    "stare": "TRECUT",
    "date_pastrate_octeti": 402,
-   "durata_s": 1.7
+   "durata_s": 1.5
   },
   "test_pwa_versiune_raportata": {
    "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_pwa_mascota_intro_identica_vizual": {
+   "stare": "TRECUT",
+   "1500ms": {
+    "diferenta_medie": 0.115,
+    "pixeli_diferiti_vizibil_%": 0.011
+   },
+   "2200ms": {
+    "diferenta_medie": 0.115,
+    "pixeli_diferiti_vizibil_%": 0.014
+   },
+   "3000ms": {
+    "diferenta_medie": 0.091,
+    "pixeli_diferiti_vizibil_%": 0.001
+   },
+   "durata_s": 5.4
+  },
+  "test_pwa_imagini_optimizate": {
+   "stare": "TRECUT",
+   "index_html_octeti": 24260,
+   "original_octeti": 889551,
    "durata_s": 0.2
   }
  }

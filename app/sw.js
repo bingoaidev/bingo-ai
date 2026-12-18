@@ -17,6 +17,8 @@ const FISIERE = [
   'icons/bingo-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-48.png',
+  'img/anvelopa.webp',
+  'img/fata.webp',
 ];
 const INDEX = new URL('index.html', self.registration.scope).href;
 

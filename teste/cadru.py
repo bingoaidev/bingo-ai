@@ -30,6 +30,12 @@ class _Silentios(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def handle(self):  # browserul poate închide conexiunea la închiderea contextului; nu e o eroare a aplicației
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
 
 def porneste_server():
     handler = functools.partial(_Silentios, directory=str(RADACINA))
