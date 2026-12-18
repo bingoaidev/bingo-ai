@@ -1,6 +1,6 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-2 finalizat).
+Ultima actualizare: 18 decembrie 2026, 18:25, de Perplexity Computer (BIN-2 finalizat; testele restructurate).
 Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-19.
 
 ## Confirmat
@@ -9,7 +9,7 @@ Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-de
 - Sursa originală `BINGO_v07_telefon.html` este **încărcată în `development-v07`**, byte cu byte, fără modificări.
   - 889.551 bytes; SHA-256 `9c3d21c5a8839798adc927945b4d09119ab891ef5b7a57b884ddb13290508c0b` (`BINGO_v07_telefon.html.sha256`).
   - `node --check` trecut; fără chei API, secrete sau date personale (verificat și în metadatele imaginilor).
-- Verificarea completă: `docs/VERIFICARE_V07.md`. Test reproductibil pe Android emulat: `teste/verificare_v07.py`.
+- Verificarea completă: `docs/VERIFICARE_V07.md`. Test reproductibil pe Android emulat: `teste/verificare_v07.py`. Are 8 teste izolate, fiecare limitat la 60 s; un test eșuat este consemnat și rularea continuă. Ultimele rezultate sunt în `teste/rezultate_v07.json` (toate 8 executate, ~21 s în total).
 - Funcții existente (păstrate): limbă + intro animat cu steag și mascota-anvelopă, profil mașină, RCA/ITP/rovinietă, calcul schimb ulei, căutare piese Google, chat cu server AI configurabil, XP/nivel/accesorii, mesaj offline, export JSON.
 - Cheia `localStorage` `bingo06` trebuie păstrată pentru compatibilitate. Structura actuală: `{lang, car:{make,model,year,km}, name, endpoint, rca, itp, rov, oil, interval, xp}`.
 - Contractul AI existent, care se păstrează: `POST {message, history, car}` → `{reply}`.
@@ -32,12 +32,16 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
 
+## Jurnal
+- 18.12.2026 18:00 – Perplexity: BIN-2 finalizat, commit `52120f9` (sursă originală, verificare, test).
+- 18.12.2026 18:25 – Perplexity: aparent blocaj la testele Android. Cauza: testul inițial rula secvențial, într-un singur proces, și avea două așteptări intenționate (20 s pentru verificarea lipsei de timeout + un server AI simulat care nu răspundea 40 s), fără limită per test. Rularea a durat ~70 s și s-a încheiat cu succes; nu a rămas niciun proces activ. Scriptul a fost restructurat: teste izolate, limită de 60 s per test, continuare la eșec, rezultate salvate în JSON.
+
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
 2. O singură sarcină Linear activă o dată. Pune-o „In Progress” înainte de lucru și scrie în comentariu cine lucrează (ChatGPT sau Perplexity).
 3. Un commit = o sarcină. Mesajul începe cu ID-ul, de exemplu `BIN-10: tratarea datelor corupte din bingo06`.
 4. Nu suprascrie `BINGO_v07_telefon.html` original. Remedierile se fac în commit-uri separate, cu diferențe mici și verificabile, iar designul și funcțiile existente se păstrează. Nu se reconstruiește aplicația.
-5. După fiecare sarcină: rulează `python teste/verificare_v07.py`, actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
+5. După fiecare sarcină: rulează `python teste/verificare_v07.py` (fiecare test are maximum 60 s; nu rula comenzi fără limită de timp), actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
 6. La întrerupere: reia prima sarcină nefinalizată din tabel. Nu recrea ramura.
 
 ## Restricții

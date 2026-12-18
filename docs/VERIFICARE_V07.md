@@ -34,7 +34,7 @@ Riscuri:
 
 ## 3. Funcționalități confirmate (păstrate integral)
 
-Testate automat pe Chromium cu profil **Pixel 7** (`teste/verificare_v07.py`):
+Testate automat pe Chromium cu profil **Pixel 7** (`teste/verificare_v07.py`; 8 teste izolate, maximum 60 s fiecare, rezultate în `teste/rezultate_v07.json`):
 
 | Funcție | Rezultat |
 |---|---|
@@ -56,7 +56,7 @@ Testate automat pe Chromium cu profil **Pixel 7** (`teste/verificare_v07.py`):
 |---|---|---|---|---|
 | D1 | Date `bingo06` corupte → aplicația se blochează complet (`JSON.parse` fără `try/catch`, linia 31) | eroare „Expected property name…”, butonul „Continuă” nu mai reacționează | Critică | BIN-10 |
 | D2 | `persist()` fără tratarea `QuotaExceededError` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)) | analiză cod | Ridicată | BIN-10 |
-| D3 | Fără timeout la cererea AI | după 20 s încă „BINGO caută un răspuns…”, fără limită | Ridicată | BIN-7 |
+| D3 | Fără timeout la cererea AI | după 10 s încă „BINGO caută un răspuns…”, fără limită (testul anulează cererea la 12 s) | Ridicată | BIN-7 |
 | D4 | Cereri simultane: 3 apăsări rapide → 3 cereri, toate cu istoric gol | `cereri_simultane = 3` | Ridicată | BIN-7 |
 | D5 | Tasta Enter / „Trimite” de pe tastatura Android nu trimite mesajul (nu există `<form>`) | `enter_trimite_mesajul = false` | Ridicată (Android) | BIN-8 |
 | D6 | Răspunsurile noi nu sunt aduse în vizor; câmpul de mesaj ajunge sub ecran (y = 899 px, ecran 839 px) | test Pixel 7 | Medie | BIN-8 |

@@ -1,0 +1,72 @@
+{
+ "t_flux_initial": {
+  "profil_salvat": {
+   "make": "Volvo",
+   "model": "XC60",
+   "year": "-5",
+   "km": "-100"
+  },
+  "profil_pastrat_dupa_reincarcare": true,
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 5.3
+ },
+ "t_tasta_enter": {
+  "enter_trimite": false,
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 0.2
+ },
+ "t_concurenta_si_xss": {
+  "cereri_simultane": 3,
+  "istoric_trimis": [
+   0,
+   0,
+   0
+  ],
+  "chei_payload": [
+   "car",
+   "history",
+   "message"
+  ],
+  "xss_img_randat": 0,
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 2.3
+ },
+ "t_fara_timeout": {
+  "stare_dupa_10s": "BINGO caută un răspuns…",
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 10.2
+ },
+ "t_layout_chat_lung": {
+  "camp_mesaj_y": 899,
+  "inaltime_ecran": 839,
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 2.1
+ },
+ "t_ulei": {
+  "ulei": "Următorul schimb de ulei estimat: 160.000 km",
+  "defect": false,
+  "stare": "executat",
+  "durata_s": 0.2
+ },
+ "t_offline": {
+  "mesaj_offline": "Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.",
+  "reincarcare_offline": "Page.reload: net::ERR_INTERNET_DISCONNECTED",
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 0.2
+ },
+ "t_date_corupte": {
+  "erori": [
+   "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+  ],
+  "aplicatia_raspunde": false,
+  "defect": true,
+  "stare": "executat",
+  "durata_s": 0.8
+ }
+}
