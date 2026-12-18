@@ -1,6 +1,6 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-10 finalizat).
+Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-10 și BIN-8 finalizate).
 Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-19.
 
 ## Confirmat
@@ -30,8 +30,8 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 1 | BIN-2 Încărcare sursă + integritate | Finalizat |
 | 2 | BIN-4 Audit securitate v0.7 | Finalizat (riscurile sunt distribuite în BIN-5/7/10/12) |
 | 3 | BIN-10 Stocare robustă (D1, D2, D7, D8) | Finalizat – 22/22 teste trecute |
-| 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | Următorul |
-| 5 | BIN-5 + BIN-6 Worker Cloudflare Workers AI, compatibil cu contractul de mai sus | De făcut (fără deploy) |
+| 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | Finalizat în emulare – 28/28 teste; test pe telefon real în BIN-15 |
+| 5 | BIN-5 + BIN-6 Worker Cloudflare Workers AI, compatibil cu contractul de mai sus | Următorul (fără deploy) |
 | 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | De făcut |
 | 7 | BIN-9 PWA + offline + imagini optimizate (D9) | De făcut |
 | 8 | BIN-18, BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | De făcut |
@@ -43,6 +43,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 18:25 – Perplexity: aparent blocaj la testele Android. Cauza: testul inițial rula secvențial, într-un singur proces, și avea două așteptări intenționate (20 s pentru verificarea lipsei de timeout + un server AI simulat care nu răspundea 40 s), fără limită per test. Rularea a durat ~70 s și s-a încheiat cu succes; nu a rămas niciun proces activ. Scriptul a fost restructurat: teste izolate, limită de 60 s per test, continuare la eșec, rezultate salvate în JSON.
 
 - 18.12.2026 – Perplexity: BIN-10 în `app/index.html`. Citire protejată a `bingo06` (date corupte → restaurare din `bingo06_backup` sau pornire curată; conținutul corupt e păstrat în `bingo06_corupt`). Validare la încărcare, profil, documente, întreținere și import. Salvare protejată (cotă depășită, stocare blocată → aviz, aplicația rulează în memorie). Copie de siguranță la fiecare salvare. Câmpurile necunoscute se păstrează. Editare profil, import JSON cu confirmare, conversația păstrată (maximum 40 de mesaje), sincronizare între taburi, `navigator.storage.persist()`. Format `bingo06` compatibil; noul câmp opțional este `chat`.
+- 18.12.2026 – Perplexity: BIN-8 în `app/index.html`. Chatul și căutarea de piese sunt în `<form>`, deci Enter/„Trimite” de pe tastatura Android funcționează, fără cereri duble. Câmpul de mesaj și ultimul răspuns sunt aduși în ecran după fiecare mesaj. Adăugate: `interactive-widget=resizes-content`, `enterkeyhint`, padding cu `env(safe-area-inset-*)`. Designul a rămas identic pixel cu pixel.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.

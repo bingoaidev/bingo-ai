@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 22,
-  "trecute": 22,
+  "total": 28,
+  "trecute": 28,
   "esuate": 0
  },
  "teste": {
@@ -52,7 +52,7 @@
   },
   "test_localstorage_indisponibil": {
    "stare": "TRECUT",
-   "durata_s": 5.1
+   "durata_s": 5.0
   },
   "test_cota_depasita": {
    "stare": "TRECUT",
@@ -66,15 +66,15 @@
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_import_valid": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_import_anulat_nu_modifica": {
    "stare": "TRECUT",
@@ -82,11 +82,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.2
+   "durata_s": 5.1
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -117,6 +117,32 @@
    "Piese auto": "identic",
    "Start": "identic",
    "durata_s": 2.5
+  },
+  "test_android_enter_trimite": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_android_buton_o_singura_cerere": {
+   "stare": "TRECUT",
+   "durata_s": 0.5
+  },
+  "test_android_raspuns_in_vizor": {
+   "stare": "TRECUT",
+   "camp_y": 789,
+   "ecran": 839,
+   "durata_s": 0.5
+  },
+  "test_android_tastatura_mica": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_android_enter_cautare_piese": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_android_atribute": {
+   "stare": "TRECUT",
+   "durata_s": 0.1
   }
  }
 }

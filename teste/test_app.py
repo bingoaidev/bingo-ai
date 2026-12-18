@@ -294,6 +294,76 @@ async def test_regresie_design_identic(pg, ctx):
     return rez
 
 
+# ---------------- BIN-8: Android (tastatură, vizor, zone sigure) ----------------
+
+async def _numara_cereri(pg):
+    trimise = []
+
+    async def ai(route):
+        trimise.append(json.loads(route.request.post_data)); await ai_ok(route, "răspuns")
+    await pg.route(AI, ai)
+    return trimise
+
+
+async def test_android_enter_trimite(pg, ctx):
+    trimise = await _numara_cereri(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    verifica(len(trimise) == 1 and await pg.input_value("#msg") == "", f"Enter nu trimite ({len(trimise)} cereri)")
+
+
+async def test_android_buton_o_singura_cerere(pg, ctx):
+    trimise = await _numara_cereri(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.fill("#msg", "salut"); await pg.click("#assistant >> text=Trimite")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    await pg.wait_for_timeout(300)
+    verifica(len(trimise) == 1, f"butonul a trimis {len(trimise)} cereri")
+
+
+async def test_android_raspuns_in_vizor(pg, ctx):
+    await _numara_cereri(pg)
+    await seteaza(pg, date=DATE_V07)
+    for i in range(12):
+        await pg.fill("#msg", f"mesaj {i}"); await pg.press("#msg", "Enter")
+        await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
+    h = pg.viewport_size["height"]
+    camp = await pg.locator("#msg").bounding_box()
+    ultim = await pg.locator("#chat .bubble").last.bounding_box()
+    verifica(0 <= camp["y"] and camp["y"] + camp["height"] <= h, f"câmpul de mesaj e în afara ecranului (y={camp['y']:.0f}, ecran={h})")
+    verifica(ultim["y"] >= 0 and ultim["y"] + ultim["height"] <= h, "ultimul răspuns nu este vizibil")
+    return {"camp_y": round(camp["y"]), "ecran": h}
+
+
+async def test_android_tastatura_mica(pg, ctx):
+    await _numara_cereri(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.set_viewport_size({"width": 412, "height": 420})  # ecran redus ca de tastatura virtuală
+    for i in range(4):
+        await pg.fill("#msg", f"m{i}"); await pg.press("#msg", "Enter")
+        await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
+    camp = await pg.locator("#msg").bounding_box()
+    verifica(camp["y"] + camp["height"] <= 420, "câmpul nu rămâne vizibil cu tastatura deschisă")
+
+
+async def test_android_enter_cautare_piese(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("text=Piese auto"); await pg.fill("#partQuery", "alternator")
+    async with ctx.expect_page(timeout=10000) as info:
+        await pg.press("#partQuery", "Enter")
+    verifica("alternator" in (await info.value).url, "Enter nu pornește căutarea")
+
+
+async def test_android_atribute(pg, ctx):
+    await pg.goto(APP)
+    vp = await pg.get_attribute("meta[name=viewport]", "content")
+    verifica("interactive-widget=resizes-content" in vp and "viewport-fit=cover" in vp, vp)
+    verifica(await pg.get_attribute("#msg", "enterkeyhint") == "send", "enterkeyhint lipsă")
+    css = await pg.evaluate("[...document.styleSheets].map(s=>[...s.cssRules].map(r=>r.cssText).join(' ')).join(' ')")
+    verifica("safe-area-inset-bottom" in css, "zonele sigure (safe-area) nu sunt tratate")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -303,6 +373,8 @@ TESTE = [
     test_regresie_flux_initial, test_regresie_taburi, test_regresie_ulei, test_regresie_cautare_google,
     test_regresie_chat_contract_xp_xss, test_regresie_offline_mesaj, test_regresie_export,
     test_regresie_design_identic,
+    test_android_enter_trimite, test_android_buton_o_singura_cerere, test_android_raspuns_in_vizor,
+    test_android_tastatura_mica, test_android_enter_cautare_piese, test_android_atribute,
 ]
 
 if __name__ == "__main__":
