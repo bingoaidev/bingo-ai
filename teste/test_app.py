@@ -1067,6 +1067,55 @@ async def test_bin18_ulei_offline(pg, ctx):
         await ctx.set_offline(False)
 
 
+async def _alerte(pg):
+    return await pg.evaluate("[alerte.innerText, alerte.className, getComputedStyle(alerte).display !== 'none']")
+
+
+async def test_bin18_rezumat_asistent(pg, ctx):
+    await _ceas(pg)
+    await seteaza(pg, date=DATE_V07)
+    verifica(await _alerte(pg) == ["RCA: expiră în 28 de zile\nITP: expiră în 12 zile", "small st-warn", True], str(await _alerte(pg)))
+    await seteaza(pg, date={**DATE_V07, "itp": "2026-12-15", "car": {**DATE_V07["car"], "km": "126000"}})
+    verifica(await _alerte(pg) == ["RCA: expiră în 28 de zile\nITP: EXPIRAT de 3 zile\nUlei: Schimbul de ulei este depășit cu 1.000 km.",
+                                   "small st-bad", True], str(await _alerte(pg)))
+    linii = await pg.evaluate("[...alerte.children].map(d => d.className)")
+    verifica(linii == ["st-warn", "st-bad", "st-bad"], f"culoarea fiecărui rând: {linii}")
+    await seteaza(pg, date={**DATE_V07, "rca": "2027-06-01", "itp": "2027-06-01"})
+    verifica(await _alerte(pg) == ["", "small", False], "rezumat afișat fără motiv")
+    await pg.click("nav >> text=Documente"); await pg.fill("#rov", "2026-12-20"); await pg.dispatch_event("#rov", "change")
+    await pg.click("nav >> text=Asistent")
+    verifica(await _alerte(pg) == ["Rovinietă: expiră în 2 zile", "small st-bad", True], str(await _alerte(pg)))
+    await pg.route(AI, lambda r: ai_ok(r, "ok"))
+    await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length === 3", timeout=10000)
+
+
+async def test_bin18_trecerea_la_ziua_urmatoare(pg, ctx):
+    import datetime as dt
+    await pg.clock.install(time=dt.datetime(2026, 12, 18, 23, 59, 30))
+    await seteaza(pg, date={**DATE_V07, "rca": "2027-06-01", "rov": "2027-06-01", "itp": "2026-12-19"})
+    verifica((await _alerte(pg))[0] == "ITP: expiră mâine", str(await _alerte(pg)))
+    await pg.clock.fast_forward(61_000)  # trece miezul nopții cu aplicația deschisă
+    verifica((await _alerte(pg))[0] == "ITP: expiră astăzi", f"după miezul nopții: {await _alerte(pg)}")
+    await pg.clock.set_system_time(dt.datetime(2026, 12, 20, 9, 0))
+    await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")  # revenire în aplicație
+    verifica((await _alerte(pg))[0] == "ITP: EXPIRAT de 1 zi", f"la revenire: {await _alerte(pg)}")
+    await pg.click("nav >> text=Documente")
+    verifica(await pg.text_content("#itpSt") == "EXPIRAT de 1 zi", "tabul Documente nu s-a actualizat")
+
+
+async def test_bin18_rezumat_offline(pg, ctx):
+    await _ceas(pg)
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        verifica((await _alerte(pg))[0] == "RCA: expiră în 28 de zile\nITP: expiră în 12 zile", "rezumatul offline")
+    finally:
+        await ctx.set_offline(False)
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1092,7 +1141,7 @@ TESTE = [
     test_bin18_documente_afisare_si_culori, test_bin18_documente_modificare_expirat_azi_golire,
     test_bin18_documente_date_vechi_si_corupte, test_bin18_documente_offline,
     test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
-    test_bin18_ulei_offline,
+    test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
 ]
 
 if __name__ == "__main__":
