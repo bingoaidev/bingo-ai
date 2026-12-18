@@ -35,8 +35,8 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 5b | BIN-6 Protecție endpoint (CORS, rate limit, acces) | Cod finalizat – 18/18 teste Worker + dry-run valid; **nepublicat** |
 | 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | Finalizat – 35/35 teste, inclusiv test end-to-end cu codul Worker-ului (AI simulat); AI real netestat |
 | 7 | BIN-9 PWA + offline + imagini optimizate (D9) | Finalizat în emulare – `eb6ff0b`, `f99ebc6`, `9ebed5b`, `61c37ae`, `ab46977`; 56/56 teste; instalarea pe un telefon real se testează în BIN-15 |
-| 8 | BIN-18 Expirări documente + ulei (I1, I2) | În lucru: etapa 1 (calcul) `84de7c3`; etapa 2 (Documente) `e8a40e1`; etapa 3 (ulei) `7fb15fa`; 67/67 |
-| 8b | BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | De făcut |
+| 8 | BIN-18 Expirări documente + ulei (I1, I2) | Finalizat – `84de7c3`, `e8a40e1`, `7fb15fa`, `cc5529f`; 70/70 teste |
+| 8b | BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | Următorul: BIN-11 (așteaptă aprobarea proprietarului) |
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
 
@@ -60,6 +60,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 – Perplexity: BIN-18, etapa 1, commit `84de7c3`. Funcții pure `zileRamase`, `stareDoc` și `stareUlei`. Zilele se calculează din componentele locale ale datei, cu `Date.UTC`, deci nu apar decalaje de fus orar sau la schimbarea orei; testat în 5 fusuri orare, inclusiv pentru ani bisecți și anul 2100. Praguri: verde peste 30 de zile, portocaliu la cel mult 30, roșu la cel mult 7 sau expirat. Ulei: pragul de avertizare este de 1.000 km rămași.
 - 18.12.2026 – Perplexity: BIN-18, etapa 2, commit `e8a40e1`. În tabul Documente, sub fiecare dată apare starea (`#rcaSt`, `#itpSt`, `#rovSt`, clasele `st-ok`, `st-warn`, `st-bad`), iar elementele goale sunt ascunse. Testul de design ascunde doar elementele noi BIN-18 (`NOI_BIN18`) și compară restul paginii pixel cu pixel cu originalul.
 - 18.12.2026 – Perplexity: BIN-18, etapa 3, commit `7fb15fa`. Câmpul `#kmNow` din Întreținere se salvează în `data.car.km` și e sincron cu editarea profilului. Starea schimbului de ulei apare în `#oilState`. Valorile invalide nu se salvează. Un kilometraj mai mic decât cel anterior se salvează, ca să permită corecturi, dar apare o avertizare.
+- 18.12.2026 – Perplexity: BIN-18, etapa 4, commit `cc5529f`. În tabul Asistent apare rezumatul `#alerte`: documentele care expiră în cel mult 30 de zile sau au expirat și uleiul care se apropie sau e depășit, fiecare rând cu culoarea lui. Termenele se recalculează la fiecare minut și la revenirea în aplicație. Totul funcționează offline. BIN-18 este finalizat. Notificările push rămân în afara scopului: ar cere permisiune și, pentru trimiterea de pe server, un serviciu suplimentar. `VERSIUNE` din `sw.js` a rămas `0.7.1`, pentru că nicio versiune nu a fost publicată.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
