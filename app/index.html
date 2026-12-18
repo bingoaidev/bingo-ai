@@ -33,7 +33,7 @@ const $=id=>document.getElementById(id);
 const flags={ro:'linear-gradient(90deg,#002b7f 0 33.33%,#fcd116 33.33% 66.66%,#ce1126 66.66%)',de:'linear-gradient(#000 0 33.33%,#dd0000 33.33% 66.66%,#ffce00 66.66%)',fr:'linear-gradient(90deg,#002395 0 33.33%,white 33.33% 66.66%,#ed2939 66.66%)',it:'linear-gradient(90deg,#009246 0 33.33%,white 33.33% 66.66%,#ce2b37 66.66%)',es:'linear-gradient(#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75%)',en:'linear-gradient(90deg,#153a77,#b72436)'};
 const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',it:'Benvenuto!',es:'¡Bienvenido!'};
 // BIN-10: stocare robustă. Cheia bingo06 și formatul existent se păstrează; câmpurile necunoscute nu se șterg.
-const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',MAXCHAT=40,LANGS=Object.keys(flags);
+const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',NEWER='bingo06_versiune_noua',SCHEMA=1,MAXCHAT=40,LANGS=Object.keys(flags);
 const LIM={year:[1900,new Date().getFullYear()+1],km:[0,3000000],oil:[0,3000000],interval:[1000,100000]};
 let data={},history=[],storageOk=true,saveFailed=false;
 function note(t){const n=$('notice');n.textContent=t||'';n.classList.toggle('hidden',!t)}
@@ -42,6 +42,11 @@ function parse(raw){if(raw==null||raw==='')return null;try{const o=JSON.parse(ra
 const str=(v,max)=>typeof v==='string'||typeof v==='number'?String(v).trim().slice(0,max):'';
 function intStr(v,min,max){const s=str(v,12);if(s==='')return '';const n=Number(s);return Number.isInteger(n)&&n>=min&&n<=max?String(n):null}
 function dateStr(v){const s=str(v,10);if(s==='')return '';if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&s>='1990'&&s<'2100'?s:null}
+// Migrare versionată: schema 0 = formatul plat v0.6/v0.7 (fără câmpul schema). Schema 1 păstrează același format plat,
+// pentru compatibilitate cu fișierul original v0.7, și adaugă doar câmpul schema. Pașii viitori se adaugă în MIGRARI.
+const MIGRARI={0:o=>o};
+function migrate(o){let v=Number.isInteger(o.schema)&&o.schema>=0?o.schema:0;const newer=v>SCHEMA;
+while(v<SCHEMA){o=MIGRARI[v]({...o});v++}return {o:{...o,schema:SCHEMA},newer,from:Number.isInteger(o.schema)?o.schema:0}}
 function clean(o){const d={...o},bad=[];
 if(d.lang!==undefined&&!LANGS.includes(d.lang))delete d.lang;
 if(d.car!==undefined){const c=d.car&&typeof d.car==='object'?d.car:{},y=intStr(c.year,...LIM.year),k=intStr(c.km,...LIM.km);if(y===null)bad.push('an fabricație');if(k===null)bad.push('kilometraj');d.car={...c,make:str(c.make,40),model:str(c.model,40),year:y??'',km:k??''}}
@@ -57,7 +62,8 @@ function load(){const raw=readKey(KEY);let o=parse(raw),msg='';
 if(raw&&!o){try{localStorage.setItem(CORRUPT,raw)}catch(e){}o=parse(readKey(BACKUP));msg=o?'Datele salvate erau deteriorate și au fost restaurate din copia de siguranță.':'Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat ('+CORRUPT+').'}
 else if(!raw){o=parse(readKey(BACKUP));if(o)msg='Datele au fost restaurate din copia de siguranță.'}
 if(!storageOk)msg='Stocarea locală nu este disponibilă (mod privat sau blocată de browser). Datele nu vor fi păstrate după închidere; folosește exportul JSON.';
-const r=clean(o||{});if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorate: '+r.bad.join(', ')+'.';
+const m=migrate(o||{});if(m.newer){try{localStorage.setItem(NEWER,raw||readKey(BACKUP)||'')}catch(e){}msg=(msg?msg+' ':'')+'Datele au fost create de o versiune mai nouă a aplicației (schema '+o.schema+'). O copie neschimbată a fost păstrată separat ('+NEWER+').'}
+const r=clean(m.o);if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorate: '+r.bad.join(', ')+'.';
 return {d:r.d,msg}}
 function persist(){if(!storageOk)return false;try{const s=JSON.stringify(data);localStorage.setItem(KEY,s);try{localStorage.setItem(BACKUP,s)}catch(e){}if(saveFailed){saveFailed=false;note('')}return true}catch(e){saveFailed=true;note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');return false}}
 function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -97,10 +103,10 @@ function findPart(){const q=$('partQuery').value.trim();if(!q)return;if(!navigat
 function importData(inp){const f=inp.files&&inp.files[0],st=t=>$('settingsStatus').textContent=t;inp.value='';if(!f)return;if(f.size>1e6){st('Fișierul este prea mare (maximum 1 MB). Datele existente nu au fost modificate.');return}
 const r=new FileReader();r.onerror=()=>st('Fișierul nu a putut fi citit.');r.onload=()=>{const o=parse(r.result);if(!o){st('Fișier JSON invalid. Datele existente nu au fost modificate.');return}
 if(!confirm('Înlocuiești datele actuale cu cele din fișier? Exportă-le întâi dacă vrei să le păstrezi.'))return;
-const c=clean(o);data=c.d;history=data.chat||[];persist();if(data.lang)$('lang').value=data.lang;render();renderChat();st('Datele au fost importate'+(c.bad.length?'; valori invalide ignorate: '+c.bad.join(', '):'')+'.')};r.readAsText(f)}
+const c=clean(migrate(o).o);data=c.d;history=data.chat||[];persist();if(data.lang)$('lang').value=data.lang;render();renderChat();st('Datele au fost importate'+(c.bad.length?'; valori invalide ignorate: '+c.bad.join(', '):'')+'.')};r.readAsText(f)}
 function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stringify({...data,token:undefined},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='bingo-date.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const L=load();data=L.d;history=data.chat||[];note(L.msg);
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){data=clean(o).d;history=data.chat||[];render();renderChat()}}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){data=clean(migrate(o).o).d;history=data.chat||[];render();renderChat()}}});
 if(storageOk&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(data.lang)$('lang').value=data.lang;render();renderChat();if(data.car)show('app');
 </script></html>

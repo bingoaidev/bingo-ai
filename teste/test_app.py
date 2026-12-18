@@ -500,6 +500,54 @@ async def test_e2e_interfata_cu_worker_real(pg, ctx):
         proc.kill(); await proc.wait()
 
 
+# ---------------- BIN-10 (completare): migrare versionată și protecția datelor ----------------
+
+async def _salveaza_ceva(pg):
+    await pg.click("nav >> text=Întreținere"); await pg.fill("#oil", "111000"); await pg.dispatch_event("#oil", "change")
+
+
+async def test_schema_migrare_din_v07(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    verifica(await pg.is_hidden("#notice"), "aviz nejustificat la date v0.7 valide")
+    await _salveaza_ceva(pg)
+    d = await stocat(pg)
+    asteptat = {**DATE_V07, "oil": "111000", "schema": 1}
+    verifica(d == asteptat, f"migrare greșită: {d}")
+    verifica(await stocat(pg, "bingo06_backup") == asteptat, "copia de siguranță nu are schema 1")
+
+
+async def test_schema_invalida_tratata_ca_v07(pg, ctx):
+    for sch in ["abc", -1, 1.5, None, [2]]:
+        await seteaza(pg, date={**DATE_V07, "schema": sch})
+        verifica("Dacia" in await pg.text_content("#car"), f"schema {sch!r}: profil pierdut")
+        await _salveaza_ceva(pg)
+        verifica((await stocat(pg))["schema"] == 1, f"schema {sch!r} nemigrată")
+
+
+async def test_schema_versiune_mai_noua_pastrata(pg, ctx):
+    viitor = {**DATE_V07, "schema": 7, "format_nou": {"a": 1}}
+    await seteaza(pg, date=viitor)
+    aviz = await pg.text_content("#notice")
+    verifica("versiune mai nouă" in aviz and "schema 7" in aviz, f"aviz lipsă: {aviz!r}")
+    verifica(await stocat(pg, "bingo06_versiune_noua") == viitor, "copia datelor noi nu a fost păstrată")
+    verifica("Dacia" in await pg.text_content("#car"), "aplicația nu a pornit")
+    await _salveaza_ceva(pg)
+    verifica((await stocat(pg))["format_nou"] == {"a": 1}, "câmp necunoscut șters")
+    verifica(await stocat(pg, "bingo06_versiune_noua") == viitor, "copia a fost suprascrisă")
+    return {"aviz": aviz}
+
+
+async def test_compatibilitate_inversa_cu_originalul(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await _salveaza_ceva(pg)
+    salvat = await pg.evaluate("localStorage.getItem('bingo06')")
+    await pg.goto(ORIGINAL)  # aceeași origine: originalul citește datele salvate de copia de lucru
+    verifica(await pg.is_visible("#app") and "Dacia" in await pg.text_content("#car"), "originalul nu citește datele noi")
+    await pg.click("nav >> text=Întreținere")
+    verifica(await pg.input_value("#oil") == "111000", "originalul nu citește întreținerea")
+    return {"octeti": len(salvat)}
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -513,7 +561,13 @@ TESTE = [
     test_android_tastatura_mica, test_android_enter_cautare_piese, test_android_atribute,
     test_chat_fara_cereri_simultane, test_chat_timeout_30s, test_chat_erori_in_romana, test_chat_cod_acces_si_export,
     test_chat_istoric_trimis_limitat, test_chat_adresa_automata_workers_dev, test_e2e_interfata_cu_worker_real,
+    test_schema_migrare_din_v07, test_schema_invalida_tratata_ca_v07, test_schema_versiune_mai_noua_pastrata,
+    test_compatibilitate_inversa_cu_originalul,
 ]
 
 if __name__ == "__main__":
-    sys.exit(1 if asyncio.run(ruleaza(TESTE, "rezultate_app.json")) else 0)
+    # opțional: python test_app.py <filtru>  -> rulează doar testele care conțin filtrul (rezultate separate)
+    filtru = sys.argv[1] if len(sys.argv) > 1 else ""
+    alese = [t for t in TESTE if filtru in t.__name__]
+    fisier = "rezultate_app.json" if not filtru else "rezultate_partial.json"
+    sys.exit(1 if asyncio.run(ruleaza(alese, fisier)) else 0)

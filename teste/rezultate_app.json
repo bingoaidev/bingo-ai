@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 35,
-  "trecute": 35,
+  "total": 39,
+  "trecute": 39,
   "esuate": 0
  },
  "teste": {
@@ -28,9 +28,10 @@
     "oil",
     "rca",
     "rov",
+    "schema",
     "xp"
    ],
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
@@ -40,7 +41,7 @@
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.3
+   "durata_s": 5.2
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -86,7 +87,7 @@
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -95,11 +96,11 @@
   "test_regresie_cautare_google": {
    "stare": "TRECUT",
    "url": "https://www.google.com/search?q=Dacia%20Logan%202015%20filtru%20ulei%20piese%20auto",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_chat_contract_xp_xss": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
@@ -116,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.5
+   "durata_s": 2.4
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -130,7 +131,7 @@
    "stare": "TRECUT",
    "camp_y": 789,
    "ecran": 839,
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
@@ -142,11 +143,11 @@
   },
   "test_android_atribute": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_chat_fara_cereri_simultane": {
    "stare": "TRECUT",
-   "durata_s": 2.7
+   "durata_s": 2.6
   },
   "test_chat_timeout_30s": {
    "stare": "TRECUT",
@@ -182,6 +183,24 @@
    "raspuns": "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2",
    "eroare_validare": "Mesajul depășește 2000 de caractere.",
    "durata_s": 0.4
+  },
+  "test_schema_migrare_din_v07": {
+   "stare": "TRECUT",
+   "durata_s": 0.2
+  },
+  "test_schema_invalida_tratata_ca_v07": {
+   "stare": "TRECUT",
+   "durata_s": 0.9
+  },
+  "test_schema_versiune_mai_noua_pastrata": {
+   "stare": "TRECUT",
+   "aviz": "Datele au fost create de o versiune mai nouă a aplicației (schema 7). O copie neschimbată a fost păstrată separat (bingo06_versiune_noua).",
+   "durata_s": 0.2
+  },
+  "test_compatibilitate_inversa_cu_originalul": {
+   "stare": "TRECUT",
+   "octeti": 278,
+   "durata_s": 0.3
   }
  }
 }
