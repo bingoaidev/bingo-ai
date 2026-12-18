@@ -1,25 +1,44 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Data: 18 decembrie 2026.
+Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-2 finalizat).
+Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-19.
 
 ## Confirmat
 - Repository: bingoaidev/bingo-ai.
-- Ramura main este rezervată versiunii originale; lucrăm exclusiv în development-v07.
-- Accesul la scriere a fost confirmat prin crearea ramurii.
-- Sursa originală BINGO_v07_telefon.html (889551 bytes) a fost recuperată din biblioteca ChatGPT, dar nu este încă încărcată în GitHub.
-- Verificarea sintactică JavaScript cu node --check a trecut.
-- Interfața include profil auto, date RCA/ITP/rovinietă, interval ulei, căutare Google, setări AI și export JSON.
-- Cheia localStorage bingo06 trebuie păstrată pentru compatibilitate.
+- Ramura `main` este rezervată versiunii originale; lucrăm exclusiv în `development-v07`.
+- Sursa originală `BINGO_v07_telefon.html` este **încărcată în `development-v07`**, byte cu byte, fără modificări.
+  - 889.551 bytes; SHA-256 `9c3d21c5a8839798adc927945b4d09119ab891ef5b7a57b884ddb13290508c0b` (`BINGO_v07_telefon.html.sha256`).
+  - `node --check` trecut; fără chei API, secrete sau date personale (verificat și în metadatele imaginilor).
+- Verificarea completă: `docs/VERIFICARE_V07.md`. Test reproductibil pe Android emulat: `teste/verificare_v07.py`.
+- Funcții existente (păstrate): limbă + intro animat cu steag și mascota-anvelopă, profil mașină, RCA/ITP/rovinietă, calcul schimb ulei, căutare piese Google, chat cu server AI configurabil, XP/nivel/accesorii, mesaj offline, export JSON.
+- Cheia `localStorage` `bingo06` trebuie păstrată pentru compatibilitate. Structura actuală: `{lang, car:{make,model,year,km}, name, endpoint, rca, itp, rov, oil, interval, xp}`.
+- Contractul AI existent, care se păstrează: `POST {message, history, car}` → `{reply}`.
+- GitHub Pages este încă activ pe `main` (site public). Decizia îi aparține proprietarului (BIN-3).
 
-## Următorii pași independenți
-1. Transferul integral al sursei originale și verificarea integrității.
-2. Remedierea erorilor de stocare, validarea datelor, timeout și concurență chat, păstrarea profilului.
-3. Backend Cloudflare Workers AI cu POST /api/chat și răspuns JSON reply; validare, limite de consum, control acces, fără chei în browser.
-4. PWA cu manifest, icon și service worker; test offline după prima încărcare.
-5. Teste automate și test real Android.
-6. Verificarea Worker-ului existent și conectarea GitHub la Cloudflare numai după aprobarea publicării.
+## Defecte confirmate în v0.7 (detalii în docs/VERIFICARE_V07.md)
+D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · D3 fără timeout AI · D4 cereri simultane · D5 Enter nu trimite pe Android · D6 răspunsul nou nu e adus în vizor · D7 profil fără validare/editare · D8 istoric nepăstrat · D9 fără offline · D10 erori în engleză · D11 HTML invalid / etichete lipsă.
+
+## Ordinea de lucru (Linear)
+| Pas | Sarcină | Stare |
+|---|---|---|
+| 1 | BIN-2 Încărcare sursă + integritate | Finalizat |
+| 2 | BIN-4 Audit securitate v0.7 | Finalizat (riscurile sunt distribuite în BIN-5/7/10/12) |
+| 3 | BIN-10 Stocare robustă (D1, D2, D7, D8) | Următorul |
+| 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | De făcut |
+| 5 | BIN-5 + BIN-6 Worker Cloudflare Workers AI, compatibil cu contractul de mai sus | De făcut (fără deploy) |
+| 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | De făcut |
+| 7 | BIN-9 PWA + offline + imagini optimizate (D9) | De făcut |
+| 8 | BIN-18, BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | De făcut |
+| 9 | BIN-15 Test real Android | După BIN-9 |
+| 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
+
+## Reguli de coordonare ChatGPT ↔ Perplexity
+1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
+2. O singură sarcină Linear activă o dată. Pune-o „In Progress” înainte de lucru și scrie în comentariu cine lucrează (ChatGPT sau Perplexity).
+3. Un commit = o sarcină. Mesajul începe cu ID-ul, de exemplu `BIN-10: tratarea datelor corupte din bingo06`.
+4. Nu suprascrie `BINGO_v07_telefon.html` original. Remedierile se fac în commit-uri separate, cu diferențe mici și verificabile, iar designul și funcțiile existente se păstrează. Nu se reconstruiește aplicația.
+5. După fiecare sarcină: rulează `python teste/verificare_v07.py`, actualizează tabelul de mai sus și marchează sarcina „Done” în Linear, cu un rezumat.
+6. La întrerupere: reia prima sarcină nefinalizată din tabel. Nu recrea ramura.
 
 ## Restricții
-Nu modifica main, Muse-app sau Cloudflare în această etapă. Nu folosi GitHub Pages. Nu declara AI sau offline funcționale înainte de teste. Documentație și comunicare în română. Nu introduce date personale ori secrete în repository-ul public.
-
-La întrerupere, verifică ultimul commit și reia prima sarcină nefinalizată. Nu recrea ramura.
+Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub Pages. Nu publica, nu face deploy și nu activa servicii contra cost (Workers Paid, AI Gateway, Google Play) fără aprobarea proprietarului. Nu declara AI sau offline funcționale înainte de teste automate și test pe un Android real. Inteligența artificială se face prin Cloudflare Workers AI, cu chei/secrete doar pe server. Documentație și comunicare în română. Nu introduce date personale ori secrete în repository-ul public.
