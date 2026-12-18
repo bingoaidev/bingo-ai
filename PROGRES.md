@@ -33,8 +33,8 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 4 | BIN-8 Android: Enter, vizor, safe-area (D5, D6) | Finalizat în emulare – 28/28 teste; test pe telefon real în BIN-15 |
 | 5 | BIN-5 Worker Cloudflare Workers AI (`worker/`) | Finalizat ca cod – 10/10 teste cu AI simulat + `wrangler deploy --dry-run` valid; **nepublicat**, AI real netestat |
 | 5b | BIN-6 Protecție endpoint (CORS, rate limit, acces) | Cod finalizat – 18/18 teste Worker + dry-run valid; **nepublicat** |
-| 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | Următorul |
-| 7 | BIN-9 PWA + offline + imagini optimizate (D9) | De făcut |
+| 6 | BIN-7 Chat: timeout, anti-dublare, erori în română (D3, D4, D10) | Finalizat – 35/35 teste, inclusiv test end-to-end cu codul Worker-ului (AI simulat); AI real netestat |
+| 7 | BIN-9 PWA + offline + imagini optimizate (D9) | Următorul |
 | 8 | BIN-18, BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | De făcut |
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
@@ -47,6 +47,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 – Perplexity: BIN-8 în `app/index.html`. Chatul și căutarea de piese sunt în `<form>`, deci Enter/„Trimite” de pe tastatura Android funcționează, fără cereri duble. Câmpul de mesaj și ultimul răspuns sunt aduși în ecran după fiecare mesaj. Adăugate: `interactive-widget=resizes-content`, `enterkeyhint`, padding cu `env(safe-area-inset-*)`. Designul a rămas identic pixel cu pixel.
 - 18.12.2026 – Perplexity: BIN-5 în `worker/`. `POST /api/chat` cu contractul v0.7, validare, limite, timeout 25 s, erori Workers AI (3036/5035/3040) traduse în română. Modelul implicit este `@cf/google/gemma-4-26b-a4b-it`, pentru că Llama 3.1 8B fp8-fast a fost retras. Static Assets servește `app/`. Nu s-a făcut deploy, nu s-a rulat `wrangler dev` și nu s-au consumat neuroni. Primul test cu AI real se face doar după aprobare (BIN-16).
 - 18.12.2026 – Perplexity: BIN-6 în `worker/`. CORS restrictiv (originea proprie + `ORIGINI_PERMISE`), binding Rate Limiting `LIMITA_CHAT` (10/60 s), cod de acces opțional `ACCES_TOKEN` (secret). Wrangler actualizat la 4.176, care cere Node ≥ 22.19.
+- 18.12.2026 – Perplexity: BIN-7 în `app/index.html`, commit `da70fb1`. Cererea expiră după 30 s (AbortController). Butonul e blocat cât timp rulează o cerere, deci nu se trimit cereri simultane. Erorile apar în română și se preia `error.message` de la Worker. Pe `*.workers.dev`, adresa implicită este `/api/chat`; sunt acceptate și căile relative `/api/...`. Codul de acces e opțional, se trimite ca Bearer și nu apare în export. Se trimit cel mult 20 de mesaje din istoric. `teste/server_worker.mjs` rulează codul real al Worker-ului local, cu AI simulat, pentru testul end-to-end.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
