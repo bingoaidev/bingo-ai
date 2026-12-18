@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 63,
-  "trecute": 63,
+  "total": 67,
+  "trecute": 67,
   "esuate": 0
  },
  "teste": {
@@ -87,7 +87,7 @@
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -100,7 +100,7 @@
   },
   "test_regresie_chat_contract_xp_xss": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
@@ -217,7 +217,7 @@
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
@@ -258,7 +258,7 @@
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
-   "durata_s": 0.8
+   "durata_s": 0.5
   },
   "test_pwa_la_radacina_worker_api_fara_cache": {
    "stare": "TRECUT",
@@ -304,11 +304,11 @@
     "diferenta_medie": 0.091,
     "pixeli_diferiti_vizibil_%": 0.001
    },
-   "durata_s": 5.5
+   "durata_s": 5.4
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 26414,
+   "index_html_octeti": 27294,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -354,6 +354,22 @@
   "test_bin18_documente_offline": {
    "stare": "TRECUT",
    "durata_s": 0.3
+  },
+  "test_bin18_ulei_kilometraj_actual": {
+   "stare": "TRECUT",
+   "durata_s": 0.4
+  },
+  "test_bin18_ulei_kilometraj_incorect": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
+  },
+  "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
+   "stare": "TRECUT",
+   "durata_s": 0.4
+  },
+  "test_bin18_ulei_offline": {
+   "stare": "TRECUT",
+   "durata_s": 0.4
   }
  }
 }

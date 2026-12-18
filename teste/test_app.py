@@ -999,6 +999,74 @@ async def test_bin18_documente_offline(pg, ctx):
         await ctx.set_offline(False)
 
 
+async def _ulei(pg):
+    return await pg.evaluate("[oilState.textContent, oilState.className, oilErr.textContent, kmNow.value]")
+
+
+async def _km(pg, val):
+    await pg.fill("#kmNow", val); await pg.dispatch_event("#kmNow", "change")
+    return await _ulei(pg)
+
+
+async def test_bin18_ulei_kilometraj_actual(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=Întreținere")
+    verifica(await _ulei(pg) == ["Au rămas 5.000 km până la schimbul de ulei.", "small st-ok", "", "120000"], str(await _ulei(pg)))
+    for val, text, cls in [("124000", "Schimbul de ulei se apropie: au rămas 1.000 km.", "small st-warn"),
+                           ("124999", "Schimbul de ulei se apropie: au rămas 1 km.", "small st-warn"),
+                           ("125000", "Schimbul de ulei este scadent acum.", "small st-bad"),
+                           ("131250", "Schimbul de ulei este depășit cu 6.250 km.", "small st-bad")]:
+        u = await _km(pg, val)
+        verifica(u[:3] == [text, cls, ""], f"{val}: {u}")
+        verifica((await stocat(pg))["car"] == {**DATE_V07["car"], "km": val}, f"{val}: profil modificat greșit")
+    verifica(await pg.text_content("#nextOil") == "Următorul schimb de ulei estimat: 125.000 km", "textul existent s-a schimbat")
+    await pg.fill("#oil", "131000"); await pg.dispatch_event("#oil", "change")
+    verifica((await _ulei(pg))[0] == "Au rămas 14.750 km până la schimbul de ulei.", "după schimbul de ulei nou")
+    await pg.reload(); await pg.click("nav >> text=Întreținere")
+    verifica((await _ulei(pg))[3] == "131250", "kilometrajul după reîncărcare")
+
+
+async def test_bin18_ulei_kilometraj_incorect(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=Întreținere")
+    for val in ["-5", "12.5", "4000000", "1e9"]:
+        u = await _km(pg, val)
+        verifica("Valoare nesalvată" in u[2] and "kilometrajul actual" in u[2], f"{val}: {u}")
+        verifica((await stocat(pg))["car"]["km"] == "120000", f"{val} a fost salvat")
+    u = await _km(pg, "100000")  # mai mic decât cel salvat și decât ultimul schimb de ulei
+    verifica("mai mic decât cel salvat anterior (120.000 km)" in u[2] and u[1] == "small st-bad"
+             and u[0].startswith("Kilometrajul actual (100.000 km) este mai mic decât cel de la ultimul schimb"), str(u))
+    verifica((await stocat(pg))["car"]["km"] == "100000", "corecția nu a fost salvată")
+    u = await _km(pg, "")
+    verifica(u[:2] == ["Introdu kilometrajul actual ca să vezi câți km au rămas.", "small"] and (await stocat(pg))["car"]["km"] == "", str(u))
+    await pg.fill("#oil", ""); await pg.dispatch_event("#oil", "change")
+    verifica((await _ulei(pg))[:2] == ["", "small"] and await pg.text_content("#nextOil") == "Introdu ultimul schimb de ulei.", "fără ulei")
+
+
+async def test_bin18_ulei_sincron_cu_profilul_si_date_vechi(pg, ctx):
+    await seteaza(pg, date={"lang": "ro", "car": {"make": "Opel", "model": "Astra", "year": "2010", "km": "200000"}, "oil": "191000"})
+    await pg.click("nav >> text=Întreținere")
+    verifica((await _ulei(pg))[:2] == ["Schimbul de ulei se apropie: au rămas 1.000 km.", "small st-warn"], f"v0.6 fără interval (implicit 10.000): {await _ulei(pg)}")
+    await pg.click("text=Setări"); await pg.click("text=Editează profilul mașinii")
+    await pg.fill("#km", "201500"); await pg.click("#profile >> text=Salvează")
+    await pg.click("nav >> text=Întreținere")
+    verifica(await _ulei(pg) == ["Schimbul de ulei este depășit cu 500 km.", "small st-bad", "", "201500"], str(await _ulei(pg)))
+
+
+async def test_bin18_ulei_offline(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    await ctx.set_offline(True)
+    try:
+        await pg.reload(); await pg.click("nav >> text=Întreținere")
+        u = await _km(pg, "126000")
+        verifica(u[:2] == ["Schimbul de ulei este depășit cu 1.000 km.", "small st-bad"], str(u))
+        await pg.reload(); await pg.click("nav >> text=Întreținere")
+        verifica((await _ulei(pg))[3] == "126000", "modificarea offline s-a pierdut")
+    finally:
+        await ctx.set_offline(False)
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1023,6 +1091,8 @@ TESTE = [
     test_bin18_calcul_zile_bisecti_si_fusuri_orare, test_bin18_texte_si_praguri_documente, test_bin18_calcul_ulei,
     test_bin18_documente_afisare_si_culori, test_bin18_documente_modificare_expirat_azi_golire,
     test_bin18_documente_date_vechi_si_corupte, test_bin18_documente_offline,
+    test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
+    test_bin18_ulei_offline,
 ]
 
 if __name__ == "__main__":
