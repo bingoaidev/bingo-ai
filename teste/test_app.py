@@ -857,6 +857,77 @@ async def test_pwa_instalabila_dupa_chrome(pg, ctx):
     return {"erori_instalare": erori}
 
 
+# ---------------- BIN-18: expirarea documentelor și schimbul de ulei ----------------
+
+CALCUL_ZILE = """() => { const D = (y, m, d, h = 12, mi = 0) => new Date(y, m - 1, d, h, mi);
+  return {
+    azi_00: zileRamase('2026-12-18', D(2026, 12, 18, 0, 0)), azi_2359: zileRamase('2026-12-18', D(2026, 12, 18, 23, 59)),
+    maine: zileRamase('2026-12-19', D(2026, 12, 18, 23, 59)), ieri: zileRamase('2026-12-17', D(2026, 12, 18, 0, 1)),
+    bisect_28_01mar: zileRamase('2028-03-01', D(2028, 2, 28)), nebisect_28_01mar: zileRamase('2027-03-01', D(2027, 2, 28)),
+    bisect_29feb: zileRamase('2028-02-29', D(2028, 2, 28)), an_bisect: zileRamase('2029-01-01', D(2028, 1, 1)),
+    an_normal: zileRamase('2028-01-01', D(2027, 1, 1)), secol_2100: zileRamase('2100-03-01', D(2100, 2, 28)),
+    ora_vara: zileRamase('2026-03-30', D(2026, 3, 28)), ora_iarna: zileRamase('2026-10-26', D(2026, 10, 24)),
+    ora_vara_noapte: zileRamase('2026-03-29', D(2026, 3, 28, 23, 30)), an_nou: zileRamase('2027-01-01', D(2026, 12, 31, 23, 59)) }; }"""
+ASTEPTAT_ZILE = {"azi_00": 0, "azi_2359": 0, "maine": 1, "ieri": -1, "bisect_28_01mar": 2, "nebisect_28_01mar": 1,
+                 "bisect_29feb": 1, "an_bisect": 366, "an_normal": 365, "secol_2100": 1, "ora_vara": 2, "ora_iarna": 2,
+                 "ora_vara_noapte": 1, "an_nou": 1}
+
+
+async def test_bin18_calcul_zile_bisecti_si_fusuri_orare(pg, ctx):
+    rez = {}
+    for fus in ["Europe/Bucharest", "UTC", "America/Los_Angeles", "Pacific/Kiritimati", "Asia/Kolkata"]:
+        c = await ctx.browser.new_context(timezone_id=fus)
+        try:
+            p = await c.new_page(); await p.goto(APP)
+            r = await p.evaluate(CALCUL_ZILE)
+            verifica(r == ASTEPTAT_ZILE, f"{fus}: {[(k, v, ASTEPTAT_ZILE[k]) for k, v in r.items() if v != ASTEPTAT_ZILE[k]]}")
+            rez[fus] = "corect"
+        finally:
+            await c.close()
+    return rez
+
+
+async def test_bin18_texte_si_praguri_documente(pg, ctx):
+    await pg.goto(APP)
+    r = await pg.evaluate("""() => { const azi = new Date(2026, 11, 18, 10); const z = n => { const d = new Date(2026, 11, 18 + n);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      const o = {}; for (const n of [400, 31, 30, 20, 8, 7, 2, 1, 0, -1, -2, -20, -120]) { const s = stareDoc(z(n), azi); o[n] = [s.t, s.c]; }
+      o.invalid = stareDoc('2026-02-30', azi).t; o.gol = stareDoc('', azi).t; o.text = stareDoc('abc', azi).t;
+      o.plural = [1, 2, 19, 20, 21, 100, 101, 119, 120, 1000, 1001].map(zile); return o; }""")
+    asteptat = {"400": ["Expiră în 400 de zile", "ok"], "31": ["Expiră în 31 de zile", "ok"], "30": ["Expiră în 30 de zile", "warn"],
+                "20": ["Expiră în 20 de zile", "warn"], "8": ["Expiră în 8 zile", "warn"], "7": ["Expiră în 7 zile", "bad"],
+                "2": ["Expiră în 2 zile", "bad"], "1": ["Expiră mâine", "bad"], "0": ["Expiră astăzi", "bad"],
+                "-1": ["EXPIRAT de 1 zi", "bad"], "-2": ["EXPIRAT de 2 zile", "bad"], "-20": ["EXPIRAT de 20 de zile", "bad"],
+                "-120": ["EXPIRAT de 120 de zile", "bad"], "invalid": "", "gol": "", "text": "",
+                "plural": ["1 zi", "2 zile", "19 zile", "20 de zile", "21 de zile", "100 de zile", "101 zile", "119 zile",
+                           "120 de zile", "1000 de zile", "1001 zile"]}
+    dif = {k: (r.get(k), v) for k, v in asteptat.items() if r.get(k) != v}
+    verifica(not dif, f"diferențe: {dif}")
+
+
+async def test_bin18_calcul_ulei(pg, ctx):
+    await pg.goto(APP)
+    r = await pg.evaluate("""() => { const c = (o, i, k) => { const s = stareUlei(o, i, k); return [s.t, s.c]; };
+      return { fara_ulei: c('', '10000', '120000'), fara_km: c('110000', '15000', ''), km_mic: c('110000', '15000', '109999'),
+        egal_ultim: c('110000', '15000', '110000'), ramas_1001: c('110000', '15000', '123999'), ramas_1000: c('110000', '15000', '124000'),
+        ramas_1: c('110000', '15000', '124999'), scadent: c('110000', '15000', '125000'), depasit: c('110000', '15000', '125005'),
+        interval_invalid: c('110000', 'abc', '119000'), ulei_invalid: c('-5', '10000', '1000'), km_invalid: c('110000', '15000', '12.5'),
+        mare: c('2990000', '10000', '2998999') }; }""")
+    asteptat = {"fara_ulei": ["", ""], "fara_km": ["Introdu kilometrajul actual ca să vezi câți km au rămas.", ""],
+                "km_mic": ["Kilometrajul actual (109.999 km) este mai mic decât cel de la ultimul schimb de ulei (110.000 km). Verifică valorile.", "bad"],
+                "egal_ultim": ["Au rămas 15.000 km până la schimbul de ulei.", "ok"],
+                "ramas_1001": ["Au rămas 1.001 km până la schimbul de ulei.", "ok"],
+                "ramas_1000": ["Schimbul de ulei se apropie: au rămas 1.000 km.", "warn"],
+                "ramas_1": ["Schimbul de ulei se apropie: au rămas 1 km.", "warn"],
+                "scadent": ["Schimbul de ulei este scadent acum.", "bad"],
+                "depasit": ["Schimbul de ulei este depășit cu 5 km.", "bad"],
+                "interval_invalid": ["Schimbul de ulei se apropie: au rămas 1.000 km.", "warn"],
+                "ulei_invalid": ["", ""], "km_invalid": ["Introdu kilometrajul actual ca să vezi câți km au rămas.", ""],
+                "mare": ["Au rămas 1.001 km până la schimbul de ulei.", "ok"]}
+    dif = {k: (r.get(k), v) for k, v in asteptat.items() if r.get(k) != v}
+    verifica(not dif, f"diferențe: {dif}")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -878,6 +949,7 @@ TESTE = [
     test_pwa_la_radacina_worker_api_fara_cache, test_pwa_control_fara_service_worker_offline_esueaza,
     test_pwa_actualizare_controlata_fara_pierderea_datelor, test_pwa_versiune_raportata,
     test_pwa_mascota_intro_identica_vizual, test_pwa_imagini_optimizate, test_pwa_instalabila_dupa_chrome,
+    test_bin18_calcul_zile_bisecti_si_fusuri_orare, test_bin18_texte_si_praguri_documente, test_bin18_calcul_ulei,
 ]
 
 if __name__ == "__main__":
