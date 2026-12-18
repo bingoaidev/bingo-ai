@@ -1,7 +1,10 @@
 # BINGO AI 0.7 — Punct de reluare
 
-Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (BIN-10, BIN-8 finalizate; BIN-5, BIN-6 cod finalizat, nepublicat).
-Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-19.
+Ultima actualizare: 18 decembrie 2026, de Perplexity Computer (planul oficial 2.0 creat; nicio implementare nouă începută).
+Plan și sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), echipa BINGO AI, sarcinile BIN-2 … BIN-59.
+
+## Direcția oficială (din 18.12.2026)
+BINGO AI devine un asistent complet pentru administrarea, întreținerea și diagnoza automobilelor, cu distribuție comercială prin Google Play. Proiectul continuă peste v0.7, fără reconstrucție, păstrând BIN-7/9/10/18, designul, mascota, animațiile și compatibilitatea `bingo06`. Planul complet este în `docs/PLAN_2.0.md`: etape, ordine, arhitectură (PWA + TWA, Capacitor doar la nevoie, Workers AI cu rutare multi-model), costuri, riscuri și strategia Google Play. În Linear există 6 etape (milestones): v0.8, v0.9, v1.0 (prima lansare, gratuită), v1.1, v1.5, v2.0.
 
 ## Confirmat
 - Repository: bingoaidev/bingo-ai.
@@ -39,6 +42,12 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 | 8b | BIN-11, BIN-12, BIN-13, BIN-14, BIN-19 | Următorul: BIN-11 (așteaptă aprobarea proprietarului) |
 | 9 | BIN-15 Test real Android | După BIN-9 |
 | 10 | BIN-3, BIN-16, BIN-17 | Doar cu aprobarea proprietarului |
+| v0.8 | BIN-3 → BIN-13 → BIN-14 → BIN-12 → BIN-11 → BIN-19 → BIN-20 → BIN-21 → BIN-16 → BIN-15 | Planificat; următorul: BIN-3 (decizie proprietar) |
+| v0.9 | BIN-22 → BIN-23 → BIN-29 → BIN-24 → BIN-25 → BIN-26 → BIN-27 → BIN-28 → BIN-30 → BIN-31 → BIN-32 | Planificat |
+| v1.0 | BIN-37 → BIN-33 → BIN-36 → BIN-34 → BIN-35 → BIN-38 → BIN-39 → BIN-17 → BIN-40 → BIN-41 → BIN-42 → BIN-43 | Planificat; publicare doar cu acord explicit |
+| v1.1 | BIN-44 → BIN-45 → BIN-46 → BIN-47 → BIN-48 → BIN-49 → BIN-50 | Planificat |
+| v1.5 | BIN-51 → BIN-52 → BIN-55 → BIN-54 | Planificat |
+| v2.0 | BIN-53 → BIN-56 → BIN-57 → BIN-58 → BIN-59 | Planificat |
 
 ## Jurnal
 - 18.12.2026 18:00 – Perplexity: BIN-2 finalizat, commit `52120f9` (sursă originală, verificare, test).
@@ -61,6 +70,7 @@ D1 date corupte blochează aplicația · D2 fără tratarea cotei de stocare · 
 - 18.12.2026 – Perplexity: BIN-18, etapa 2, commit `e8a40e1`. În tabul Documente, sub fiecare dată apare starea (`#rcaSt`, `#itpSt`, `#rovSt`, clasele `st-ok`, `st-warn`, `st-bad`), iar elementele goale sunt ascunse. Testul de design ascunde doar elementele noi BIN-18 (`NOI_BIN18`) și compară restul paginii pixel cu pixel cu originalul.
 - 18.12.2026 – Perplexity: BIN-18, etapa 3, commit `7fb15fa`. Câmpul `#kmNow` din Întreținere se salvează în `data.car.km` și e sincron cu editarea profilului. Starea schimbului de ulei apare în `#oilState`. Valorile invalide nu se salvează. Un kilometraj mai mic decât cel anterior se salvează, ca să permită corecturi, dar apare o avertizare.
 - 18.12.2026 – Perplexity: BIN-18, etapa 4, commit `cc5529f`. În tabul Asistent apare rezumatul `#alerte`: documentele care expiră în cel mult 30 de zile sau au expirat și uleiul care se apropie sau e depășit, fiecare rând cu culoarea lui. Termenele se recalculează la fiecare minut și la revenirea în aplicație. Totul funcționează offline. BIN-18 este finalizat. Notificările push rămân în afara scopului: ar cere permisiune și, pentru trimiterea de pe server, un serviciu suplimentar. `VERSIUNE` din `sw.js` a rămas `0.7.1`, pentru că nicio versiune nu a fost publicată.
+- 18.12.2026 – Perplexity: planificarea extinderii 2.0. Starea a fost verificată înainte: `main` `2f176d8` nemodificat, SHA-256 al originalului corect, 70/70 teste aplicație, 8/8 scenarii de verificare, 18/18 teste Worker. Creat `docs/PLAN_2.0.md` (commit separat). În Linear: 6 etape și 40 de sarcini noi (BIN-20 … BIN-59), cu prioritate, dependențe, criterii de acceptare, cost, servicii externe și limite. Sarcinile existente au fost păstrate și atribuite etapelor, fiecare cu un comentariu. Nu s-a implementat nimic, nu s-a publicat nimic, nu s-a activat niciun serviciu cu plată și Cloudflare nu a fost modificat. BIN-11 nu a fost continuat. Se așteaptă aprobarea proprietarului.
 
 ## Reguli de coordonare ChatGPT ↔ Perplexity
 1. La început: `git fetch`, citește ultimul commit din `development-v07` și acest fișier, apoi verifică în Linear sarcina marcată „In Progress”.
