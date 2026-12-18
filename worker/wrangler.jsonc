@@ -1,0 +1,30 @@
+// Configurare Cloudflare Workers pentru BINGO AI.
+// ATENȚIE: nu rula `wrangler deploy` și nici `wrangler dev` fără aprobarea proprietarului.
+// Workers AI nu are simulare locală: și `wrangler dev` consumă neuroni reali.
+// https://developers.cloudflare.com/workers-ai/configuration/bindings/
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bingo-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Interfața (app/index.html) servită ca Static Assets; /api/* ajunge la Worker.
+  // https://developers.cloudflare.com/workers/static-assets/
+  "assets": {
+    "directory": "../app",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Cloudflare Workers AI – https://developers.cloudflare.com/workers-ai/configuration/bindings/
+  "ai": { "binding": "AI" },
+
+  "vars": {
+    // Model disponibil pe planul Workers Free (verificat în catalog, 18.12.2026).
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it"
+  },
+
+  "observability": { "enabled": true }
+}
