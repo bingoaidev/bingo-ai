@@ -4,6 +4,8 @@ Data: 18 decembrie 2026 (revizuit în aceeași zi: BINGO AI Quality Standard, ar
 Stare: **direcția a fost decisă de proprietar; planul așteaptă aprobarea. Implementarea modulelor noi NU a început.** BIN-11 nu se continuă fără aprobare.
 Sarcini: [Linear – proiectul BINGO AI](https://linear.app/bingo-ai-dev/project/bingo-ai-0bd4a2f87257), BIN-2 … BIN-72, grupate în 6 etape (milestones).
 
+**Extindere:** planul continuă până la 3.0 în `docs/PLAN_3.0.md` (aprobat ca direcție la 18.12.2026), fără a modifica versiunile și sarcinile de mai jos.
+
 **Principiul fundamental BINGO AI: calitate înaintea vitezei, utilitate înaintea monetizării și încredere înaintea popularității.** Standardul obligatoriu de calitate este în `docs/STANDARD_CALITATE.md`.
 
 ## 1. Noua direcție
@@ -224,7 +226,7 @@ Criterii comune pentru fiecare poartă:
 - actualizarea nu pierde date;
 - cerințele Google Play sunt verificate în documentația oficială la data lansării;
 - există o procedură de revenire;
-- bugetele de performanță sunt respectate: pornire ≤ 2 s, animații fluide, obiectiv de ≥ 99,9% sesiuni fără blocare.
+- bugetele de performanță sunt respectate: pornire ≤ 2 s, animații fluide, obiectiv de ≥ 99,99% sesiuni fără blocare (ridicat de la 99,9% la 18.12.2026; metodologia în `docs/STANDARD_CALITATE.md` §9.4).
 
 Sarcinile existente au fost completate prin comentarii cu cerințele standardului (de exemplu BIN-11, BIN-14, BIN-20, BIN-38, BIN-41, BIN-42). S-au creat sarcini noi doar pentru cerințele neacoperite: BIN-60 … BIN-66.
 
@@ -272,7 +274,7 @@ Fiecare pas începe doar cu aprobarea proprietarului, are commit separat, teste 
 | Funcționare offline | Da (service worker) | Da (service worker în Chrome) | Da (fișierele sunt în aplicație) |
 | Notificări cu aplicația închisă | Web Push, cu server | Web Push delegat Android, cu server care păstrează datele scadente | **Notificări locale fără server** ([Capacitor Local Notifications](https://capacitorjs.com/docs/apis/local-notifications)), inexacte |
 | Bluetooth OBD-II BLE | Da (Web Bluetooth în Chrome) | Da | Doar prin plugin nativ: WebView-ul Android nu expune Web Bluetooth ([web.dev – Web on Android](https://web.dev/articles/web-on-android); [Chrome Platform Status](https://chromestatus.com/feature/6439287120723968)) |
-| Bluetooth OBD-II Classic (ELM327 SPP, cele mai multe adaptoare ieftine) | **Nu** | **Nu** | Da, prin plugin nativ (de evaluat) |
+| Bluetooth OBD-II Classic (ELM327 SPP, cele mai multe adaptoare ieftine) | Da, prin Web Serial pe Bluetooth RFCOMM, din Chrome 138 ([Chrome Platform Status](https://chromestatus.com/feature/5139978918821888)) | Da (TWA este Chrome) | Doar prin plugin nativ: WebView-ul nu are Web Serial |
 | Cameră (foto, martori, documente) | Da | Da | Da (plugin Camera) |
 | OCR pe dispozitiv | Doar bibliotecă web | Doar bibliotecă web | Bibliotecă web sau OCR nativ |
 | Microfon / înregistrare sunet | Da | Da | Da (permisiune nativă) |
@@ -286,7 +288,8 @@ Fiecare pas începe doar cu aprobarea proprietarului, are commit separat, teste 
 | Locul datelor utilizatorului | Chrome, originea site-ului | Chrome, originea site-ului | WebView-ul aplicației, origine locală separată |
 
 ### Recomandare: Capacitor ca ambalaj Android, de la prima lansare Google Play
-1. **Acoperă toate funcțiile până la 2.0**, inclusiv OBD-II Classic, notificări locale fără server, OCR nativ și lucru în fundal în limitele Android. TWA nu poate acoperi OBD-II Classic și nici notificări programate fără server.
+1. **Acoperă toate funcțiile până la 3.0 într-un singur proiect**: widgeturi native care citesc datele aplicației, Wear OS, eventuale module auto, notificări locale fără server, OCR nativ și lucru în fundal în limitele Android. TWA nu are notificări programate fără server, iar codul nativ adăugat într-un TWA nu poate citi datele păstrate de Chrome.
+   **Corectură 18.12.2026:** versiunea anterioară a acestui punct afirma că TWA nu poate accesa OBD-II Classic. Afirmația era greșită: din Chrome 138, TWA poate folosi Web Serial prin Bluetooth RFCOMM. În schimb, Capacitor are nevoie de plugin nativ pentru Bluetooth (Classic și BLE). Detalii în `docs/ARHITECTURA.md` §3.
 2. **Evită o restructurare costisitoare.** Trecerea ulterioară de la TWA la Capacitor ar muta datele fiecărui utilizator: TWA le păstrează în Chrome, Capacitor în WebView-ul aplicației, iar datele nu se transferă automat, deci ar fi nevoie de export/import sau de sincronizare. Astăzi nu există utilizatori Google Play, așa că alegerea făcută acum nu costă nimic.
 3. **Fără rescriere.** Capacitor împachetează același `app/`, cu același design, aceeași mascotă și aceleași animații. Doar capacitățile native trec prin stratul de adaptare BIN-61; în browser rămân implementările web.
 4. **PWA-ul rămâne** pe Cloudflare Workers pentru utilizatorii din browser. BIN-9, BIN-10 și formatul `bingo06` rămân valabile, iar mutarea datelor web → aplicație se face prin exportul/importul existent.
@@ -357,7 +360,7 @@ Ipoteze (de validat după testul cu AI real):
 | Risc | Impact | Măsură |
 |---|---|---|
 | Halucinații AI la diagnoză | Ridicat (siguranță, răspundere) | „Probabil” vs „confirmat”, set de control, avertismente, termeni, raportare AI |
-| Adaptoarele OBD ELM327 Bluetooth Classic nu sunt accesibile din browser/TWA (Web Bluetooth = doar BLE) | Mediu | BLE în TWA; Classic doar prin Capacitor + plugin nativ (BIN-56) |
+| Adaptoarele OBD ELM327 Bluetooth Classic nu sunt accesibile din WebView (Capacitor) fără plugin nativ; în Chrome/TWA sunt accesibile prin Web Serial din Chrome 138 (corectat la 18.12.2026) | Mediu | Plugin nativ Capacitor pentru Classic și BLE (BIN-56), doar în citire (OBDSAFE) |
 | Notificări programate fără server, imposibile în TWA; alarmele exacte refuzate | Mediu | Capacitor cu notificări locale inexacte (recomandat) sau Web Push (plan B), decizie BIN-37 |
 | Schimbarea ambalajului după lansare (TWA → Capacitor) ar muta datele utilizatorilor | Ridicat | Decizia se ia înainte de 1.0 (BIN-37); stratul de adaptare BIN-61 |
 | Nu există sursă gratuită autorizată pentru coduri OEM și prețuri | Ridicat pentru BIN-53/54 | Catalog licențiat sau funcția rămâne căutarea Google |
