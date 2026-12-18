@@ -123,6 +123,53 @@ export async function trateazaChat(request, env) {
   return raspunsJson({ reply });
 }
 
+// ---------------- BIN-6: protecția endpoint-ului ----------------
+
+/** Originile permise: originea Worker-ului + lista din variabila ORIGINI_PERMISE (separate prin virgulă). */
+export function originePermisa(origine, url, env) {
+  if (!origine) return true; // cereri fără Origin (ex. curl) – limitate de rate limit și codul de acces
+  if (origine === url.origin) return true;
+  const lista = String(env.ORIGINI_PERMISE || "").split(",").map((o) => o.trim()).filter(Boolean);
+  return lista.includes(origine);
+}
+
+function anteteCors(origine) {
+  return origine
+    ? {
+        "Access-Control-Allow-Origin": origine,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Access-Control-Max-Age": "86400",
+        Vary: "Origin",
+      }
+    : { Vary: "Origin" };
+}
+
+function egalSigur(a, b) {
+  // comparație în timp constant (evită aflarea codului prin măsurarea timpului de răspuns)
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let dif = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) dif |= (x[i] || 0) ^ (y[i] || 0);
+  return dif === 0;
+}
+
+/** Cod de acces opțional: dacă secretul ACCES_TOKEN există, cererea trebuie să trimită „Authorization: Bearer <cod>”. */
+export function accesPermis(request, env) {
+  if (!env.ACCES_TOKEN) return true;
+  const h = request.headers.get("Authorization") || "";
+  return h.startsWith("Bearer ") && egalSigur(h.slice(7).trim(), String(env.ACCES_TOKEN));
+}
+
+async function cheieLimita(request, env) {
+  // Documentația recomandă o cheie per utilizator; cu cod de acces se folosește amprenta lui, altfel IP-ul.
+  const h = request.headers.get("Authorization");
+  if (env.ACCES_TOKEN && h) {
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(h));
+    return "t:" + [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return "ip:" + (request.headers.get("CF-Connecting-IP") || "necunoscut");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -130,7 +177,18 @@ export default {
       // Restul căilor sunt servite de Static Assets (app/); aici ajung doar căile /api/* necunoscute.
       return eroare(404, "negasit", "Ruta nu există.");
     }
-    if (request.method !== "POST") return eroare(405, "metoda", "Folosește metoda POST.", { Allow: "POST" });
-    return trateazaChat(request, env);
+    const origine = request.headers.get("Origin");
+    if (!originePermisa(origine, url, env)) return eroare(403, "origine", "Originea cererii nu este permisă.", { Vary: "Origin" });
+    const cors = anteteCors(origine);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (request.method !== "POST") return eroare(405, "metoda", "Folosește metoda POST.", { Allow: "POST, OPTIONS", ...cors });
+    if (!accesPermis(request, env)) return eroare(401, "acces", "Cod de acces lipsă sau greșit. Verifică Setările.", cors);
+    if (env.LIMITA_CHAT && typeof env.LIMITA_CHAT.limit === "function") {
+      const { success } = await env.LIMITA_CHAT.limit({ key: await cheieLimita(request, env) });
+      if (!success) return eroare(429, "prea_multe_cereri", "Prea multe mesaje într-un timp scurt. Așteaptă un minut.", { "Retry-After": "60", ...cors });
+    }
+    const r = await trateazaChat(request, env);
+    for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
+    return r;
   },
 };

@@ -23,8 +23,20 @@
 
   "vars": {
     // Model disponibil pe planul Workers Free (verificat în catalog, 18.12.2026).
-    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it"
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    // Alte origini permise (CORS), separate prin virgulă. Originea Worker-ului este permisă implicit.
+    "ORIGINI_PERMISE": ""
   },
+
+  // BIN-6: limitarea cererilor – https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+  // 10 mesaje / 60 s per cheie (cod de acces sau IP). Limita este aproximativă și per locație Cloudflare.
+  "ratelimits": [
+    { "name": "LIMITA_CHAT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  // Cod de acces opțional (secret, NU în acest fișier): `wrangler secret put ACCES_TOKEN`
+  // – doar cu aprobarea proprietarului, deoarece comanda publică imediat o versiune nouă.
+  // https://developers.cloudflare.com/workers/configuration/secrets/
 
   "observability": { "enabled": true }
 }
