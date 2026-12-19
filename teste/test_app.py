@@ -464,14 +464,13 @@ async def test_chat_istoric_trimis_limitat(pg, ctx):
 
 
 async def test_chat_adresa_automata_workers_dev(pg, ctx):
-    html = (RADACINA / "app" / "index.html").read_bytes()
     gazda = "https://bingo-ai.exemplu.workers.dev"
     cereri = []
 
     async def h(route):
         if route.request.url.endswith("/api/chat"):
             cereri.append(route.request.url); return await ai_ok(route, "de la Worker")
-        await route.fulfill(status=200, body=html, content_type="text/html; charset=utf-8")
+        await _serveste_app(route, gazda)
     await ctx.route(gazda + "/**", h)
     await pg.goto(gazda + "/")
     await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": ""})
@@ -1142,6 +1141,68 @@ async def test_bin60_temporizatoare_oprite_cand_ascuns(pg, ctx):
     verifica(await pg.evaluate("window.__intervale()") == vizibil, "evenimentele repetate nu dublează temporizatoarele")
 
 
+_TIPURI = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json",
+           ".png": "image/png", ".webp": "image/webp"}
+
+
+def _antete_headers():
+    """Antetele din app/_headers (formatul Cloudflare Static Assets, regula /*)."""
+    h = {}
+    for l in (RADACINA / "app" / "_headers").read_text(encoding="utf-8").splitlines():
+        if l.startswith("  ") and ":" in l:
+            k, v = l.strip().split(":", 1); h[k.strip()] = v.strip()
+    return h
+
+
+async def _serveste_app(route, gazda, antete=None):
+    """Servește app/ la rădăcina unei gazde (ca Worker-ul cu Static Assets); SPA: căile necunoscute -> index.html."""
+    import pathlib
+    cale = route.request.url[len(gazda):].split("?")[0].lstrip("/") or "index.html"
+    f = RADACINA / "app" / cale
+    if not f.is_file() or cale.startswith("_"):
+        f = RADACINA / "app" / "index.html"
+    await route.fulfill(status=200, body=f.read_bytes(), headers={**(antete or {}), "Content-Type": _TIPURI.get(f.suffix, "application/octet-stream")})
+
+
+async def test_bin12_csp_fara_incalcari(pg, ctx):
+    gazda = "https://bingo-ai.exemplu.workers.dev"
+    ant = _antete_headers()
+    csp = ant.get("Content-Security-Policy", "")
+    for d in ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "connect-src 'self'"]:
+        verifica(d in csp, f"lipsește {d} din CSP")
+    verifica("unsafe-inline" not in csp and "unsafe-eval" not in csp, "CSP permite cod inline")
+    for k in ["X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]:
+        verifica(k in ant, f"lipsește antetul {k}")
+    html = (RADACINA / "app" / "index.html").read_text(encoding="utf-8")
+    import re
+    verifica(not re.search(r"<script>|<style>| on[a-z]+=\"| style=\"", html), "cod inline în index.html")
+    cereri = []
+
+    async def h(route):
+        if route.request.url.endswith("/api/chat"):
+            cereri.append(1); return await ai_ok(route, "răspuns CSP")
+        await _serveste_app(route, gazda, ant)
+    await ctx.route(gazda + "/**", h)
+    incalcari, erori = [], []
+    pg.on("console", lambda m: m.type == "error" and erori.append(m.text))
+    pg.on("pageerror", lambda e: erori.append(str(e)))
+    await pg.add_init_script("document.addEventListener('securitypolicyviolation', e => (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI))")
+    await pg.goto(gazda + "/")
+    await pg.evaluate("d => { localStorage.clear(); localStorage.setItem('bingo06', JSON.stringify(d)); }", {**DATE_V07, "endpoint": ""})
+    await pg.goto(gazda + "/")
+    await pg.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
+    await pg.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
+    await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("() => document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    verifica(await pg.locator("#chat .bubble").last.text_content() == "răspuns CSP" and cereri == [1], "chatul nu funcționează sub CSP")
+    for t in ["Documente", "Întreținere", "Piese", "Setări", "Asistent"]:
+        await pg.click(f"nav >> text={t}")
+    await pg.click("text=↻ Intro"); await pg.wait_for_timeout(300)
+    incalcari = await pg.evaluate("() => window.__csp || []")
+    verifica(incalcari == [], f"încălcări CSP: {incalcari}")
+    verifica(erori == [], f"erori în consolă: {erori}")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1168,7 +1229,7 @@ TESTE = [
     test_bin18_documente_date_vechi_si_corupte, test_bin18_documente_offline,
     test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
-    test_bin60_temporizatoare_oprite_cand_ascuns,
+    test_bin60_temporizatoare_oprite_cand_ascuns, test_bin12_csp_fara_incalcari,
 ]
 
 if __name__ == "__main__":

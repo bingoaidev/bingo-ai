@@ -20,6 +20,10 @@ const ANTETE_JSON = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
+  // BIN-12: răspunsurile API nu se pot încadra, executa sau trimite referrer
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
 };
 
 export function raspunsJson(obj, status = 200, antete = {}) {

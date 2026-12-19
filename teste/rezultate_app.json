@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 71,
-  "trecute": 71,
+  "total": 72,
+  "trecute": 72,
   "esuate": 0
  },
  "teste": {
@@ -45,7 +45,7 @@
   },
   "test_editare_profil": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_validare_intretinere_si_documente": {
    "stare": "TRECUT",
@@ -131,7 +131,7 @@
    "stare": "TRECUT",
    "camp_y": 789,
    "ecran": 839,
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
@@ -164,7 +164,7 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
@@ -200,11 +200,11 @@
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
    "octeti": 278,
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_import_instantaneu_si_anulare": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
@@ -242,6 +242,8 @@
     "/app/",
     "/app/index.html",
     "/app/manifest.webmanifest",
+    "/app/app.js",
+    "/app/stil.css",
     "/app/icons/bingo-192.png",
     "/app/icons/bingo-512.png",
     "/app/icons/bingo-maskable-512.png",
@@ -258,7 +260,7 @@
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_la_radacina_worker_api_fara_cache": {
    "stare": "TRECUT",
@@ -266,6 +268,8 @@
     "/",
     "/index.html",
     "/manifest.webmanifest",
+    "/app.js",
+    "/stil.css",
     "/icons/bingo-192.png",
     "/icons/bingo-512.png",
     "/icons/bingo-maskable-512.png",
@@ -308,14 +312,14 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 28741,
+   "index_html_octeti": 6127,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
   "test_pwa_instalabila_dupa_chrome": {
    "stare": "TRECUT",
    "erori_instalare": [],
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_bin18_calcul_zile_bisecti_si_fusuri_orare": {
    "stare": "TRECUT",
@@ -361,7 +365,7 @@
   },
   "test_bin18_ulei_kilometraj_incorect": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
@@ -373,7 +377,7 @@
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.5
   },
   "test_bin18_trecerea_la_ziua_urmatoare": {
    "stare": "TRECUT",
@@ -385,7 +389,11 @@
   },
   "test_bin60_temporizatoare_oprite_cand_ascuns": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
+  },
+  "test_bin12_csp_fara_incalcari": {
+   "stare": "TRECUT",
+   "durata_s": 0.8
   }
  }
 }

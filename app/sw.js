@@ -12,6 +12,8 @@ const FISIERE = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'app.js',
+  'stil.css',
   'icons/bingo-192.png',
   'icons/bingo-512.png',
   'icons/bingo-maskable-512.png',

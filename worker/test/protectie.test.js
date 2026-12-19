@@ -90,3 +90,13 @@ test("erorile păstrează antetele CORS pentru originea permisă", async () => {
   assert.equal(r.status, 405);
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), BAZA);
 });
+
+import { raspunsJson as _rj } from "../src/index.js";
+test("BIN-12: răspunsurile API au antete de securitate", () => {
+  const r = _rj({ ok: true });
+  assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(r.headers.get("Content-Security-Policy"), "default-src 'none'; frame-ancestors 'none'");
+  assert.equal(r.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(r.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(r.headers.get("Cache-Control"), "no-store");
+});
