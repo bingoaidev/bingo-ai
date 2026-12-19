@@ -1,0 +1,18 @@
+# Dependențe și build
+node_modules/
+worker/dist/
+.wrangler/
+# Secrete locale (Cloudflare Workers) – nu se pun niciodată în git
+.dev.vars
+.dev.vars*
+.env
+.env*
+# Chei de semnare Android
+*.jks
+*.keystore
+# Fișiere temporare de test
+teste/_tmp_pwa/
+teste/_tmp*/
+__pycache__/
+*.pyc
+.DS_Store

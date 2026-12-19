@@ -1,0 +1,13 @@
+# BIN-13: actualizări automate ale dependențelor.
+# Dependabot citește acest fișier doar de pe ramura implicită (main); devine activ după integrarea în main (cu aprobarea proprietarului).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/worker"
+    schedule: { interval: "weekly" }
+    target-branch: "development-v07"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "weekly" }
+    target-branch: "development-v07"
