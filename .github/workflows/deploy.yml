@@ -1,3 +1,4 @@
+
 name: Publicare BINGO AI
 
 on:
@@ -26,11 +27,11 @@ jobs:
         working-directory: worker
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: development-v07
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
