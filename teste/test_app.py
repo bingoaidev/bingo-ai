@@ -1270,6 +1270,37 @@ async def test_bin19_intro(pg, ctx):
     verifica(await pg.is_visible("#app"), "intro lung cu „mișcare redusă”")
 
 
+async def test_bin21_confidentialitate(pg, ctx):
+    import re
+    js = (RADACINA / "app" / "app.js").read_text(encoding="utf-8")
+    pol = (RADACINA / "app" / "confidentialitate.html").read_text(encoding="utf-8")
+    # politica trebuie să corespundă codului: câte mesaje se trimit/păstrează și ce câmpuri pleacă
+    trimise = int(re.search(r"ISTORIC_TRIMIS\s*=\s*(\d+)", js).group(1)); pastrate = int(re.search(r"MAXCHAT\s*=\s*(\d+)", js).group(1))
+    verifica(f"ultimele {trimise} de mesaje" in pol and f"cel mult {pastrate} de mesaje" in pol, "numărul de mesaje din politică diferă de cod")
+    verifica("2 zile" in pol and "2 * 86400000" in (RADACINA / "worker" / "src" / "index.js").read_text(encoding="utf-8"), "retenția contorului diferă")
+    verifica(not re.search(r"<script|<style| on[a-z]+=\"| style=\"", pol), "cod inline în politică (CSP)")
+    gazda = "https://bingo-ai.exemplu.workers.dev"; ant = _antete_headers()
+    await ctx.route(gazda + "/**", lambda r: _serveste_app(r, gazda, ant))
+    await pg.add_init_script("document.addEventListener('securitypolicyviolation', e => (window.__csp = window.__csp || []).push(e.violatedDirective))")
+    await pg.goto(gazda + "/")
+    await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", DATE_V07)
+    await pg.goto(gazda + "/")
+    await pg.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
+    await pg.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
+    await pg.click("nav >> text=Setări"); await pg.click("#legal")
+    await pg.wait_for_url(gazda + "/confidentialitate.html")
+    verifica(await pg.text_content("h1") == "Politica de confidențialitate", "pagina nu s-a deschis")
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        verifica(await pg.text_content("h1") == "Politica de confidențialitate", "politica nu e disponibilă offline")
+        await pg.click("text=← Înapoi la aplicație")
+        await pg.wait_for_selector("#app:not(.hidden)", timeout=10000)
+    finally:
+        await ctx.set_offline(False)
+    verifica(await pg.evaluate("() => window.__csp || []") == [], "încălcări CSP")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1298,6 +1329,7 @@ TESTE = [
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
     test_bin60_temporizatoare_oprite_cand_ascuns, test_bin12_csp_fara_incalcari,
     test_bin11_accesibilitate, test_bin19_intro,
+    test_bin21_confidentialitate,
 ]
 
 if __name__ == "__main__":

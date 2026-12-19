@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 74,
-  "trecute": 74,
+  "total": 75,
+  "trecute": 75,
   "esuate": 0
  },
  "teste": {
@@ -13,7 +13,7 @@
   "test_date_corupte_restaurate_din_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate și au fost restaurate din copia de siguranță.",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_compatibilitate_format_v07": {
    "stare": "TRECUT",
@@ -36,12 +36,12 @@
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
    "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.2
+   "durata_s": 5.1
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -49,7 +49,7 @@
   },
   "test_validare_intretinere_si_documente": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_localstorage_indisponibil": {
    "stare": "TRECUT",
@@ -87,7 +87,7 @@
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -108,7 +108,7 @@
   },
   "test_regresie_export": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_design_identic": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.4
+   "durata_s": 2.5
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -131,7 +131,7 @@
    "stare": "TRECUT",
    "camp_y": 789,
    "ecran": 839,
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
@@ -186,11 +186,11 @@
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.7
+   "durata_s": 0.8
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
@@ -244,6 +244,7 @@
     "/app/manifest.webmanifest",
     "/app/app.js",
     "/app/stil.css",
+    "/app/confidentialitate.html",
     "/app/icons/bingo-192.png",
     "/app/icons/bingo-512.png",
     "/app/icons/bingo-maskable-512.png",
@@ -256,7 +257,7 @@
   },
   "test_pwa_offline_dupa_prima_incarcare": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
@@ -270,6 +271,7 @@
     "/manifest.webmanifest",
     "/app.js",
     "/stil.css",
+    "/confidentialitate.html",
     "/icons/bingo-192.png",
     "/icons/bingo-512.png",
     "/icons/bingo-maskable-512.png",
@@ -312,7 +314,7 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 6501,
+   "index_html_octeti": 6579,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -328,7 +330,7 @@
    "America/Los_Angeles": "corect",
    "Pacific/Kiritimati": "corect",
    "Asia/Kolkata": "corect",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin18_texte_si_praguri_documente": {
    "stare": "TRECUT",
@@ -357,7 +359,7 @@
   },
   "test_bin18_documente_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_bin18_ulei_kilometraj_actual": {
    "stare": "TRECUT",
@@ -365,7 +367,7 @@
   },
   "test_bin18_ulei_kilometraj_incorect": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
@@ -401,7 +403,11 @@
   },
   "test_bin19_intro": {
    "stare": "TRECUT",
-   "durata_s": 11.6
+   "durata_s": 11.7
+  },
+  "test_bin21_confidentialitate": {
+   "stare": "TRECUT",
+   "durata_s": 0.4
   }
  }
 }

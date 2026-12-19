@@ -53,5 +53,6 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ContorZilnic"] }],
 
   // Jurnalele nu conțin mesajele utilizatorilor (doar codurile de eroare); eșantionare pentru a rămâne în limitele gratuite.
-  "observability": { "enabled": true, "head_sampling_rate": 1 }
+  // invocation_logs: false => nu se înregistrează automat metadatele cererilor (IP, antete); rămân doar erorile scrise explicit.
+  "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": false } }
 }
