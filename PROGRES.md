@@ -97,3 +97,15 @@ Sarcini noi în versiunile existente (planul 3.0), inserate după dependențele 
 
 ## Restricții
 Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub Pages. Nu publica, nu face deploy și nu activa servicii contra cost (Workers Paid, AI Gateway, Google Play) fără aprobarea proprietarului. Nu declara AI sau offline funcționale înainte de teste automate și test pe un Android real. Inteligența artificială se face prin Cloudflare Workers AI, cu chei/secrete doar pe server. Documentație și comunicare în română. Nu introduce date personale ori secrete în repository-ul public.
+
+
+## Jurnal 19.12.2026 (continuare)
+- BIN-21 (ecba883): politică de confidențialitate și termeni, PROIECT RO+EN, în aplicație (Setări), offline, test automat care o compară cu codul. Necesită aprobarea textului și datele de contact ale operatorului.
+- BIN-16: pregătit integral în `docs/BIN16_PUBLICARE.md`; NEPUBLICAT (așteaptă aprobare).
+- Teste: aplicație 75/75, Worker 32/32, dry-run OK.
+
+### Reluare exactă
+1. Aprobare publicare → pașii din `docs/BIN16_PUBLICARE.md`.
+2. După publicare: 30 întrebări BIN-20 cu AI real, calibrare plafoane.
+3. Telefon Android real: BIN-15, BIN-60, BIN-11 (TalkBack, Lighthouse).
+4. Decizii: LICENSE, ruleset main, 6 limbi (BIN-19), text politică (BIN-21).
