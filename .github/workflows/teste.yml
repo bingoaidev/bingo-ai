@@ -1,0 +1,58 @@
+# BIN-14: integrare continuă. Rulează doar teste locale, cu AI simulat:
+# nu publică nimic, nu apelează Cloudflare și nu consumă cota Workers AI.
+name: Teste
+on:
+  push:
+    branches: [development-v07]
+  pull_request:
+    branches: [development-v07, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: teste-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integritate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Originalul v0.7 este neschimbat (SHA-256)
+        run: sha256sum -c BINGO_v07_telefon.html.sha256
+      - name: Niciun secret local în repository
+        run: |
+          if git ls-files | grep -E '(^|/)(\.dev\.vars|\.env)' ; then echo "Fișier cu secrete în git"; exit 1; fi
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: worker } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: worker/package-lock.json }
+      - run: npm ci
+      - name: Vulnerabilități în dependențe (high+)
+        run: npm audit --audit-level=high
+      - name: Teste Worker (AI simulat)
+        run: npm test
+      - name: Configurație Wrangler validă (dry-run, fără publicare)
+        run: npm run verifica-config
+  aplicatie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: worker/package-lock.json }
+      - run: npm ci
+        working-directory: worker
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Teste aplicație (Android emulat Pixel 7, online și offline)
+        working-directory: teste
+        run: python test_app.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rezultate-teste, path: teste/rezultate_*.json, retention-days: 14 }
