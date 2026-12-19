@@ -1224,7 +1224,7 @@ async def test_bin11_accesibilitate(pg, ctx):
     await seteaza(pg, date={**DATE_V07, "name": "Bobo"})
     verifica(m["contrast"] == [], f"contrast sub WCAG AA: {m['contrast']}")
     tinte = await pg.evaluate("""() => [...document.querySelectorAll('nav button')].map(b => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after');
-        return Math.round(r.height + parseFloat(a.bottom) * -1 + parseFloat(a.top) * -1); })""")
+        return Math.round(Math.max(r.height, parseFloat(a.height))); })""")
     verifica(all(h >= 48 for h in tinte), f"ținte tactile nav < 48 px: {tinte}")
     chat = await pg.evaluate("() => { const c = document.getElementById('chat'); return [c.getAttribute('role'), c.getAttribute('aria-live'), c.getAttribute('aria-label')]; }")
     verifica(chat == ["log", "polite", "Conversație"], f"zona de chat: {chat}")
