@@ -1,4 +1,6 @@
-# Actualizări Linear în așteptare (planul 3.0)
+# Actualizări Linear (planul 3.0) — APLICAT 19.12.2026
+
+Toate actualizările de mai jos au fost aplicate în Linear la 19.12.2026, fără duplicate (verificat: niciuna dintre sarcini nu exista). Corespondență coduri → BIN: ADAPT = BIN-73, CIAND = BIN-74, AISIG = BIN-75, OBS = BIN-76, ABUZ = BIN-77, BC1 = BIN-78, LOAD = BIN-79, WID1 = BIN-80, BIO = BIN-81, BC2 = BIN-82, DIAGINT = BIN-83, CONFIG = BIN-84, RECALL = BIN-85, OBDSAFE = BIN-86, WID2 = BIN-87, CDMAT = BIN-88, TWIN = BIN-89, PASS = BIN-90, BUYER = BIN-91, TRAVEL = BIN-92, FAMILY = BIN-93, SEARCH = BIN-94, MEM = BIN-95, SURSE = BIN-96, OEMAPI = BIN-97, AUTOUI = BIN-98, I18N = BIN-99, MULTI = BIN-100, FLEET = BIN-101, MARKET = BIN-102, COMPARE = BIN-103, WEAR = BIN-104, AAUTO = BIN-105, BC3 = BIN-106, AVAIL = BIN-107, GATE25 = BIN-108, GATE30 = BIN-109.
 
 Linear nu a putut fi accesat la 18.12.2026 (eroare de acces a conectorului, de două ori). Actualizările de mai jos se aplică imediat ce accesul revine; după aplicare, acest fișier se marchează „aplicat”, cu data.
 
