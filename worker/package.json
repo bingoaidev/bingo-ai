@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Worker Cloudflare pentru BINGO AI (Workers AI). Nu se publică fără aprobarea proprietarului.",
   "scripts": {
-    "test": "node --test --test-timeout=60000 "test/**/*.test.js"",
+    "test": "node --test --test-timeout=60000 test/*.test.js",
     "verifica-config": "wrangler deploy --dry-run --outdir dist"
   },
   "devDependencies": {
