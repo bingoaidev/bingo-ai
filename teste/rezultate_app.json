@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 72,
-  "trecute": 72,
+  "total": 73,
+  "trecute": 73,
   "esuate": 0
  },
  "teste": {
@@ -36,12 +36,12 @@
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
    "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.1
+   "durata_s": 5.2
   },
   "test_editare_profil": {
    "stare": "TRECUT",
@@ -83,7 +83,7 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.0
+   "durata_s": 5.1
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.4
+   "durata_s": 2.6
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -164,11 +164,11 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
@@ -208,7 +208,7 @@
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
@@ -217,17 +217,17 @@
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.6
+   "durata_s": 0.7
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
    "nume": "BINGO AI – asistent auto",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
@@ -256,11 +256,11 @@
   },
   "test_pwa_offline_dupa_prima_incarcare": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_la_radacina_worker_api_fara_cache": {
    "stare": "TRECUT",
@@ -312,7 +312,7 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 6127,
+   "index_html_octeti": 6471,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -349,7 +349,7 @@
   },
   "test_bin18_documente_modificare_expirat_azi_golire": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_bin18_documente_date_vechi_si_corupte": {
    "stare": "TRECUT",
@@ -377,7 +377,7 @@
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_bin18_trecerea_la_ziua_urmatoare": {
    "stare": "TRECUT",
@@ -394,6 +394,10 @@
   "test_bin12_csp_fara_incalcari": {
    "stare": "TRECUT",
    "durata_s": 0.8
+  },
+  "test_bin11_accesibilitate": {
+   "stare": "TRECUT",
+   "durata_s": 0.3
   }
  }
 }

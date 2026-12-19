@@ -76,7 +76,7 @@ async def ruleaza(teste, fisier_rezultate):
                 except asyncio.TimeoutError:
                     r = {"stare": "EȘUAT", "eroare": f"depășit limita de {LIMITA_TEST_S} s"}
                 except Exception as e:  # se consemnează și se continuă
-                    r = {"stare": "EȘUAT", "eroare": f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"}
+                    r = {"stare": "EȘUAT", "eroare": f"{type(e).__name__}: {(str(e).splitlines() or [repr(e)])[0][:200]}"}
                 if erori_js and r["stare"] == "TRECUT" and not getattr(test, "permite_erori_js", False):
                     r = {"stare": "EȘUAT", "eroare": "eroare JavaScript: " + erori_js[0][:200]}
                 r["durata_s"] = round(time.time() - t0, 1)

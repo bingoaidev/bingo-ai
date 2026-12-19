@@ -10,64 +10,64 @@
  "profiluri": {
   "mediu (CPU x4)": {
    "mediana": {
-    "fcp_ms": 192,
-    "aplicatie_vizibila_ms": 91,
+    "fcp_ms": 148,
+    "aplicatie_vizibila_ms": 72,
     "heap_mb": 9.5,
-    "transfer_kb": 73,
-    "sarcini_lungi_ms": 76
+    "transfer_kb": 75,
+    "sarcini_lungi_ms": 0
    },
    "rulari": [
     {
-     "fcp_ms": 192,
-     "aplicatie_vizibila_ms": 98,
+     "fcp_ms": 172,
+     "aplicatie_vizibila_ms": 72,
      "heap_mb": 9.5,
-     "transfer_kb": 73,
-     "sarcini_lungi_ms": 69
+     "transfer_kb": 75,
+     "sarcini_lungi_ms": 66
+    },
+    {
+     "fcp_ms": 128,
+     "aplicatie_vizibila_ms": 66,
+     "heap_mb": 9.5,
+     "transfer_kb": 75,
+     "sarcini_lungi_ms": 0
     },
     {
      "fcp_ms": 148,
-     "aplicatie_vizibila_ms": 48,
+     "aplicatie_vizibila_ms": 140,
      "heap_mb": 9.5,
-     "transfer_kb": 73,
-     "sarcini_lungi_ms": 81
-    },
-    {
-     "fcp_ms": 192,
-     "aplicatie_vizibila_ms": 91,
-     "heap_mb": 9.5,
-     "transfer_kb": 73,
-     "sarcini_lungi_ms": 76
+     "transfer_kb": 75,
+     "sarcini_lungi_ms": 0
     }
    ]
   },
   "slab (CPU x6, 1,6 Mbps)": {
    "mediana": {
-    "fcp_ms": 308,
-    "aplicatie_vizibila_ms": 318,
+    "fcp_ms": 500,
+    "aplicatie_vizibila_ms": 647,
     "heap_mb": 9.5,
-    "transfer_kb": 73,
+    "transfer_kb": 75,
     "sarcini_lungi_ms": 0
    },
    "rulari": [
     {
-     "fcp_ms": 308,
-     "aplicatie_vizibila_ms": 317,
+     "fcp_ms": 488,
+     "aplicatie_vizibila_ms": 647,
      "heap_mb": 9.5,
-     "transfer_kb": 73,
+     "transfer_kb": 75,
      "sarcini_lungi_ms": 0
     },
     {
-     "fcp_ms": 320,
-     "aplicatie_vizibila_ms": 318,
+     "fcp_ms": 504,
+     "aplicatie_vizibila_ms": 647,
      "heap_mb": 9.5,
-     "transfer_kb": 73,
+     "transfer_kb": 75,
      "sarcini_lungi_ms": 0
     },
     {
-     "fcp_ms": 296,
-     "aplicatie_vizibila_ms": 340,
+     "fcp_ms": 500,
+     "aplicatie_vizibila_ms": 638,
      "heap_mb": 9.5,
-     "transfer_kb": 73,
+     "transfer_kb": 75,
      "sarcini_lungi_ms": 0
     }
    ]

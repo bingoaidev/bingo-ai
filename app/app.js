@@ -44,7 +44,7 @@ if(e.length){$('profileErr').textContent='Verifică: '+e.join('; ')+'.';return}
 $('profileErr').textContent='';data.car=c;persist();render();show('app')}
 function editProfile(){const c=data.car||{};for(const k of ['make','model','year','km'])$(k).value=c[k]||'';$('profileErr').textContent='';show('profile')}
 function render(){if(data.car)$('car').textContent=[data.car.make,data.car.model,data.car.year].filter(Boolean).join(' · ');$('xp').textContent=data.xp||0;let lv=1+Math.floor((data.xp||0)/50);$('level').textContent=lv;$('reward').textContent=lv>=5?'coroană':lv>=3?'pelerină':lv>=2?'insignă':'standard';$('agentTitle').textContent='Asistent '+(data.name||'BINGO');$('agentName').value=data.name||'BINGO';$('endpoint').value=data.endpoint||'';$('token').value=data.token||'';for(let k of ['rca','itp','rov','oil','interval'])if(data[k]!==undefined)$(k).value=data[k];$('kmNow').value=data.car&&data.car.km!=null?data.car.km:'';updateOil();renderDocs();renderAlerte()}
-function tab(id){['assistant','docs','maintenance','parts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function tab(id){['assistant','docs','maintenance','parts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav [data-on^="click:tab:"]').forEach(e=>e.toggleAttribute('aria-current',e.dataset.on==='click:tab:'+id))}
 function saveSettings(){data.name=str($('agentName').value,30)||'BINGO';data.endpoint=$('endpoint').value.trim().slice(0,500);const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?'':'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
 function saveDates(){const bd=[],bo=[];for(const k of ['rca','itp','rov']){const v=dateStr($(k).value);if(v===null||$(k).validity.badInput)bd.push(k.toUpperCase());else data[k]=v}
 for(const k of ['oil','interval']){const v=intStr($(k).value,...LIM[k]);if(v===null||$(k).validity.badInput)bo.push(k==='oil'?'ultimul schimb trebuie să fie între 0 și 3.000.000 km':'intervalul trebuie să fie între 1.000 și 100.000 km');else data[k]=v}
@@ -71,7 +71,7 @@ const el=$('alerte');el.replaceChildren(...l.map(([t,c])=>{const d=document.crea
 function refreshTermene(){renderDocs();renderAlerte()}
 let tmTermene=null;function ceasTermene(){clearInterval(tmTermene);tmTermene=document.hidden?null:setInterval(refreshTermene,60000)}ceasTermene();document.addEventListener('visibilitychange',()=>{ceasTermene();if(!document.hidden)refreshTermene()});
 function updateOil(){const s=stareUlei(data.oil,data.interval,data.car&&data.car.km),el=$('oilState');el.textContent=s.t;el.className='small'+(s.c?' st-'+s.c:'');let n=Number(data.oil)+Number(data.interval||10000);$('nextOil').textContent=data.oil?'Următorul schimb de ulei estimat: '+n.toLocaleString('ro-RO')+' km':'Introdu ultimul schimb de ulei.'}
-function bubble(t,cls){let d=document.createElement('div');d.className='bubble '+cls;d.textContent=t;$('chat').appendChild(d)}
+function bubble(t,cls){let d=document.createElement('div');d.className='bubble '+cls;d.setAttribute('role','article');d.setAttribute('aria-label',cls==='me'?'Tu':(data.name||'BINGO'));d.textContent=t;$('chat').appendChild(d)}
 function toInput(){const m=$('msg');if(!$('assistant').classList.contains('hidden')&&m.offsetParent)m.scrollIntoView({block:'nearest'})}
 function renderChat(){const c=$('chat');while(c.children.length>1)c.lastChild.remove();for(const m of history)bubble(m.content,m.role==='user'?'me':'bot')}
 // BIN-7: cereri AI cu limită de timp, fără trimiteri simultane, erori clare în română.
@@ -116,4 +116,4 @@ let ultVerif=Date.now();const verifSW=()=>{if(!document.hidden&&navigator.onLine
 if(data.lang)$('lang').value=data.lang;render();renderChat();if(data.car)show('app');
 // BIN-12: fără handlere inline (CSP script-src 'self'); legarea evenimentelor din atributele data-on="eveniment:funcție[:argument]"
 (()=>{const ACT={aplicaActualizarea,start,saveProfile,replay,tab,saveDates,saveSettings,exportData,importData,editProfile,undoImport,send,findPart};
-document.querySelectorAll('[data-on]').forEach(el=>{const [ev,fn,arg]=el.dataset.on.split(':');el.addEventListener(ev,e=>{if(ev==='submit')e.preventDefault();if(arg!==undefined)ACT[fn](arg);else if(fn==='importData')ACT[fn](el);else ACT[fn]()})})})();
+document.querySelector('nav [data-on="click:tab:assistant"]').setAttribute('aria-current','true');document.querySelectorAll('[data-on]').forEach(el=>{const [ev,fn,arg]=el.dataset.on.split(':');el.addEventListener(ev,e=>{if(ev==='submit')e.preventDefault();if(arg!==undefined)ACT[fn](arg);else if(fn==='importData')ACT[fn](el);else ACT[fn]()})})})();

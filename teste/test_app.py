@@ -282,7 +282,9 @@ async def _captura(pg, url, tab=None):
     if tab:
         await pg.click(f"nav >> text={tab}")
     if url == APP:
-        await pg.add_style_tag(content=NOI_BIN18 + "{display:none!important}")
+        await pg.add_style_tag(content=NOI_BIN18 + "{display:none!important}"
+                               # BIN-11: singura schimbare vizuală intenționată este griul .muted (#627b88 -> #58717e, contrast WCAG AA); se compară restul
+                               ".muted{color:#627b88!important}")
     return Image.open(io.BytesIO(await pg.screenshot(full_page=True))).convert("RGB")
 
 
@@ -294,7 +296,8 @@ async def test_regresie_design_identic(pg, ctx):
         rez[tab or "Asistent"] = "identic" if dif is None else str(dif)
     await pg.goto(ORIGINAL); await pg.evaluate("localStorage.clear()"); await pg.goto(ORIGINAL)
     a = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
-    await pg.goto(APP); b = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
+    await pg.goto(APP); await pg.add_style_tag(content=".muted{color:#627b88!important}")  # BIN-11, vezi _captura
+    b = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
     rez["Start"] = "identic" if ImageChops.difference(a, b).getbbox() is None else "diferit"
     verifica(all(v == "identic" for v in rez.values()), f"diferențe vizuale: {rez}")
     return rez
@@ -1203,6 +1206,43 @@ async def test_bin12_csp_fara_incalcari(pg, ctx):
     verifica(erori == [], f"erori în consolă: {erori}")
 
 
+_A11Y_JS = """()=>{const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return [.2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]),m[3]===undefined?1:m[3]]};
+const bg=e=>{while(e){const c=getComputedStyle(e).backgroundColor;const m=c.match(/[\\d.]+/g);if(m&&(m[3]===undefined||+m[3]>0.5))return c;e=e.parentElement}return 'rgb(255,255,255)'};
+const out={mici:[],contrast:[]};
+for(const s of ['assistant','docs','maintenance','parts','settings']){document.querySelectorAll('section').forEach(x=>x.classList.toggle('hidden',x.id!==s));
+document.querySelectorAll('#app button,#app input,#app select').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.height<48||r.width<48))out.mici.push(s+' '+(e.id||e.textContent.trim().slice(0,20)||e.type)+' '+Math.round(r.width)+'x'+Math.round(r.height))});
+document.querySelectorAll('#app *').forEach(e=>{if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const r=e.getBoundingClientRect();if(!r.width)return;const cs=getComputedStyle(e);const a=L(cs.color)[0],b=L(bg(e))[0];const k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.66&&+cs.fontWeight>=700);if(k<(big?3:4.5))out.contrast.push(s+' '+e.tagName+'#'+e.id+'.'+e.className+' '+cs.color+' pe '+bg(e)+' = '+k.toFixed(2))})}
+out.mici=[...new Set(out.mici)];out.contrast=[...new Set(out.contrast)];return out}"""
+
+
+async def test_bin11_accesibilitate(pg, ctx):
+    trimise = await _numara_cereri(pg)
+    await seteaza(pg, date={**DATE_V07, "name": "Bobo"})
+    m = await pg.evaluate(_A11Y_JS)
+    await seteaza(pg, date={**DATE_V07, "name": "Bobo"})
+    verifica(m["contrast"] == [], f"contrast sub WCAG AA: {m['contrast']}")
+    tinte = await pg.evaluate("""() => [...document.querySelectorAll('nav button')].map(b => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after');
+        return Math.round(r.height + parseFloat(a.bottom) * -1 + parseFloat(a.top) * -1); })""")
+    verifica(all(h >= 48 for h in tinte), f"ținte tactile nav < 48 px: {tinte}")
+    chat = await pg.evaluate("() => { const c = document.getElementById('chat'); return [c.getAttribute('role'), c.getAttribute('aria-live'), c.getAttribute('aria-label')]; }")
+    verifica(chat == ["log", "polite", "Conversație"], f"zona de chat: {chat}")
+    fara = await pg.evaluate("""() => [...document.querySelectorAll('input,select')].filter(e => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.closest('label')).map(e => e.id)""")
+    verifica(fara == [], f"câmpuri fără etichetă: {fara}")
+    await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
+    et = await pg.evaluate("() => [...document.querySelectorAll('#chat .bubble')].slice(1).map(b => b.getAttribute('aria-label'))")
+    verifica(et == ["Tu", "Bobo"], f"etichete Tu/asistent: {et}")
+    snap = await pg.locator("#assistant").aria_snapshot()
+    verifica('log "Conversație"' in snap and 'article "Tu"' in snap, "arbore de accesibilitate: " + snap.replace(chr(10), ' | '))
+    await pg.click("nav >> text=Documente")
+    cur = await pg.evaluate("() => [...document.querySelectorAll('nav [aria-current]')].map(b => b.textContent)")
+    verifica(cur == ["Documente"], f"aria-current: {cur}")
+    await pg.keyboard.press("Tab")
+    st = await pg.evaluate("() => getComputedStyle(document.activeElement).outlineStyle")
+    verifica(st == "solid", f"focus nevizibil: {st}")
+
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1230,6 +1270,7 @@ TESTE = [
     test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
     test_bin60_temporizatoare_oprite_cand_ascuns, test_bin12_csp_fara_incalcari,
+    test_bin11_accesibilitate,
 ]
 
 if __name__ == "__main__":
