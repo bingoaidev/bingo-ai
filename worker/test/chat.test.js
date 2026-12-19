@@ -39,7 +39,7 @@ test("contractul v0.7: {message, history, car} -> 200 {reply}", async () => {
   const AI = aiSimulat();
   const r = await worker.fetch(cerere(CORP_V07), { AI });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { reply: "Salut! Verifică presiunea în anvelope." });
+  assert.deepEqual(await r.json(), { reply: "Salut! Verifică presiunea în anvelope.", ruta: "simplu", rezerva: false });
   assert.equal(AI.apeluri.length, 1);
   assert.equal(AI.apeluri[0].model, MODEL_IMPLICIT);
   const msg = AI.apeluri[0].input.messages;
@@ -59,7 +59,7 @@ test("modelul poate fi schimbat din variabila AI_MODEL", async () => {
 test("format OpenAI (choices) este acceptat", async () => {
   const AI = aiSimulat({ choices: [{ message: { role: "assistant", content: "Răspuns Gemma" } }] });
   const r = await worker.fetch(cerere(CORP_V07), { AI });
-  assert.deepEqual(await r.json(), { reply: "Răspuns Gemma" });
+  assert.deepEqual(await r.json(), { reply: "Răspuns Gemma", ruta: "simplu", rezerva: false });
   assert.equal(extrageText("text simplu"), "text simplu");
   assert.equal(extrageText({}), "");
 });

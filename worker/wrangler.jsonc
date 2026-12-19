@@ -22,8 +22,17 @@
   "ai": { "binding": "AI" },
 
   "vars": {
-    // Model disponibil pe planul Workers Free (verificat în catalog, 18.12.2026).
+    // BIN-20: tabelul de rutare (modele verificate în catalog și în lista de prețuri Cloudflare, 19.12.2026;
+    // niciunul nu este pe lista modelelor care cer plată). Neuroni per milion de tokeni intrare / ieșire:
+    // gemma-4-26b 9.091 / 27.273, glm-4.7-flash 5.500 / 36.400, gpt-oss-20b 18.182 / 27.273.
     "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "AI_MODEL_SIMPLU": "@cf/zai-org/glm-4.7-flash",
+    "AI_MODEL_DIAGNOZA": "@cf/google/gemma-4-26b-a4b-it",
+    "AI_MODEL_REZERVA": "@cf/openai/gpt-oss-20b",
+    // Plafoane zilnice (UTC). ~30 neuroni pentru o cerere tipică => 250 cereri ≈ 7.500 din cei 10.000 neuroni gratuiți/zi.
+    // Valorile se calibrează după primul test cu AI real (BIN-16, doar cu aprobare).
+    "AI_LIMITA_ZILNICA_UTILIZATOR": "30",
+    "AI_LIMITA_ZILNICA_GLOBALA": "250",
     // Alte origini permise (CORS), separate prin virgulă. Originea Worker-ului este permisă implicit.
     "ORIGINI_PERMISE": ""
   },
@@ -38,5 +47,11 @@
   // – doar cu aprobarea proprietarului, deoarece comanda publică imediat o versiune nouă.
   // https://developers.cloudflare.com/workers/configuration/secrets/
 
-  "observability": { "enabled": true }
+  // BIN-20: contorul zilnic (Durable Object cu SQLite – singurul tip disponibil pe Workers Free).
+  // https://developers.cloudflare.com/durable-objects/platform/pricing/ (Free: 100.000 cereri/zi)
+  "durable_objects": { "bindings": [{ "name": "CONTOR_ZILNIC", "class_name": "ContorZilnic" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ContorZilnic"] }],
+
+  // Jurnalele nu conțin mesajele utilizatorilor (doar codurile de eroare); eșantionare pentru a rămâne în limitele gratuite.
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
 }

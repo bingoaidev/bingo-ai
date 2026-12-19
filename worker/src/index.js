@@ -51,16 +51,59 @@ export function valideaza(corp) {
   return { ok: true, date: { message: corp.message.trim(), history, car } };
 }
 
+// BIN-20: reguli anti-halucinație (prompt de sistem). Regulile de siguranță se aplică și determinist, în cod (vezi REGULI_SIGURANTA).
+export const REGULI_SISTEM = [
+  "Ești BINGO, un asistent auto personal. Răspunde în limba română, clar și concis.",
+  "Ajuți cu întreținerea mașinii, documente (RCA, ITP, rovinietă), simptome de defecte și piese auto.",
+  "Nu inventa coduri OEM, numere de piese, specificații tehnice (cupluri de strângere, capacități, presiuni), prețuri sau termene legale. Dacă nu știi sigur, spune explicit că nu știi și indică sursa oficială potrivită (manualul mașinii, service autorizat, RAR).",
+  "Separă clar ce este „probabil” (ipoteză din simptome) de ce este „confirmat” (doar după verificare la service sau cu aparatură). Nu prezenta o ipoteză drept diagnostic.",
+  "La simptome care pot afecta siguranța (frâne, direcție, martor roșu de ulei sau temperatură, airbag, fum, miros de combustibil) recomandă oprirea în siguranță și verificarea la un service autorizat.",
+  "Nu cere și nu repeta date personale (CNP, adresă, număr de telefon).",
+].join(" ");
+
 /** Construiește lista de mesaje pentru model: instrucțiuni de sistem în română + istoric + mesaj. */
 export function construiesteMesaje({ message, history, car }) {
   const masina = [car.make, car.model, car.year && `an ${car.year}`, car.km && `${car.km} km`].filter(Boolean).join(", ");
-  const sistem =
-    "Ești BINGO, un asistent auto personal. Răspunde în limba română, clar și concis. " +
-    "Ajuți cu întreținerea mașinii, documente (RCA, ITP, rovinietă), simptome de defecte și piese auto. " +
-    "Pentru probleme de siguranță recomandă verificarea la un service autorizat. Nu inventa coduri OEM sau prețuri. " +
-    (masina ? `Mașina utilizatorului: ${masina}.` : "Utilizatorul nu a completat profilul mașinii.");
+  const sistem = REGULI_SISTEM + " " + (masina ? `Mașina utilizatorului: ${masina}.` : "Utilizatorul nu a completat profilul mașinii.");
   return [{ role: "system", content: sistem }, ...history, { role: "user", content: message }];
 }
+
+// ---------------- BIN-20: rutare multi-model ----------------
+
+const DIAGNOZA = /\b(p|c|b|u)[0-3][0-9a-f]{3}\b|martor|bec(ul)? de|zgomot|sun[ăa]|bate|vibr|tremur|nu (mai )?porne|se opre|scurg|pierde|fum|miros|supraînc|temperatur|consum mare|calare|rateu|rateaz|scârț|scart|frân|frana|direc[țt]i|ambreiaj|cutie de viteze|turbo|injector|baterie desc|alternator|diagnos|defect|eroare|check engine/i;
+
+/** Alege ruta: „diagnoza” pentru simptome/defecte sau conversații lungi, altfel „simplu”. */
+export function alegeRuta({ message, history }) {
+  if (DIAGNOZA.test(message) || message.length > 300) return "diagnoza";
+  if (history.slice(-4).some((m) => m.role === "user" && DIAGNOZA.test(m.content))) return "diagnoza";
+  return "simplu";
+}
+
+/** Tabelul de rutare vine din variabile (wrangler.jsonc), fără modele scrise în cod; MODEL_IMPLICIT e doar ultima rezervă. */
+export function tabelRutare(env) {
+  const baza = env.AI_MODEL || MODEL_IMPLICIT;
+  return {
+    simplu: env.AI_MODEL_SIMPLU || baza,
+    diagnoza: env.AI_MODEL_DIAGNOZA || baza,
+    rezerva: env.AI_MODEL_REZERVA || "",
+  };
+}
+
+// Reguli de siguranță deterministe (nu depind de AI): avertismentul se adaugă indiferent de ce răspunde modelul.
+export const REGULI_SIGURANTA = [
+  /frân|frana|pedala .*(moale|la fund)/i,
+  /direc[țt]i[ae]?\b.{0,20}(grea|blocat|trage)|volanul (tremur|vibr|blocat)/i,
+  /martor(ul)? (roșu|rosu)|presiune(a)? (de )?ulei|ulei .*martor/i,
+  /supraînc|temperatur(a)? .*(mare|ridicat|roșu|rosu)|fierbe|abur/i,
+  /airbag/i,
+  /\bfum\b|miros de (benzin|motorin|combustibil|ars)|\bfoc\b|flăcăr/i,
+];
+export const AVERTISMENT_SIGURANTA =
+  "⚠️ Siguranță: simptomul descris poate afecta siguranța. Dacă ești în mers, oprește în siguranță și nu continua drumul până la o verificare la un service autorizat. Informațiile de mai sus sunt orientative, nu un diagnostic confirmat.";
+export const esteRiscSiguranta = (t) => REGULI_SIGURANTA.some((r) => r.test(t));
+
+// Erorile la care se încearcă modelul de rezervă (o singură dată): capacitate, model indisponibil, timeout.
+const RECUPERABIL = (e) => (e && e.timeout) || /3040|capacity|5035|requires.*paid|upgrade|\b403\b|5007|no such model|not found/i.test(String((e && e.message) || e));
 
 /** Extrage textul răspunsului din formatele Workers AI (clasic `response` sau compatibil OpenAI `choices`). */
 export function extrageText(r) {
@@ -109,22 +152,39 @@ export async function trateazaChat(request, env) {
   const v = valideaza(corp);
   if (!v.ok) return eroare(400, "date_invalide", v.mesaj);
 
-  const model = env.AI_MODEL || MODEL_IMPLICIT;
-  let rezultat;
-  try {
-    rezultat = await cuTimeout(
+  const ruta = alegeRuta(v.date);
+  const rute = tabelRutare(env);
+  const modele = [rute[ruta], rute.rezerva].filter((m, i, a) => m && a.indexOf(m) === i);
+  const mesaje = construiesteMesaje(v.date);
+  const start = Date.now();
+  let rezultat, model, ultima;
+  for (const [i, m] of modele.entries()) {
+    const ramas = LIMITE.timeoutMs - (Date.now() - start);
+    if (i > 0 && ramas < 3000) break; // rezerva doar dacă mai rămâne timp util
+    try {
       // `max_tokens` este acceptat de toate modelele text Workers AI (la Gemma 4 e marcat „deprecated” în favoarea `max_completion_tokens`).
-      env.AI.run(model, { messages: construiesteMesaje(v.date), max_tokens: LIMITE.tokeni }),
-      LIMITE.timeoutMs,
-    );
-  } catch (e) {
-    if (e && e.timeout) return eroare(504, "timeout", "Serviciul AI nu a răspuns la timp. Încearcă din nou.");
-    console.error("Workers AI:", String((e && e.message) || e).slice(0, 300));
-    return eroareAI(e);
+      rezultat = await cuTimeout(env.AI.run(m, { messages: mesaje, max_tokens: LIMITE.tokeni }), ramas);
+      model = m;
+      break;
+    } catch (e) {
+      ultima = e;
+      console.error("Workers AI:", m, String((e && e.message) || e).slice(0, 300));
+      if (!RECUPERABIL(e)) break;
+    }
   }
-  const reply = extrageText(rezultat).trim();
+  if (!model) {
+    if (ultima && ultima.timeout) return eroare(504, "timeout", "Serviciul AI nu a răspuns la timp. Încearcă din nou.");
+    return eroareAI(ultima);
+  }
+  let reply = extrageText(rezultat).trim();
   if (!reply) return eroare(502, "raspuns_gol", "Serviciul AI a întors un răspuns gol.");
-  return raspunsJson({ reply });
+  // Câmpuri noi, opționale (contractul v0.7 rămâne compatibil: interfața folosește doar `reply`).
+  const extra = { ruta, rezerva: model !== modele[0] };
+  if (esteRiscSiguranta(v.date.message)) {
+    reply += "\n\n" + AVERTISMENT_SIGURANTA;
+    extra.avertisment_siguranta = true;
+  }
+  return raspunsJson({ reply, ...extra });
 }
 
 // ---------------- BIN-6: protecția endpoint-ului ----------------
@@ -174,6 +234,47 @@ async function cheieLimita(request, env) {
   return "ip:" + (request.headers.get("CF-Connecting-IP") || "necunoscut");
 }
 
+// ---------------- BIN-20 / BIN-6: plafoane zilnice (cost AI) ----------------
+// Un Durable Object (SQLite, disponibil pe planul Workers Free) per zi UTC numără cererile atomic.
+// Se stochează doar amprente SHA-256 trunchiate ale cheilor (IP sau cod de acces), nu IP-uri în clar; datele se șterg după 2 zile.
+export class ContorZilnic {
+  constructor(state) {
+    this.state = state;
+  }
+  async rezerva(cheie, limitaUtilizator, limitaGlobala) {
+    const s = this.state.storage;
+    if (!(await s.getAlarm())) await s.setAlarm(Date.now() + 2 * 86400000);
+    const total = (await s.get("total")) || 0;
+    if (total >= limitaGlobala) return { ok: false, motiv: "global" };
+    const u = (await s.get("u:" + cheie)) || 0;
+    if (u >= limitaUtilizator) return { ok: false, motiv: "utilizator" };
+    await s.put({ total: total + 1, ["u:" + cheie]: u + 1 });
+    return { ok: true, ramase: limitaUtilizator - u - 1 };
+  }
+  async fetch(request) {
+    const { cheie, lu, lg } = await request.json();
+    return Response.json(await this.rezerva(String(cheie), Number(lu), Number(lg)));
+  }
+  async alarm() {
+    await this.state.storage.deleteAll();
+  }
+}
+
+export const PLAFOANE_IMPLICITE = { utilizator: 30, global: 250 };
+
+/** Verifică plafoanele zilnice. Fără binding (teste, mediu local) nu se aplică. */
+export async function verificaPlafon(env, cheie, azi = new Date()) {
+  if (!env.CONTOR_ZILNIC) return { ok: true };
+  const zi = azi.toISOString().slice(0, 10);
+  const lim = (v, d) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : d);
+  const stub = env.CONTOR_ZILNIC.get(env.CONTOR_ZILNIC.idFromName("zi-" + zi));
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cheie));
+  const amprenta = [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const r = await stub.fetch("https://contor/rezerva", { method: "POST", body: JSON.stringify({
+    cheie: amprenta, lu: lim(env.AI_LIMITA_ZILNICA_UTILIZATOR, PLAFOANE_IMPLICITE.utilizator), lg: lim(env.AI_LIMITA_ZILNICA_GLOBALA, PLAFOANE_IMPLICITE.global) }) });
+  return r.json();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -191,6 +292,19 @@ export default {
       const { success } = await env.LIMITA_CHAT.limit({ key: await cheieLimita(request, env) });
       if (!success) return eroare(429, "prea_multe_cereri", "Prea multe mesaje într-un timp scurt. Așteaptă un minut.", { "Retry-After": "60", ...cors });
     }
+    const cheie = await cheieLimita(request, env);
+    let plafon;
+    try {
+      plafon = await verificaPlafon(env, cheie);
+    } catch (e) {
+      // Contorul indisponibil (ex. limita zilnică gratuită Durable Objects): se refuză, ca să nu se consume AI fără control.
+      console.error("Contor zilnic:", String((e && e.message) || e).slice(0, 200));
+      return eroare(503, "contor_indisponibil", "Serviciul AI este temporar indisponibil. Încearcă din nou mai târziu.", cors);
+    }
+    if (!plafon.ok)
+      return eroare(429, "limita_zilnica", plafon.motiv === "global"
+        ? "Limita zilnică de mesaje AI a aplicației a fost atinsă. Încearcă din nou mâine."
+        : "Ai atins limita zilnică de mesaje AI. Încearcă din nou mâine.", { "Retry-After": "3600", ...cors });
     const r = await trateazaChat(request, env);
     for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
     return r;
