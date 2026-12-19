@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 73,
-  "trecute": 73,
+  "total": 74,
+  "trecute": 74,
   "esuate": 0
  },
  "teste": {
@@ -36,7 +36,7 @@
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
    "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_validare_profil": {
    "stare": "TRECUT",
@@ -83,11 +83,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 5.1
+   "durata_s": 5.0
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -117,7 +117,7 @@
    "Întreținere": "identic",
    "Piese auto": "identic",
    "Start": "identic",
-   "durata_s": 2.6
+   "durata_s": 2.4
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -164,7 +164,7 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
@@ -217,17 +217,17 @@
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
    "nume": "BINGO AI – asistent auto",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
@@ -312,7 +312,7 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 6471,
+   "index_html_octeti": 6501,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -398,6 +398,10 @@
   "test_bin11_accesibilitate": {
    "stare": "TRECUT",
    "durata_s": 0.3
+  },
+  "test_bin19_intro": {
+   "stare": "TRECUT",
+   "durata_s": 11.6
   }
  }
 }

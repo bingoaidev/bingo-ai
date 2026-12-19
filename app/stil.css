@@ -15,7 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px}na
 button:disabled{opacity:.6;cursor:default}
 #alerte{margin:0}#alerte>div{margin:2px 0}#rcaSt,#itpSt,#rovSt,#oilState{margin:-6px 0 0}.st-ok{color:#1f7a4d}.st-warn{color:#9c4b18;font-weight:700}.st-bad{color:#b3261e;font-weight:700}
 .notice{max-width:520px;margin:12px auto 0;padding:11px 15px;border-radius:13px;background:#fff4e8;color:#9c4b18;font-size:13px;line-height:1.4}
-@media(prefers-reduced-motion:reduce){.flag:before,.flag:after,.tire,.face{animation:none}}
+@media(prefers-reduced-motion:reduce){.flag:before,.flag:after,.tire,.face{animation:none}.flag{animation-duration:.2s}.mascot,.welcome{animation:none;opacity:1}}
 .c-accent{color:#16899b}
 /* BIN-11: accesibilitate fără schimbări de aspect în starea normală */
 :focus-visible{outline:3px solid #0b5f6e;outline-offset:2px}

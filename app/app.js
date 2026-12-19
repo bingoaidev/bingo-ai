@@ -36,7 +36,11 @@ const r=clean(m.o);if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorat
 return {d:r.d,msg}}
 function persist(){if(!storageOk)return false;try{const s=JSON.stringify(data);localStorage.setItem(KEY,s);try{localStorage.setItem(BACKUP,s)}catch(e){}if(saveFailed){saveFailed=false;note('')}return true}catch(e){saveFailed=true;note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');return false}}
 function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function start(){data.lang=$('lang').value;persist();$('flag').style.setProperty('--flag',flags[data.lang]);$('welcome').textContent=welcome[data.lang];show('intro');setTimeout(()=>show(data.car?'app':'profile'),4600)}
+// BIN-19: un singur temporizator de intro (fără suprapuneri la „↻ Intro” repetat), intro care poate fi sărit, durată scurtă la „mișcare redusă”
+const INTRO_MS=4600,INTRO_REDUS_MS=800;let tmIntro=null;
+function gataIntro(){clearTimeout(tmIntro);tmIntro=null;if(!$('intro').classList.contains('hidden'))show(data.car?'app':'profile')}
+function start(){data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();$('flag').style.setProperty('--flag',flags[data.lang]);$('welcome').textContent=welcome[data.lang];show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
+$('intro').addEventListener('click',gataIntro);document.addEventListener('keydown',e=>{if(tmIntro&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))gataIntro()});
 function replay(){start()}
 function saveProfile(){const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)},e=[];
 if(!c.make&&!c.model)e.push('completează marca sau modelul');if(c.year===null)e.push('anul trebuie să fie între '+LIM.year[0]+' și '+LIM.year[1]);if(c.km===null||$('km').validity.badInput)e.push('kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000');
@@ -95,7 +99,7 @@ const r=new FileReader();r.onerror=()=>st('Fișierul nu a putut fi citit.');r.on
 if(!confirm('Înlocuiești datele actuale cu cele din fișier? Exportă-le întâi dacă vrei să le păstrezi.'))return;
 const c=clean(migrate(o).o);snap=JSON.stringify(data);try{localStorage.setItem(SNAP,snap)}catch(e){}
 if(!c.d.token&&data.token)c.d.token=data.token; // exportul nu conține codul de acces; nu îl pierdem la reimport
-data=c.d;history=data.chat||[];const ok=persist();if(data.lang)$('lang').value=data.lang;render();renderChat();$('undoImport').classList.remove('hidden');
+data=c.d;history=data.chat||[];const ok=persist();if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}render();renderChat();$('undoImport').classList.remove('hidden');
 st('Datele au fost importate'+(c.bad.length?'; valori invalide ignorate: '+c.bad.join(', '):'')+'.'+(ok?'':' Atenție: nu au putut fi salvate permanent.')+' Datele anterioare pot fi recuperate cu „Anulează importul”.')};r.readAsText(f)}
 function undoImport(){const o=parse(snap||readKey(SNAP));if(!o){$('settingsStatus').textContent='Nu există date anterioare importului.';return}
 if(!confirm('Revii la datele de dinaintea importului?'))return;data=clean(migrate(o).o).d;history=data.chat||[];persist();if(data.lang)$('lang').value=data.lang;render();renderChat();
@@ -113,7 +117,7 @@ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=
 const ofera=w=>{if(w&&navigator.serviceWorker.controller){swNou=w;$('update').classList.remove('hidden')}};ofera(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')ofera(w)})});
 let ultVerif=Date.now();const verifSW=()=>{if(!document.hidden&&navigator.onLine&&Date.now()-ultVerif>=3600000){ultVerif=Date.now();reg.update().catch(()=>{})}};document.addEventListener('visibilitychange',verifSW);let tmSW=null;const ceasSW=()=>{clearInterval(tmSW);tmSW=document.hidden?null:setInterval(verifSW,600000)};ceasSW();document.addEventListener('visibilitychange',ceasSW)}).catch(()=>{})})}
-if(data.lang)$('lang').value=data.lang;render();renderChat();if(data.car)show('app');
+if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}render();renderChat();if(data.car)show('app');
 // BIN-12: fără handlere inline (CSP script-src 'self'); legarea evenimentelor din atributele data-on="eveniment:funcție[:argument]"
 (()=>{const ACT={aplicaActualizarea,start,saveProfile,replay,tab,saveDates,saveSettings,exportData,importData,editProfile,undoImport,send,findPart};
 document.querySelector('nav [data-on="click:tab:assistant"]').setAttribute('aria-current','true');document.querySelectorAll('[data-on]').forEach(el=>{const [ev,fn,arg]=el.dataset.on.split(':');el.addEventListener(ev,e=>{if(ev==='submit')e.preventDefault();if(arg!==undefined)ACT[fn](arg);else if(fn==='importData')ACT[fn](el);else ACT[fn]()})})})();

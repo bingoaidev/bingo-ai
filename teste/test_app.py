@@ -297,6 +297,8 @@ async def test_regresie_design_identic(pg, ctx):
     await pg.goto(ORIGINAL); await pg.evaluate("localStorage.clear()"); await pg.goto(ORIGINAL)
     a = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
     await pg.goto(APP); await pg.add_style_tag(content=".muted{color:#627b88!important}")  # BIN-11, vezi _captura
+    # BIN-19: textul de versiune corectat (v0.6 -> v0.7) este singura diferență intenționată a ecranului de start
+    await pg.evaluate("() => { const e = document.querySelector('#setup .muted'); e.textContent = e.textContent.replace('v0.7', 'v0.6'); }")
     b = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
     rez["Start"] = "identic" if ImageChops.difference(a, b).getbbox() is None else "diferit"
     verifica(all(v == "identic" for v in rez.values()), f"diferențe vizuale: {rez}")
@@ -1243,6 +1245,31 @@ async def test_bin11_accesibilitate(pg, ctx):
 
 
 
+async def test_bin19_intro(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    await pg.evaluate("() => localStorage.setItem('bingo06', JSON.stringify({...JSON.parse(localStorage.getItem('bingo06')), lang: 'de'}))")
+    await pg.reload()
+    verifica(await pg.evaluate("() => document.documentElement.lang") == "de", "html lang nu urmează limba")
+    verifica("v0.7" in await pg.text_content("#setup .muted") and "v0.6" not in await pg.content(), "text de versiune")
+    await pg.clock.install()
+    for _ in range(3):
+        await pg.click("text=↻ Intro"); await pg.clock.run_for(1000)
+    verifica(await pg.evaluate("() => document.getElementById('welcome').textContent") == "Willkommen!", "mesaj de bun venit")
+    await pg.clock.run_for(3700)  # 4,7 s după ultimul clic; temporizatoarele vechi ar fi închis intro-ul mai devreme
+    verifica(await pg.is_visible("#app") and not await pg.is_visible("#intro"), "intro neînchis")
+    await pg.click("text=↻ Intro"); await pg.clock.run_for(2000)
+    verifica(await pg.is_visible("#intro"), "intro închis de un temporizator vechi")
+    await pg.click("text=↻ Intro"); await pg.clock.run_for(3000)
+    verifica(await pg.is_visible("#intro"), "temporizatoare suprapuse: intro închis prea devreme")
+    await pg.click("#intro")
+    verifica(await pg.is_visible("#app"), "atingerea nu sare peste intro")
+    await pg.click("text=↻ Intro"); await pg.keyboard.press("Escape")
+    verifica(await pg.is_visible("#app"), "Escape nu sare peste intro")
+    await pg.emulate_media(reduced_motion="reduce")
+    await pg.click("text=↻ Intro"); await pg.clock.run_for(900)
+    verifica(await pg.is_visible("#app"), "intro lung cu „mișcare redusă”")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1270,7 +1297,7 @@ TESTE = [
     test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
     test_bin60_temporizatoare_oprite_cand_ascuns, test_bin12_csp_fara_incalcari,
-    test_bin11_accesibilitate,
+    test_bin11_accesibilitate, test_bin19_intro,
 ]
 
 if __name__ == "__main__":
