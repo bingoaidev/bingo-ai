@@ -1,7 +1,7 @@
 {
  "rezumat": {
-  "total": 70,
-  "trecute": 70,
+  "total": 71,
+  "trecute": 71,
   "esuate": 0
  },
  "teste": {
@@ -41,11 +41,11 @@
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "Verifică: anul trebuie să fie între 1900 și 2027; kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000.",
-   "durata_s": 5.2
+   "durata_s": 5.1
   },
   "test_editare_profil": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_validare_intretinere_si_documente": {
    "stare": "TRECUT",
@@ -58,7 +58,7 @@
   "test_cota_depasita": {
    "stare": "TRECUT",
    "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
@@ -87,7 +87,7 @@
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -131,7 +131,7 @@
    "stare": "TRECUT",
    "camp_y": 789,
    "ecran": 839,
-   "durata_s": 0.7
+   "durata_s": 0.5
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
@@ -164,7 +164,7 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
@@ -182,7 +182,7 @@
    "stare": "TRECUT",
    "raspuns": "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2",
    "eroare_validare": "Mesajul depășește 2000 de caractere.",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
@@ -190,7 +190,7 @@
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.8
+   "durata_s": 0.7
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
@@ -200,15 +200,15 @@
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
    "octeti": 278,
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_import_instantaneu_si_anulare": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
@@ -227,7 +227,7 @@
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
@@ -258,7 +258,7 @@
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_la_radacina_worker_api_fara_cache": {
    "stare": "TRECUT",
@@ -308,7 +308,7 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 28305,
+   "index_html_octeti": 28741,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -324,7 +324,7 @@
    "America/Los_Angeles": "corect",
    "Pacific/Kiritimati": "corect",
    "Asia/Kolkata": "corect",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_bin18_texte_si_praguri_documente": {
    "stare": "TRECUT",
@@ -353,7 +353,7 @@
   },
   "test_bin18_documente_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_bin18_ulei_kilometraj_actual": {
    "stare": "TRECUT",
@@ -361,11 +361,11 @@
   },
   "test_bin18_ulei_kilometraj_incorect": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_bin18_ulei_offline": {
    "stare": "TRECUT",
@@ -373,7 +373,7 @@
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_bin18_trecerea_la_ziua_urmatoare": {
    "stare": "TRECUT",
@@ -382,6 +382,10 @@
   "test_bin18_rezumat_offline": {
    "stare": "TRECUT",
    "durata_s": 0.2
+  },
+  "test_bin60_temporizatoare_oprite_cand_ascuns": {
+   "stare": "TRECUT",
+   "durata_s": 0.1
   }
  }
 }

@@ -101,7 +101,7 @@ function renderAlerte(azi=new Date()){const l=[];let rau=false;for(const k of ['
 const u=stareUlei(data.oil,data.interval,data.car&&data.car.km);if(u.c==='warn'||u.c==='bad'){l.push(['Ulei: '+u.t,u.c]);rau=rau||u.c==='bad'}
 const el=$('alerte');el.replaceChildren(...l.map(([t,c])=>{const d=document.createElement('div');d.textContent=t;d.className='st-'+c;return d}));el.className='small'+(l.length?(rau?' st-bad':' st-warn'):'')}
 function refreshTermene(){renderDocs();renderAlerte()}
-setInterval(refreshTermene,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTermene()});
+let tmTermene=null;function ceasTermene(){clearInterval(tmTermene);tmTermene=document.hidden?null:setInterval(refreshTermene,60000)}ceasTermene();document.addEventListener('visibilitychange',()=>{ceasTermene();if(!document.hidden)refreshTermene()});
 function updateOil(){const s=stareUlei(data.oil,data.interval,data.car&&data.car.km),el=$('oilState');el.textContent=s.t;el.className='small'+(s.c?' st-'+s.c:'');let n=Number(data.oil)+Number(data.interval||10000);$('nextOil').textContent=data.oil?'Următorul schimb de ulei estimat: '+n.toLocaleString('ro-RO')+' km':'Introdu ultimul schimb de ulei.'}
 function bubble(t,cls){let d=document.createElement('div');d.className='bubble '+cls;d.textContent=t;$('chat').appendChild(d)}
 function toInput(){const m=$('msg');if(!$('assistant').classList.contains('hidden')&&m.offsetParent)m.scrollIntoView({block:'nearest'})}
@@ -144,6 +144,6 @@ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swCerut){swC
 addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
 const ofera=w=>{if(w&&navigator.serviceWorker.controller){swNou=w;$('update').classList.remove('hidden')}};ofera(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')ofera(w)})});
-setInterval(()=>{if(navigator.onLine)reg.update().catch(()=>{})},3600000)}).catch(()=>{})})}
+let ultVerif=Date.now();const verifSW=()=>{if(!document.hidden&&navigator.onLine&&Date.now()-ultVerif>=3600000){ultVerif=Date.now();reg.update().catch(()=>{})}};document.addEventListener('visibilitychange',verifSW);let tmSW=null;const ceasSW=()=>{clearInterval(tmSW);tmSW=document.hidden?null:setInterval(verifSW,600000)};ceasSW();document.addEventListener('visibilitychange',ceasSW)}).catch(()=>{})})}
 if(data.lang)$('lang').value=data.lang;render();renderChat();if(data.car)show('app');
 </script></html>

@@ -1116,6 +1116,32 @@ async def test_bin18_rezumat_offline(pg, ctx):
         await ctx.set_offline(False)
 
 
+_CONTOR_INTERVALE = """(() => { const act = new Map(); let ascuns = false;
+  Object.defineProperty(document, 'hidden', {configurable: true, get: () => ascuns});
+  Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => ascuns ? 'hidden' : 'visible'});
+  const si = window.setInterval.bind(window), ci = window.clearInterval.bind(window);
+  window.setInterval = (f, ms, ...a) => { const id = si(f, ms, ...a); act.set(id, ms); return id; };
+  window.clearInterval = id => { act.delete(id); ci(id); };
+  window.__intervale = () => [...act.values()].sort((a, b) => a - b);
+  window.__ascunde = v => { ascuns = v; document.dispatchEvent(new Event('visibilitychange')); };
+})()"""
+
+
+async def test_bin60_temporizatoare_oprite_cand_ascuns(pg, ctx):
+    await pg.add_init_script(_CONTOR_INTERVALE)
+    await seteaza(pg, date=DATE_V07)
+    await _sw_activ(pg)
+    await pg.wait_for_function("window.__intervale().length >= 2", timeout=10000)
+    vizibil = await pg.evaluate("window.__intervale()")
+    verifica(60000 in vizibil, f"ceasul termenelor rulează când aplicația e vizibilă: {vizibil}")
+    await pg.evaluate("window.__ascunde(true)")
+    verifica(await pg.evaluate("window.__intervale()") == [], f"niciun temporizator activ cu aplicația ascunsă: {await pg.evaluate('window.__intervale()')}")
+    await pg.evaluate("window.__ascunde(false)")
+    verifica(await pg.evaluate("window.__intervale()") == vizibil, "temporizatoarele repornesc la revenire, fără dubluri")
+    await pg.evaluate("window.__ascunde(true); window.__ascunde(false); window.__ascunde(false)")
+    verifica(await pg.evaluate("window.__intervale()") == vizibil, "evenimentele repetate nu dublează temporizatoarele")
+
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1142,6 +1168,7 @@ TESTE = [
     test_bin18_documente_date_vechi_si_corupte, test_bin18_documente_offline,
     test_bin18_ulei_kilometraj_actual, test_bin18_ulei_kilometraj_incorect, test_bin18_ulei_sincron_cu_profilul_si_date_vechi,
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
+    test_bin60_temporizatoare_oprite_cand_ascuns,
 ]
 
 if __name__ == "__main__":

@@ -1,0 +1,77 @@
+{
+ "mediu": "Android emulat (Pixel 7, Chromium headless) – NU telefon real",
+ "buget": {
+  "fcp_ms": 2000,
+  "aplicatie_vizibila_ms": 2000,
+  "heap_mb": 20,
+  "transfer_kb": 300,
+  "sarcini_lungi_ms": 200
+ },
+ "profiluri": {
+  "mediu (CPU x4)": {
+   "mediana": {
+    "fcp_ms": 192,
+    "aplicatie_vizibila_ms": 91,
+    "heap_mb": 9.5,
+    "transfer_kb": 73,
+    "sarcini_lungi_ms": 76
+   },
+   "rulari": [
+    {
+     "fcp_ms": 192,
+     "aplicatie_vizibila_ms": 98,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 69
+    },
+    {
+     "fcp_ms": 148,
+     "aplicatie_vizibila_ms": 48,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 81
+    },
+    {
+     "fcp_ms": 192,
+     "aplicatie_vizibila_ms": 91,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 76
+    }
+   ]
+  },
+  "slab (CPU x6, 1,6 Mbps)": {
+   "mediana": {
+    "fcp_ms": 308,
+    "aplicatie_vizibila_ms": 318,
+    "heap_mb": 9.5,
+    "transfer_kb": 73,
+    "sarcini_lungi_ms": 0
+   },
+   "rulari": [
+    {
+     "fcp_ms": 308,
+     "aplicatie_vizibila_ms": 317,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 0
+    },
+    {
+     "fcp_ms": 320,
+     "aplicatie_vizibila_ms": 318,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 0
+    },
+    {
+     "fcp_ms": 296,
+     "aplicatie_vizibila_ms": 340,
+     "heap_mb": 9.5,
+     "transfer_kb": 73,
+     "sarcini_lungi_ms": 0
+    }
+   ]
+  }
+ },
+ "depasiri": []
+}

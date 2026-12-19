@@ -53,6 +53,9 @@ jobs:
       - name: Teste aplicație (Android emulat Pixel 7, online și offline)
         working-directory: teste
         run: python test_app.py
+      - name: Buget de performanță (BIN-60, Android emulat)
+        working-directory: teste
+        run: python buget_performanta.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rezultate-teste, path: teste/rezultate_*.json, retention-days: 14 }
