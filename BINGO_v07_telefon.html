@@ -46,8 +46,9 @@ body{background:linear-gradient(155deg,#061a2a,#0c4254 58%,#071b29);color:#eafaf
 <script>
 const $=id=>document.getElementById(id);
 const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',it:'Benvenuto!',es:'¡Bienvenido!'};
-let data={...JSON.parse(localStorage.getItem('bingo06')||'{}')},history=[];
-function persist(){localStorage.setItem('bingo06',JSON.stringify(data))}
+let data={},history=[];
+try{const raw=localStorage.getItem('bingo06');const saved=raw?JSON.parse(raw):{};data=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}}catch(e){console.warn('BINGO: local data unavailable',e);data={}}
+function persist(){try{localStorage.setItem('bingo06',JSON.stringify(data));return true}catch(e){console.warn('BINGO: local save unavailable',e);return false}}
 function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function start(){data.lang=$('lang').value;persist();show(data.car?'app':'profile');if(data.car)tab('garage')}
 function replay(){start()}
