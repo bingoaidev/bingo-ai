@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id);
-const flags={ro:'linear-gradient(90deg,#002b7f 0 33.33%,#fcd116 33.33% 66.66%,#ce1126 66.66%)',de:'linear-gradient(#000 0 33.33%,#dd0000 33.33% 66.66%,#ffce00 66.66%)',fr:'linear-gradient(90deg,#002395 0 33.33%,white 33.33% 66.66%,#ed2939 66.66%)',it:'linear-gradient(90deg,#009246 0 33.33%,white 33.33% 66.66%,#ce2b37 66.66%)',es:'linear-gradient(#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75%)',en:'linear-gradient(90deg,#153a77,#b72436)'};
+
 const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',it:'Benvenuto!',es:'¡Bienvenido!'};
 // BIN-10: stocare robustă. Cheia bingo06 și formatul existent se păstrează; câmpurile necunoscute nu se șterg.
-const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',NEWER='bingo06_versiune_noua',SNAP='bingo06_inainte_import',SCHEMA=1,MAXCHAT=40,LANGS=Object.keys(flags);
+const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',NEWER='bingo06_versiune_noua',SNAP='bingo06_inainte_import',SCHEMA=1,MAXCHAT=40,LANGS=Object.keys(welcome);
 const LIM={year:[1900,new Date().getFullYear()+1],km:[0,3000000],oil:[0,3000000],interval:[1000,100000]};
 let data={},history=[],storageOk=true,saveFailed=false,snap=null;
 function note(t){const n=$('notice');n.textContent=t||'';n.classList.toggle('hidden',!t)}
@@ -37,9 +37,9 @@ return {d:r.d,msg}}
 function persist(){if(!storageOk)return false;try{const s=JSON.stringify(data);localStorage.setItem(KEY,s);try{localStorage.setItem(BACKUP,s)}catch(e){}if(saveFailed){saveFailed=false;note('')}return true}catch(e){saveFailed=true;note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');return false}}
 function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 // BIN-19: un singur temporizator de intro (fără suprapuneri la „↻ Intro” repetat), intro care poate fi sărit, durată scurtă la „mișcare redusă”
-const INTRO_MS=4600,INTRO_REDUS_MS=800;let tmIntro=null;
+const INTRO_MS=2000,INTRO_REDUS_MS=800;let tmIntro=null;
 function gataIntro(){clearTimeout(tmIntro);tmIntro=null;if(!$('intro').classList.contains('hidden'))show(data.car?'app':'profile')}
-function start(){data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();$('flag').style.setProperty('--flag',flags[data.lang]);$('welcome').textContent=welcome[data.lang];show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
+function start(){data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();$('welcome').textContent=welcome[data.lang];show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
 $('intro').addEventListener('click',gataIntro);document.addEventListener('keydown',e=>{if(tmIntro&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))gataIntro()});
 function replay(){start()}
 function saveProfile(){const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)},e=[];
