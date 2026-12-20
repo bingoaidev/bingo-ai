@@ -1,0 +1,56 @@
+name: Verificare compilare Android
+on:
+  push:
+    branches: [ui-premium-turcoaz]
+    paths: ['.github/workflows/verificare-android.yml']
+permissions:
+  contents: read
+
+# Exclusiv verificare la cerere pe ramura de test. Fără publicare sau artefacte.
+jobs:
+  verifica:
+    if: startsWith(github.event.head_commit.message, 'CIAND:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: mobil
+    env:
+      CAPACITOR_TELEMETRY_DISABLED: '1'
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validare dependențe și notificări locale
+        run: |
+          npm ci --no-fund --no-audit
+          npm test
+      - name: Compilare Android de test
+        run: |
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          npm run apk
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verificare manifest rezultat
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test "$("$analyzer" manifest application-id "$apk")" = "ro.bingoai.garaj.test"
+          "$analyzer" manifest permissions "$apk" > "$RUNNER_TEMP/permisiuni-bingo.txt"
+          grep -q 'android.permission.POST_NOTIFICATIONS' "$RUNNER_TEMP/permisiuni-bingo.txt"
+          if grep -Eq 'android.permission.(SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)' "$RUNNER_TEMP/permisiuni-bingo.txt"; then exit 1; fi
+      - name: Ștergere pachet temporar
+        if: always()
+        working-directory: .
+        run: |
+          if [ -d mobil/android/app/build ]; then
+            find mobil/android/app/build -type f -name '*.apk' -delete
+          fi
