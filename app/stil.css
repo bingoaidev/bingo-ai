@@ -92,3 +92,7 @@ header button{background:white!important;box-shadow:0 1px 5px #0e4b5710}
 #app nav button{-webkit-tap-highlight-color:transparent}
 #app nav button:active{background:#d3edf0}
 #garageAlerts button{text-wrap:pretty}
+.reminders{scroll-margin:16px;border-block:1px solid var(--line);padding-block:20px;margin-block:8px}
+.reminders:focus{outline:none}
+#reminderPlan{font-weight:650;font-size:15px;color:#085765}
+#serviceSt{margin-top:-6px}

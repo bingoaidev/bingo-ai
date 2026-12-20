@@ -675,7 +675,7 @@ async def _sw_activ(pg):
 async def test_pwa_service_worker_si_cache(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     st = await _sw_activ(pg)
-    verifica(st["chei"] == ["bingo-shell-0.7.3"], f"cache-uri: {st['chei']}")
+    verifica(st["chei"] == ["bingo-shell-0.7.4"], f"cache-uri: {st['chei']}")
     for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png"]:
         verifica(f in st["fisiere"], f"{f} lipsește din cache")
     verifica(await pg.is_hidden("#update"), "anunț de actualizare la prima instalare")
@@ -797,10 +797,10 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.click("nav >> text=Revizii"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
         inainte = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         # se „publică” local o versiune nouă: VERSIUNE schimbată în sw.js și un marcaj în index.html
-        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.3';", "const VERSIUNE = '0.7.4-test';")
-        verifica("0.7.4-test" in sw, "VERSIUNE negăsită în sw.js")
+        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.4';", "const VERSIUNE = '0.7.5-test';")
+        verifica("0.7.5-test" in sw, "VERSIUNE negăsită în sw.js")
         (tmp / "sw.js").write_text(sw, encoding="utf-8")
-        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO 0.7 – test</title>", "<title>BINGO 0.7.4 – test</title>")
+        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO 0.7 – test</title>", "<title>BINGO 0.7.5 – test</title>")
         (tmp / "index.html").write_text(html, encoding="utf-8")
         await _reg(pg, "await r.update(); return true;")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=15000)
@@ -808,20 +808,20 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.reload()  # reîncărcarea simplă nu forțează actualizarea
         verifica(await pg.title() == "BINGO 0.7 – test", "reîncărcarea a aplicat actualizarea")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.3", "bingo-shell-0.7.4-test"], "cache-urile versiunilor")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.4", "bingo-shell-0.7.5-test"], "cache-urile versiunilor")
         async with pg.expect_navigation(timeout=15000):
             await pg.click("#updateBtn")
         await pg.wait_for_load_state()
-        verifica(await pg.title() == "BINGO 0.7.4 – test", "versiunea nouă nu s-a aplicat")
+        verifica(await pg.title() == "BINGO 0.7.5 – test", "versiunea nouă nu s-a aplicat")
         dupa = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         verifica(dupa == inainte, "datele utilizatorului s-au modificat la actualizare")
         verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 3, "aplicația/istoricul după actualizare")
         verifica(await pg.is_hidden("#update"), "anunțul a rămas după actualizare")
         await pg.wait_for_function("caches.keys().then(k => k.length === 1)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.4-test"], "cache-ul vechi nu a fost șters")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.5-test"], "cache-ul vechi nu a fost șters")
         await ctx.set_offline(True)
         await pg.reload()
-        verifica(await pg.title() == "BINGO 0.7.4 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
+        verifica(await pg.title() == "BINGO 0.7.5 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
         return {"date_pastrate_octeti": len(dupa[0])}
     finally:
         await ctx.set_offline(False)
@@ -833,7 +833,7 @@ async def test_pwa_versiune_raportata(pg, ctx):
     await _sw_activ(pg)
     v = await pg.evaluate("""() => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data);
         navigator.serviceWorker.controller.postMessage({tip: 'VERSIUNE'}, [c.port2]); })""")
-    verifica(v == {"versiune": "0.7.3", "cache": "bingo-shell-0.7.3"}, str(v))
+    verifica(v == {"versiune": "0.7.4", "cache": "bingo-shell-0.7.4"}, str(v))
 
 
 async def test_pwa_mascota_intro_identica_vizual(pg, ctx):
@@ -1367,7 +1367,129 @@ async def test_import_schimbare_server(pg,ctx):
     await _import(pg,json.dumps({**DATE_V07,"endpoint":"https://alt.example/chat","token":"din fisier"}))
     verifica("token" not in (await stocat(pg)), "un alt server ar primi codul de acces")
 
+
+async def test_bin38_export_calendar_offline(pg,ctx):
+    await _ceas(pg)
+    await seteaza(pg,date={**DATE_V07,"rca":"2027-03-18","itp":"2026-12-19","rov":""})
+    await _sw_activ(pg)
+    await ctx.set_offline(True)
+    try:
+        await pg.reload()
+        await pg.click("nav >> text=Revizii")
+        await pg.fill("#service","2026-12-25");await pg.dispatch_event("#service","change")
+        verifica(await pg.inner_text("#serviceSt")=="Revizie în 7 zile", "stare revizie")
+        await pg.click("#maintenance >> text=Notificări și calendar")
+        async with pg.expect_download(timeout=5000) as dl:
+            await pg.click("#calendarDownload")
+        raw=(await (await dl.value).path()).read_bytes()
+        verifica(raw.endswith(b"END:VCALENDAR\r\n") and b"\n" not in raw.replace(b"\r\n",b""), "linii ICS incorecte")
+        verifica(raw.count(b"BEGIN:VEVENT")==8 and raw.count(b"BEGIN:VALARM")==8,"ore din trecut sau alerte lipsă")
+        verifica(b"DTSTART:20261219T090000" in raw and b"DTSTART:20261225T090000" in raw and b"DTSTART:20261218" not in raw, "momente calendar")
+        verifica(b"Logan" not in raw and b"120000" not in raw,"profil inclus în calendar")
+        verifica(max(map(len,raw.split(b'\r\n')))<=75,"linii calendar prea lungi")
+        await pg.reload()
+        verifica("Revizie în 7 zile" in await pg.inner_text("#garageAlerts"),"revizia lipsește din Garaj")
+    finally:
+        await ctx.set_offline(False)
+
+
+async def test_bin38_schimbare_ora_si_an_bisect(pg,ctx):
+    alte=await ctx.browser.new_context(timezone_id="Europe/Bucharest")
+    try:
+        page=await alte.new_page()
+        await page.goto(APP)
+        for date in ["2027-03-28","2027-10-31","2028-02-29"]:
+            events=await page.evaluate("""d=>BingoAlerts.plan({rca:d,itp:'invalid'},new Date(2026,0,1))
+                .map(e=>[e.lead,e.when.getHours(),zileRamase(d,e.when)])""",date)
+            verifica(events==[[x,9,x] for x in [90,60,30,7,1,0]],str(events))
+    finally:
+        await alte.close()
+
+
+_MOCK_PUSH = """(() => {
+  const sub = {toJSON:()=>({endpoint:"https://fcm.googleapis.com/fcm/send/TESTtoken0000000000",keys:{auth:"exemplu",p256dh:"exemplu"}}),
+               unsubscribe:async()=>{window.__sub=false;return true}};
+  window.__perm=0;window.__sub=false;
+  Object.defineProperty(window,"Notification",{configurable:true,value:{permission:"default",requestPermission:async()=>{
+    window.__perm++;return Notification.permission=window.__deny?"denied":"granted";
+  }}});
+  Object.defineProperty(window,"PushManager",{configurable:true,value:class PushManager{}});
+  Object.defineProperty(navigator.serviceWorker,"getRegistration",{value:async()=>({active:true,pushManager:{
+    getSubscription:async()=>window.__sub?sub:null,subscribe:async opts=>{
+       if(!opts.userVisibleOnly||!opts.applicationServerKey)throw Error('opțiuni incorecte');
+       window.__sub=true;return sub
+    }
+  }})});
+})();"""
+
+
+async def test_bin38_push_opt_in_editare_si_anulare(pg,ctx):
+    await pg.add_init_script(_MOCK_PUSH)
+    cereri=[]
+    async def api(route):
+        if route.request.url.endswith("config"):
+            return await route.fulfill(json={"publicKey":"B"*87})
+        body=route.request.post_data_json
+        cereri.append(body)
+        await route.fulfill(json={"count":len(body["times"])})
+    await ctx.route(BAZA+"/api/alerte**",api)
+    await seteaza(pg,date={**DATE_V07,"rca":"2028-07-12","itp":"2028-07-12","rov":"","endpoint":"/api/chat","token":"doar-local"})
+    await _sw_activ(pg)
+    await pg.click("nav >> text=Setări")
+    verifica(await pg.evaluate("window.__perm")==0 and not cereri, "activare fără gest")
+    await pg.click("#pushToggle")
+    await pg.wait_for_function("pushStatus.textContent.includes('Notificări active')",timeout=5500)
+    verifica(await pg.evaluate("window.__perm")==1 and len(cereri)==1,"permisiune sau cerere duplicată")
+    verifica(sorted(cereri[0])==["subscription","times"] and len(cereri[0]["times"])==6,"abonament, termene comasate")
+    verifica("Logan" not in json.dumps(cereri) and "doar-local" not in json.dumps(cereri),"profil transmis")
+    await pg.click("nav >> text=Acte");await pg.fill("#rca","");await pg.dispatch_event("#rca","change")
+    await pg.click("#docs >> text=Notificări și calendar")
+    await pg.wait_for_timeout(650)
+    verifica(len(cereri)==2 and len(cereri[1]["times"])==4, "modificare nesincronizată")
+    await pg.click("#pushToggle")
+    await pg.wait_for_function("pushStatus.textContent.includes('oprite')",timeout=4500)
+    verifica(len(cereri)==3 and cereri[2]["times"]==[] and not await pg.evaluate("window.__sub"),"anulare incompletă")
+    verifica(await pg.evaluate("localStorage.getItem('bingo_push_v1')") is None,"preferința nu a fost anulată")
+
+
+async def test_bin38_push_refuzat(pg,ctx):
+    await pg.add_init_script(_MOCK_PUSH)
+    await ctx.route(BAZA+"/api/alerte/config",lambda route:route.fulfill(json={"publicKey":"B"*87}))
+    await seteaza(pg,date={**DATE_V07,"rca":"2028-07-12","endpoint":"/api/chat","token":"doar-local"})
+    await pg.evaluate("window.__deny=true")
+    await pg.click("nav >> text=Setări");await pg.click("#pushToggle")
+    await pg.wait_for_function("pushStatus.textContent.includes('Permisiunea')",timeout=5000)
+    verifica(not await pg.evaluate("window.__sub") and await pg.is_enabled("#calendarDownload"),"refuzul nu a fost respectat")
+
+
+async def test_bin38_receptie_push_discreta(pg,ctx):
+    await seteaza(pg,date=DATE_V07)
+    await _sw_activ(pg)
+    sw=ctx.service_workers[0]
+    res=await sw.evaluate("""async () => {
+      let notif=null,prom=null,open=null;
+      self.registration.showNotification=async (title,opts)=>{notif={title,...opts}};
+      const event=new Event('push');
+      event.waitUntil=p=>prom=p;
+      self.dispatchEvent(event);await prom;
+      const click=new Event('notificationclick');
+      click.notification={close(){}};
+      click.waitUntil=p=>prom=p;
+      self.clients.matchAll=async()=>[];
+      self.clients.openWindow=async url=>open=url;
+      self.dispatchEvent(click);await prom;
+      return {notif,open};
+    }""")
+    verifica(res["notif"]["title"]=="BINGO AI" and res["open"]==BAZA+"/app/" and "Logan" not in str(res),"conținut neașteptat")
+
+
 TESTE = [
+    test_bin38_export_calendar_offline,
+    test_bin38_schimbare_ora_si_an_bisect,
+    test_bin38_push_opt_in_editare_si_anulare,
+    test_bin38_push_refuzat,
+    test_bin38_receptie_push_discreta,
+
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
     test_validare_intretinere_si_documente, test_localstorage_indisponibil, test_cota_depasita,

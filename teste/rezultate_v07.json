@@ -9,13 +9,13 @@
   "profil_pastrat_dupa_reincarcare": true,
   "defect": true,
   "stare": "executat",
-  "durata_s": 5.3
+  "durata_s": 5.2
  },
  "t_tasta_enter": {
   "enter_trimite": false,
   "defect": true,
   "stare": "executat",
-  "durata_s": 0.2
+  "durata_s": 0.1
  },
  "t_concurenta_si_xss": {
   "cereri_simultane": 3,
@@ -58,7 +58,7 @@
   "reincarcare_offline": "Page.reload: net::ERR_INTERNET_DISCONNECTED",
   "defect": true,
   "stare": "executat",
-  "durata_s": 0.2
+  "durata_s": 0.3
  },
  "t_date_corupte": {
   "erori": [

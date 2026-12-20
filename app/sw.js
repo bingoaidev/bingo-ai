@@ -5,7 +5,7 @@
 // - actualizare controlată: noua versiune așteaptă („waiting”) până când utilizatorul apasă „Actualizează”;
 // - datele utilizatorului stau în localStorage (bingo06) și nu sunt atinse de service worker.
 // La fiecare versiune nouă a aplicației se schimbă VERSIUNE (altfel telefoanele nu primesc actualizarea).
-const VERSIUNE = '0.7.3';
+const VERSIUNE = '0.7.4';
 const PREFIX = 'bingo-shell-';
 const CACHE = PREFIX + VERSIUNE;
 const FISIERE = [
@@ -13,6 +13,7 @@ const FISIERE = [
   'index.html',
   'manifest.webmanifest',
   'app.js',
+  'termene.js',
   'stil.css',
   'confidentialitate.html',
   'icons/bingo-192.png',
@@ -58,4 +59,25 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(req, { ignoreSearch: true })) || fetch(req)));
+});
+
+// Memento discret. Nici datele mașinii, nici termenele nu apar pe ecranul blocat.
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('BINGO AI', {
+    body: 'Verifică termenele din Garaj.',
+    tag: 'bingo-termene',
+    icon: new URL('icons/bingo-192.png', self.registration.scope).href
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const scope = self.registration.scope;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const app = windows.find(w => [scope, INDEX].includes(w.url.split(/[?#]/)[0]));
+    if (!app) return self.clients.openWindow(scope);
+    app.postMessage({tip: 'GARAJ'});
+    return app.focus();
+  })());
 });

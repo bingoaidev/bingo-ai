@@ -65,3 +65,7 @@ npm run verifica-config  # wrangler deploy --dry-run: validează configurația, 
 ### Stilul asistentului
 
 Câmpul opțional `personality` acceptă `direct`, `friendly` sau `expert`. Worker-ul selectează una dintre cele trei instrucțiuni fixe și păstrează regulile de siguranță. Profilul pentru chat cuprinde doar marca, modelul, anul și kilometrajul. VIN-ul rămâne în aplicație și în exportul JSON.
+
+### Alerte web
+
+Punctul de intrare pentru Cloudflare este `src/worker.js`. Acesta expune handlerul și clasele Durable Objects. Logica HTTP se află în `src/index.js`. Pentru configurare, date transmise și testare locală, vezi [notificările BINGO](../docs/NOTIFICARI.md). Comanda `npm run test:integrare` verifică pachetul compilat cu o livrare locală interceptată.

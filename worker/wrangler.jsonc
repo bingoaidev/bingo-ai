@@ -5,7 +5,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "bingo-ai",
-  "main": "src/index.js",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
@@ -49,8 +49,15 @@
 
   // BIN-20: contorul zilnic (Durable Object cu SQLite – singurul tip disponibil pe Workers Free).
   // https://developers.cloudflare.com/durable-objects/platform/pricing/ (Free: 100.000 cereri/zi)
-  "durable_objects": { "bindings": [{ "name": "CONTOR_ZILNIC", "class_name": "ContorZilnic" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ContorZilnic"] }],
+  // BIN-38. Alertele sunt inactive fără ACCES_TOKEN și configurația VAPID de pe server.
+  "durable_objects": { "bindings": [
+    { "name": "CONTOR_ZILNIC", "class_name": "ContorZilnic" },
+    { "name": "ALARME", "class_name": "AlarmeAuto" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ContorZilnic"] },
+    { "tag": "v2", "new_sqlite_classes": ["AlarmeAuto"] }
+  ],
 
   // Jurnalele nu conțin mesajele utilizatorilor (doar codurile de eroare); eșantionare pentru a rămâne în limitele gratuite.
   // invocation_logs: false => nu se înregistrează automat metadatele cererilor (IP, antete); rămân doar erorile scrise explicit.

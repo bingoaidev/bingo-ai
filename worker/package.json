@@ -5,12 +5,17 @@
   "description": "Worker Cloudflare pentru BINGO AI (Workers AI). Nu se publică fără aprobarea proprietarului.",
   "scripts": {
     "test": "node --test --test-timeout=60000 test/*.test.js",
-    "verifica-config": "wrangler deploy --dry-run --outdir dist"
+    "verifica-config": "wrangler deploy --dry-run --outdir dist",
+    "test:integrare": "npm run verifica-config && node test/worker-local.mjs"
   },
   "devDependencies": {
+    "miniflare": "5.20261216.0",
     "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0"
   }
 }

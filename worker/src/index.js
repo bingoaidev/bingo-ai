@@ -1,3 +1,5 @@
+import { alerte } from "./alerte.js";
+export { AlarmeAuto } from "./alerte.js";
 // BINGO AI – Worker Cloudflare (BIN-5)
 // POST /api/chat  { message, history:[{role,content}], car:{make,model,year,km} }  ->  { reply }
 // Contractul este identic cu cel folosit de interfața BINGO 0.7 (app/index.html).
@@ -282,6 +284,10 @@ export async function verificaPlafon(env, cheie, azi = new Date()) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/alerte" || url.pathname === "/api/alerte/config") {
+      try { return await alerte(request, env, accesPermis(request,env)); }
+      catch { return eroare(503, "alerte", "Programarea notificărilor este momentan indisponibilă."); }
+    }
     if (url.pathname !== "/api/chat") {
       // Restul căilor sunt servite de Static Assets (app/); aici ajung doar căile /api/* necunoscute.
       return eroare(404, "negasit", "Ruta nu există.");

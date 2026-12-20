@@ -2,7 +2,7 @@
 
 Asistent auto personal pentru Android: profilul mașinii, termenele documentelor (RCA, ITP, rovinietă), întreținere și ulei, chat AI (Cloudflare Workers AI). Aplicația este o PWA care funcționează și offline.
 
-> Stare: dezvoltare (v0.8, ramura `development-v07`). Nimic nu este publicat încă. Progresul exact este în [`PROGRES.md`](PROGRES.md).
+> Ramura `ui-premium-turcoaz` conține versiunea web de test 0.7.4. Garajul, profilul, actele, reviziile și calendarul se pot testa local. Chatul AI și notificările web reale necesită un server configurat. Vezi [progresul](PROGRES.md) și [testarea pe telefon](docs/NOTIFICARI.md).
 
 ## Structură
 
@@ -25,10 +25,10 @@ python3 -m http.server 8765    # apoi http://127.0.0.1:8765/app/
 
 # teste aplicație (Python 3.11+, Playwright)
 pip install playwright pillow && python3 -m playwright install chromium
-cd teste && python3 test_app.py
+(cd teste && python3 test_app.py && python3 test_telefon.py)
 
 # teste Worker (Node ≥ 22.19)
-cd worker && npm ci && npm test
+(cd worker && npm ci && npm test && npm run test:integrare)
 ```
 
 Testele folosesc întotdeauna AI simulat și nu consumă din cota Cloudflare.
@@ -42,4 +42,4 @@ Testele folosesc întotdeauna AI simulat și nu consumă din cota Cloudflare.
 
 ## Calitate
 
-Fiecare modificare respectă [`docs/STANDARD_CALITATE.md`](docs/STANDARD_CALITATE.md) și lista din `.github/pull_request_template.md`. CI rulează testele la fiecare push (`.github/workflows/teste.yml`).
+Fiecare modificare respectă [`docs/STANDARD_CALITATE.md`](docs/STANDARD_CALITATE.md) și lista din `.github/pull_request_template.md`. Fluxul automat de teste rulează la push pe `development-v07`, la cereri de integrare către `development-v07` sau `main` și la declanșare manuală.
