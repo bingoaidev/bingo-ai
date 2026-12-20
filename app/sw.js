@@ -5,7 +5,7 @@
 // - actualizare controlată: noua versiune așteaptă („waiting”) până când utilizatorul apasă „Actualizează”;
 // - datele utilizatorului stau în localStorage (bingo06) și nu sunt atinse de service worker.
 // La fiecare versiune nouă a aplicației se schimbă VERSIUNE (altfel telefoanele nu primesc actualizarea).
-const VERSIUNE = '0.7.1';
+const VERSIUNE = '0.7.2';
 const PREFIX = 'bingo-shell-';
 const CACHE = PREFIX + VERSIUNE;
 const FISIERE = [
