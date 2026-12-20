@@ -48,7 +48,8 @@ export function valideaza(corp) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, LIMITE.continut) }));
   const c = corp.car && typeof corp.car === "object" && !Array.isArray(corp.car) ? corp.car : {};
   const car = { make: text(c.make, LIMITE.camp), model: text(c.model, LIMITE.camp), year: text(c.year, 4), km: text(c.km, 8) };
-  return { ok: true, date: { message: corp.message.trim(), history, car } };
+  const personality = ["direct", "friendly", "expert"].includes(corp.personality) ? corp.personality : "direct";
+  return { ok: true, date: { message: corp.message.trim(), history, car, personality } };
 }
 
 // BIN-20: reguli anti-halucinație (prompt de sistem). Regulile de siguranță se aplică și determinist, în cod (vezi REGULI_SIGURANTA).
@@ -62,9 +63,12 @@ export const REGULI_SISTEM = [
 ].join(" ");
 
 /** Construiește lista de mesaje pentru model: instrucțiuni de sistem în română + istoric + mesaj. */
-export function construiesteMesaje({ message, history, car }) {
+export function construiesteMesaje({ message, history, car, personality }) {
   const masina = [car.make, car.model, car.year && `an ${car.year}`, car.km && `${car.km} km`].filter(Boolean).join(", ");
-  const sistem = REGULI_SISTEM + " " + (masina ? `Mașina utilizatorului: ${masina}.` : "Utilizatorul nu a completat profilul mașinii.");
+  const stil = personality === "friendly" ? "Folosește un ton cald și explică termenii pe înțelesul tuturor."
+    : personality === "expert" ? "Explică tehnic și ordonează pașii de verificare după prioritate."
+    : "Începe cu răspunsul direct și limitează detaliile la ce este necesar.";
+  const sistem = REGULI_SISTEM + " " + stil + " " + (masina ? `Mașina utilizatorului: ${masina}.` : "Utilizatorul nu a completat profilul mașinii.");
   return [{ role: "system", content: sistem }, ...history, { role: "user", content: message }];
 }
 

@@ -3,14 +3,16 @@ const $=id=>document.getElementById(id);
 const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',it:'Benvenuto!',es:'¡Bienvenido!'};
 // BIN-10: stocare robustă. Cheia bingo06 și formatul existent se păstrează; câmpurile necunoscute nu se șterg.
 const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',NEWER='bingo06_versiune_noua',SNAP='bingo06_inainte_import',SCHEMA=1,MAXCHAT=40,LANGS=Object.keys(welcome);
-const LIM={year:[1900,new Date().getFullYear()+1],km:[0,3000000],oil:[0,3000000],interval:[1000,100000]};
+const validVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v);
+const stiluri=['direct','friendly','expert'];
+const LIM={year:[1886,new Date().getFullYear()+1],km:[0,3000000],oil:[0,3000000],interval:[1000,100000]};
 let data={},history=[],storageOk=true,saveFailed=false,snap=null;
 function note(t){const n=$('notice');n.textContent=t||'';n.classList.toggle('hidden',!t)}
 function readKey(k){try{return localStorage.getItem(k)}catch(e){storageOk=false;return null}}
 function parse(raw){if(raw==null||raw==='')return null;try{const o=JSON.parse(raw);return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
 const str=(v,max)=>typeof v==='string'||typeof v==='number'?String(v).trim().slice(0,max):'';
 function intStr(v,min,max){const s=str(v,12);if(s==='')return '';const n=Number(s);return Number.isInteger(n)&&n>=min&&n<=max?String(n):null}
-function dateStr(v){const s=str(v,10);if(s==='')return '';if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&s>='1990'&&s<'2100'?s:null}
+function dateStr(v){const s=str(v,11);if(s==='')return '';if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&s>='1990'&&s<'2100'?s:null}
 // Migrare versionată: schema 0 = formatul plat v0.6/v0.7 (fără câmpul schema). Schema 1 păstrează același format plat,
 // pentru compatibilitate cu fișierul original v0.7, și adaugă doar câmpul schema. Pașii viitori se adaugă în MIGRARI.
 const MIGRARI={0:o=>o};
@@ -19,6 +21,12 @@ while(v<SCHEMA){o=MIGRARI[v]({...o});v++}return {o:{...o,schema:SCHEMA},newer,fr
 function clean(o){const d={...o},bad=[];
 if(d.lang!==undefined&&!LANGS.includes(d.lang))delete d.lang;
 if(d.car!==undefined){const c=d.car&&typeof d.car==='object'?d.car:{},y=intStr(c.year,...LIM.year),k=intStr(c.km,...LIM.km);if(y===null)bad.push('an fabricație');if(k===null)bad.push('kilometraj');d.car={...c,make:str(c.make,40),model:str(c.model,40),year:y??'',km:k??''}}
+if(d.car?.vin!==undefined){
+ const vin=str(d.car.vin,18).toUpperCase();
+ if(validVin(vin))d.car.vin=vin;
+ else{if(vin)bad.push('VIN');delete d.car.vin}
+}
+if(!stiluri.includes(d.personality))delete d.personality;
 if(d.name!==undefined){d.name=str(d.name,30);if(!d.name)delete d.name}
 if(d.endpoint!==undefined){d.endpoint=typeof d.endpoint==='string'?d.endpoint.trim().slice(0,500):''}
 if(d.token!==undefined){d.token=str(d.token,200);if(!d.token)delete d.token}
@@ -39,22 +47,69 @@ function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.to
 // BIN-19: un singur temporizator de intro (fără suprapuneri la „↻ Intro” repetat), intro care poate fi sărit, durată scurtă la „mișcare redusă”
 const INTRO_MS=2000,INTRO_REDUS_MS=800;let tmIntro=null;
 function gataIntro(){clearTimeout(tmIntro);tmIntro=null;if(!$('intro').classList.contains('hidden'))show(data.car?'app':'profile')}
-function start(){data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();$('welcome').textContent=welcome[data.lang];show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
+function start(){
+ data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();
+ show(data.car?'app':'profile');if(data.car)tab('garage');
+}
+function replay(){$('welcome').textContent=welcome[data.lang]||welcome.ro;show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
 $('intro').addEventListener('click',gataIntro);document.addEventListener('keydown',e=>{if(tmIntro&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))gataIntro()});
-function replay(){start()}
-function saveProfile(){const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)},e=[];
-if(!c.make&&!c.model)e.push('completează marca sau modelul');if(c.year===null)e.push('anul trebuie să fie între '+LIM.year[0]+' și '+LIM.year[1]);if(c.km===null||$('km').validity.badInput)e.push('kilometrajul trebuie să fie un număr întreg între 0 și 3.000.000');
-if(e.length){$('profileErr').textContent='Verifică: '+e.join('; ')+'.';return}
-$('profileErr').textContent='';data.car=c;persist();render();show('app')}
-function editProfile(){const c=data.car||{};for(const k of ['make','model','year','km'])$(k).value=c[k]||'';$('profileErr').textContent='';show('profile')}
-function render(){if(data.car)$('car').textContent=[data.car.make,data.car.model,data.car.year].filter(Boolean).join(' · ');$('xp').textContent=data.xp||0;let lv=1+Math.floor((data.xp||0)/50);$('level').textContent=lv;$('reward').textContent=lv>=5?'coroană':lv>=3?'pelerină':lv>=2?'insignă':'standard';$('agentTitle').textContent='Asistent '+(data.name||'BINGO');$('agentName').value=data.name||'BINGO';$('endpoint').value=data.endpoint||'';$('token').value=data.token||'';for(let k of ['rca','itp','rov','oil','interval'])if(data[k]!==undefined)$(k).value=data[k];$('kmNow').value=data.car&&data.car.km!=null?data.car.km:'';updateOil();renderDocs();renderAlerte()}
-function tab(id){['assistant','docs','maintenance','parts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav [data-on^="click:tab:"]').forEach(e=>e.toggleAttribute('aria-current',e.dataset.on==='click:tab:'+id))}
-function saveSettings(){data.name=str($('agentName').value,30)||'BINGO';data.endpoint=$('endpoint').value.trim().slice(0,500);const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?'':'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
+function saveProfile(){
+ const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)};
+ const errors=[],vin=$('vin').value.trim().toUpperCase();
+ if(!c.make||!c.model)errors.push('completează marca și modelul');
+ if(!c.year||!/^\d{4}$/.test($('year').value))errors.push('anul trebuie să fie între '+LIM.year[0]+' și '+LIM.year[1]);
+ if(!c.km||$('km').validity.badInput)errors.push('kilometrajul trebuie să fie între 0 și 3.000.000 km, fără zecimale');
+ if(vin&&!validVin(vin))errors.push('VIN trebuie să conțină 17 litere sau cifre, fără I, O sau Q');
+ if(errors.length){$('profileErr').textContent=errors.join('. ')+'.';return}
+ if(vin)c.vin=vin;else delete c.vin;
+ $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage')
+}
+function editProfile(){
+ const c=data.car||{};
+ for(const k of ['make','model','year','km','vin'])$(k).value=c[k]??'';
+ $('profileErr').textContent='';$('anuleazaProfil').classList.toggle('hidden',!data.car);
+ show('profile');window.scrollTo(0,0);
+}
+function cancelProfile(){show('app');window.scrollTo(0,0)}
+function render(){
+ const c=data.car||{};
+ $('car').textContent=[c.make,c.model,c.year].filter(Boolean).join(' · ');
+ $('personality').value=data.personality||'direct';
+ $('xp').textContent=data.xp||0;
+ const lv=1+Math.floor((data.xp||0)/50);
+ $('level').textContent=lv;$('reward').textContent=lv>=5?'coroană':lv>=3?'pelerină':lv>=2?'insignă':'standard';
+ $('agentTitle').textContent='Asistent '+(data.name||'BINGO');
+ $('agentName').value=data.name||'BINGO';
+ $('askName').textContent='Întreabă '+(data.name||'BINGO');
+ $('endpoint').value=data.endpoint||'';$('token').value=data.token||'';
+ for(const k of ['rca','itp','rov','oil','interval'])$(k).value=data[k]??(k==='interval'?'10000':'');
+ $('kmNow').value=c.km??'';
+ updateOil();refreshTermene();refreshAI();
+}
+function refreshAI(){
+ const ep=aiEndpoint(),ok=Boolean(ep&&validEndpoint(ep));
+ $('aiInfo').textContent=!navigator.onLine?'Ești offline. Pentru chat ai nevoie de internet.':ok?'Înainte de a trimite, verifică dacă mesajul conține date personale.':'Adaugă adresa serverului în Setări pentru a primi răspunsuri AI.';
+ $('configureAI').classList.toggle('hidden',ok)
+}
+function tab(id){
+ const sections=['garage','assistant','docs','maintenance','parts','settings'];
+ if(!sections.includes(id))return;
+ for(const x of sections)$(x).classList.toggle('hidden',x!==id);
+ document.querySelectorAll('nav button').forEach(el=>{
+  if(el.dataset.on==='click:tab:'+id)el.setAttribute('aria-current','page');
+  else el.removeAttribute('aria-current')
+ });
+ window.scrollTo(0,0);
+ if(id==='assistant'){refreshAI();if(history.length)toInput()}
+}
+addEventListener('online',refreshAI);addEventListener('offline',refreshAI);
+
+function saveSettings(){data.personality=$('personality').value;data.name=str($('agentName').value,30)||'BINGO';data.endpoint=$('endpoint').value.trim().slice(0,500);const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?'':'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
 function saveDates(){const bd=[],bo=[];for(const k of ['rca','itp','rov']){const v=dateStr($(k).value);if(v===null||$(k).validity.badInput)bd.push(k.toUpperCase());else data[k]=v}
 for(const k of ['oil','interval']){const v=intStr($(k).value,...LIM[k]);if(v===null||$(k).validity.badInput)bo.push(k==='oil'?'ultimul schimb trebuie să fie între 0 și 3.000.000 km':'intervalul trebuie să fie între 1.000 și 100.000 km');else data[k]=v}
 let atent='';if(data.car){const v=intStr($('kmNow').value,...LIM.km),prev=data.car.km;if(v===null||$('kmNow').validity.badInput)bo.push('kilometrajul actual trebuie să fie un număr întreg între 0 și 3.000.000 km');
 else if(v!==String(prev??'')){if(v!==''&&prev!==''&&prev!=null&&Number(v)<Number(prev))atent=' Kilometrajul introdus ('+km(v)+') este mai mic decât cel salvat anterior ('+km(prev)+'). A fost salvat; verifică dacă este corect.';data.car={...data.car,km:v}}}
-$('docErr').textContent=bd.length?'Dată invalidă (nesalvată): '+bd.join(', ')+'.':'';$('oilErr').textContent=((bo.length?'Valoare nesalvată: '+bo.join('; ')+'.':'')+atent).trim();persist();updateOil();renderDocs();renderAlerte()}
+$('docErr').textContent=bd.length?'Dată invalidă (nesalvată): '+bd.join(', ')+'.':'';$('oilErr').textContent=((bo.length?'Valoare nesalvată: '+bo.join('; ')+'.':'')+atent).trim();persist();updateOil();refreshTermene()}
 // BIN-18: calcul pentru expirarea documentelor și schimbul de ulei (funcții pure, fără rețea; merg offline).
 // Datele type="date" sunt zile calendaristice: comparăm componentele locale (an, lună, zi) prin Date.UTC,
 // deci rezultatul nu depinde de fusul orar sau de trecerea la ora de vară/iarnă.
@@ -72,7 +127,43 @@ const NUME_DOC={rca:'RCA',itp:'ITP',rov:'Rovinietă'};
 function renderAlerte(azi=new Date()){const l=[];let rau=false;for(const k of ['rca','itp','rov']){const s=stareDoc(data[k],azi);if(s.n!==null&&s.n<=30){l.push([NUME_DOC[k]+': '+(s.n<0?s.t:s.t.charAt(0).toLowerCase()+s.t.slice(1)),s.c]);rau=rau||s.c==='bad'}}
 const u=stareUlei(data.oil,data.interval,data.car&&data.car.km);if(u.c==='warn'||u.c==='bad'){l.push(['Ulei: '+u.t,u.c]);rau=rau||u.c==='bad'}
 const el=$('alerte');el.replaceChildren(...l.map(([t,c])=>{const d=document.createElement('div');d.textContent=t;d.className='st-'+c;return d}));el.className='small'+(l.length?(rau?' st-bad':' st-warn'):'')}
-function refreshTermene(){renderDocs();renderAlerte()}
+function renderGarage(azi=new Date()){
+ const c=data.car||{},fields=[c.make,c.model,c.year,c.km,data.rca,data.itp,data.rov,data.oil];
+ const count=fields.filter(v=>v!=null&&v!=='').length;
+ $('garageCar').textContent=[c.make,c.model].filter(Boolean).join(' ')||'Profil auto';
+ $('garageInfo').textContent=[c.year,c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
+ $('garageBar').value=count;
+ $('garageStatus').textContent=count+' / '+fields.length+' · '+Math.round(count*100/fields.length)+'%';
+ const docs=Object.keys(NUME_DOC).filter(k=>data[k]).map(k=>({key:k,...stareDoc(data[k],azi)})).sort((a,b)=>a.n-b.n);
+ const alerts=[];
+ for(const d of docs){
+  if(d.n>(d.key==='rca'?90:30))continue;
+  const text=d.n>30?'Compară ofertele RCA. Polița expiră în '+zile(d.n)+'.':NUME_DOC[d.key]+' · '+d.t;
+  alerts.push({text,level:d.n<=7?'bad':'warn',tab:'docs',field:d.key});
+ }
+ const u=stareUlei(data.oil,data.interval,c.km);
+ if(u.c==='warn'||u.c==='bad')alerts.push({text:u.t,level:u.c,tab:'maintenance',field:'kmNow'});
+ alerts.sort((a,b)=>Number(b.level==='bad')-Number(a.level==='bad'));
+ const first=docs[0];
+ $('garageDoc').textContent=first?NUME_DOC[first.key]+' · '+data[first.key].split('-').reverse().join('.')+'  ·  '+docs.length+'/3 salvate':'Adaugă RCA, ITP și rovinieta';
+ $('garageOil').textContent=data.oil?'Următorul la '+km(Number(data.oil)+Number(data.interval||10000)):'Adaugă ultimul schimb și intervalul';
+ $('garageCount').textContent=alerts.length?String(alerts.length):'';
+ const box=$('garageAlerts');
+ const signature=JSON.stringify([alerts,docs.length,Boolean(data.oil)]);
+ if(box.dataset.state===signature)return;
+ box.dataset.state=signature;
+ box.replaceChildren(...alerts.map(a=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='st-'+a.level;btn.textContent=a.text;
+  btn.addEventListener('click',()=>{tab(a.tab);$(a.field).focus()});
+  return btn
+ }));
+ if(!alerts.length){
+  const n=document.createElement('p');n.className='muted';
+  n.textContent=docs.length||data.oil?'Niciun termen apropiat în datele completate.':'Adaugă termenele pentru a primi atenționări aici.';
+  box.append(n)
+ }
+}
+function refreshTermene(){const today=new Date();renderDocs(today);renderAlerte(today);renderGarage(today)}
 let tmTermene=null;function ceasTermene(){clearInterval(tmTermene);tmTermene=document.hidden?null:setInterval(refreshTermene,60000)}ceasTermene();document.addEventListener('visibilitychange',()=>{ceasTermene();if(!document.hidden)refreshTermene()});
 function updateOil(){const s=stareUlei(data.oil,data.interval,data.car&&data.car.km),el=$('oilState');el.textContent=s.t;el.className='small'+(s.c?' st-'+s.c:'');let n=Number(data.oil)+Number(data.interval||10000);$('nextOil').textContent=data.oil?'Următorul schimb de ulei estimat: '+n.toLocaleString('ro-RO')+' km':'Introdu ultimul schimb de ulei.'}
 function bubble(t,cls){let d=document.createElement('div');d.className='bubble '+cls;d.setAttribute('role','article');d.setAttribute('aria-label',cls==='me'?'Tu':(data.name||'BINGO'));d.textContent=t;$('chat').appendChild(d)}
@@ -87,7 +178,10 @@ function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.d
 async function send(){if(busy)return;let message=$('msg').value.trim();if(!message)return;$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
 if(!validEndpoint(ep)){bubble('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).','bot');toInput();return}
 setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
-let res=await fetch(ep,{method:'POST',headers:h,body:JSON.stringify({message,history:history.slice(-ISTORIC_TRIMIS),car:data.car}),signal:ctl.signal});let json=null;try{json=await res.json()}catch(e){}
+const {make,model,year,km}=data.car||{};
+const payload={message,history:history.slice(-ISTORIC_TRIMIS),car:{make,model,year,km}};
+if(data.personality)payload.personality=data.personality;
+let res=await fetch(ep,{method:'POST',headers:h,body:JSON.stringify(payload),signal:ctl.signal,redirect:'error'});let json=null;try{json=await res.json()}catch(e){}
 if(!res.ok){bubble(errMsg(res.status,json),'bot');toInput();return}
 if(!json||typeof json.reply!=='string'||!json.reply.trim()){bubble('Serverul AI a trimis un răspuns într-un format necunoscut.','bot');toInput();return}
 bubble(json.reply,'bot');toInput();history.push({role:'user',content:message.slice(0,4000)},{role:'assistant',content:json.reply.slice(0,4000)});history=history.slice(-MAXCHAT);data.chat=history;data.xp=(data.xp||0)+10;persist();render()}
@@ -98,7 +192,9 @@ function importData(inp){const f=inp.files&&inp.files[0],st=t=>$('settingsStatus
 const r=new FileReader();r.onerror=()=>st('Fișierul nu a putut fi citit.');r.onload=()=>{const o=parse(r.result);if(!o){st('Fișier JSON invalid. Datele existente nu au fost modificate.');return}
 if(!confirm('Înlocuiești datele actuale cu cele din fișier? Exportă-le întâi dacă vrei să le păstrezi.'))return;
 const c=clean(migrate(o).o);snap=JSON.stringify(data);try{localStorage.setItem(SNAP,snap)}catch(e){}
-if(!c.d.token&&data.token)c.d.token=data.token; // exportul nu conține codul de acces; nu îl pierdem la reimport
+// Un import nu poate muta un cod de acces salvat către alt server.
+delete c.d.token;
+if(data.token && (data.endpoint||'')===(c.d.endpoint||''))c.d.token=data.token;
 data=c.d;history=data.chat||[];const ok=persist();if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}render();renderChat();$('undoImport').classList.remove('hidden');
 st('Datele au fost importate'+(c.bad.length?'; valori invalide ignorate: '+c.bad.join(', '):'')+'.'+(ok?'':' Atenție: nu au putut fi salvate permanent.')+' Datele anterioare pot fi recuperate cu „Anulează importul”.')};r.readAsText(f)}
 function undoImport(){const o=parse(snap||readKey(SNAP));if(!o){$('settingsStatus').textContent='Nu există date anterioare importului.';return}
@@ -111,7 +207,7 @@ if(storageOk&&navigator.storage&&navigator.storage.persist)navigator.storage.per
 // BIN-9: PWA. Service worker-ul ține interfața în cache; actualizarea se aplică doar când utilizatorul o cere.
 let swNou=null,swCerut=false;
 function aplicaActualizarea(){if(!swNou)return;persist();swCerut=true;$('updateBtn').disabled=true;swNou.postMessage({tip:'ACTUALIZEAZA'})}
-if('serviceWorker' in navigator&&isSecureContext){
+if('serviceWorker' in navigator&&isSecureContext&&/^https?:$/.test(location.protocol)){
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swCerut){swCerut=false;location.reload()}});
 addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
 const ofera=w=>{if(w&&navigator.serviceWorker.controller){swNou=w;$('update').classList.remove('hidden')}};ofera(reg.waiting);
@@ -119,5 +215,5 @@ reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventLi
 let ultVerif=Date.now();const verifSW=()=>{if(!document.hidden&&navigator.onLine&&Date.now()-ultVerif>=3600000){ultVerif=Date.now();reg.update().catch(()=>{})}};document.addEventListener('visibilitychange',verifSW);let tmSW=null;const ceasSW=()=>{clearInterval(tmSW);tmSW=document.hidden?null:setInterval(verifSW,600000)};ceasSW();document.addEventListener('visibilitychange',ceasSW)}).catch(()=>{})})}
 if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}render();renderChat();if(data.car)show('app');
 // BIN-12: fără handlere inline (CSP script-src 'self'); legarea evenimentelor din atributele data-on="eveniment:funcție[:argument]"
-(()=>{const ACT={aplicaActualizarea,start,saveProfile,replay,tab,saveDates,saveSettings,exportData,importData,editProfile,undoImport,send,findPart};
-document.querySelector('nav [data-on="click:tab:assistant"]').setAttribute('aria-current','true');document.querySelectorAll('[data-on]').forEach(el=>{const [ev,fn,arg]=el.dataset.on.split(':');el.addEventListener(ev,e=>{if(ev==='submit')e.preventDefault();if(arg!==undefined)ACT[fn](arg);else if(fn==='importData')ACT[fn](el);else ACT[fn]()})})})();
+(()=>{const ACT={aplicaActualizarea,start,saveProfile,cancelProfile,replay,tab,saveDates,saveSettings,exportData,importData,editProfile,undoImport,send,findPart};
+tab('garage');document.querySelectorAll('[data-on]').forEach(el=>{const [ev,fn,arg]=el.dataset.on.split(':');el.addEventListener(ev,e=>{if(ev==='submit')e.preventDefault();if(arg!==undefined)ACT[fn](arg);else if(fn==='importData')ACT[fn](el);else ACT[fn]()})})})();

@@ -40,7 +40,7 @@ http
     if (!fisier.startsWith(path.join(RAD, "app"))) return res.writeHead(403).end();
     try {
       const date = await readFile(fisier);
-      const tipuri = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json",
+      const tipuri = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".webmanifest": "application/manifest+json",
         ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
       res.writeHead(200, { "Content-Type": tipuri[path.extname(fisier)] || "application/octet-stream" });
       res.end(date);

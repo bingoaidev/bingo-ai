@@ -61,3 +61,7 @@ npm run verifica-config  # wrangler deploy --dry-run: validează configurația, 
 > **Nu rula `wrangler deploy` sau `wrangler dev` fără aprobarea proprietarului.**
 > Workers AI nu are simulare locală, așa că și `wrangler dev` consumă neuroni reali.
 > Publicarea este sarcina BIN-16 și necesită aprobare.
+
+### Stilul asistentului
+
+Câmpul opțional `personality` acceptă `direct`, `friendly` sau `expert`. Worker-ul selectează una dintre cele trei instrucțiuni fixe și păstrează regulile de siguranță. Profilul pentru chat cuprinde doar marca, modelul, anul și kilometrajul. VIN-ul rămâne în aplicație și în exportul JSON.

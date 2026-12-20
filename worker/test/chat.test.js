@@ -146,3 +146,12 @@ test("rută necunoscută -> 404; antete de securitate", async () => {
   assert.equal(r.headers.get("Cache-Control"), "no-store");
   assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
 });
+
+test("Stilul asistentului este ales dintr-o listă fixă, fără a schimba regulile de siguranță", () => {
+  for (const [personality, indiciu] of [["expert","Explică tehnic"],["friendly","ton cald"],["direct","răspunsul direct"],["stil necunoscut","răspunsul direct"]]) {
+    const { date } = valideaza({message:"Salut",personality,car:{vin:"TEST123456789ABCD"}});
+    const mesaj = construiesteMesaje(date)[0].content;
+    assert.ok(mesaj.includes(indiciu) && mesaj.includes("Nu inventa"));
+    assert.ok(!mesaj.includes("TEST1234") && !mesaj.includes("stil necunoscut"));
+  }
+});

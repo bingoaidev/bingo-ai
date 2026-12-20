@@ -1,15 +1,15 @@
 <!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BINGO AI – Confidențialitate și termeni</title><link rel="stylesheet" href="stil.css"><link rel="icon" href="icons/favicon-48.png"></head>
 <body><main class="panel stack doc-legal">
 <p><a href="./">← Înapoi la aplicație</a></p>
-<p class="muted">Versiunea 0.1 – PROIECT, neaprobat încă de operator. Ultima actualizare: 19.12.2026.</p>
+<p class="muted">Versiunea 0.1 – PROIECT, neaprobat încă de operator. Ultima actualizare: 20.12.2026.</p>
 <h1>Politica de confidențialitate</h1>
 <h2>1. Cine răspunde de date</h2>
 <p>Operatorul aplicației BINGO AI: <b>[nume și adresă de contact – se completează de proprietar înainte de publicare]</b>.</p>
 <h2>2. Ce date rămân doar pe telefonul tău</h2>
-<p>Profilul mașinii (marcă, model, an, kilometraj), datele documentelor (RCA, ITP, rovinietă), întreținerea, setările, conversația (cel mult 40 de mesaje) și codul de acces opțional se salvează doar local, în memoria browserului sau a aplicației de pe telefon. Nu avem un cont de utilizator și nu primim aceste date. Le poți exporta, importa sau șterge oricând (Setări sau ștergerea datelor aplicației).</p>
+<p>Profilul mașinii (marcă, model, an, kilometraj și VIN opțional), datele documentelor (RCA, ITP, rovinietă), întreținerea, setările, conversația (cel mult 40 de mesaje) și codul de acces opțional se salvează doar local, în memoria browserului sau a aplicației de pe telefon. Nu există un cont de utilizator. Exportul JSON conține VIN-ul și conversațiile salvate. Păstrează fișierul într-un loc sigur. Le poți exporta, importa sau șterge oricând (Setări sau ștergerea datelor aplicației).</p>
 <h2>3. Ce date pleacă de pe telefon</h2>
 <ul>
-<li><b>Chatul AI</b>, doar când trimiți un mesaj: mesajul, cel mult ultimele 20 de mesaje din conversație și profilul mașinii (marcă, model, an, kilometraj) ajung la serverul aplicației (Cloudflare Workers), care le trimite modelului AI din Cloudflare Workers AI. Datele documentelor și setările nu se trimit.</li>
+<li><b>Chatul AI</b>, doar când trimiți un mesaj: mesajul, cel mult ultimele 20 de mesaje din conversație și profilul mașinii (marcă, model, an, kilometraj) ajung la serverul aplicației (Cloudflare Workers), care le trimite modelului AI din Cloudflare Workers AI. Dacă alegi un stil de răspuns, se transmite și opțiunea respectivă. BINGO exclude automat VIN-ul și datele actelor din profilul pentru chat. Textul pe care îl scrii se transmite ca atare.</li>
 <li><b>Codul de acces</b> (dacă l-ai setat) se trimite cu fiecare mesaj, doar pentru verificare; nu este inclus în export.</li>
 <li><b>Date tehnice</b>: adresa IP și informațiile standard ale cererii sunt procesate de Cloudflare pentru livrarea serviciului și protecție. Pentru limitarea abuzurilor păstrăm, cel mult 2 zile, un contor de mesaje pe zi asociat unei amprente criptografice trunchiate (SHA-256) a adresei IP sau a codului de acces, nu adresa IP în clar.</li>
 <li><b>Căutarea de piese</b> deschide Google într-o fereastră nouă, cu textul căutat și marca, modelul și anul mașinii. De acolo se aplică politica Google.</li>
@@ -31,5 +31,5 @@
 <li>Nu introduce în chat date personale (CNP, adresă, telefon).</li>
 </ul>
 <h1 lang="en">Privacy policy and terms (English summary)</h1>
-<p lang="en">Your car profile, documents, maintenance data, settings and chat history stay on your phone. Only when you send a chat message are the message, up to 20 previous messages and the car profile (make, model, year, mileage) sent to the app server (Cloudflare Workers) and to Cloudflare Workers AI, which does not retain or train on them. For abuse protection, a daily message counter keyed to a truncated SHA-256 hash of your IP address or access code is kept for at most 2 days. Part searches open Google. No ads, no tracking. AI answers are informational only and are not a confirmed diagnosis. This is a DRAFT pending the operator's approval.</p>
+<p lang="en">The optional VIN is excluded from automatic chat requests but included in your JSON export. Your car profile, documents, maintenance data, settings and chat history stay on your phone. Only when you send a chat message are the message, up to 20 previous messages and the car profile (make, model, year, mileage) sent along with any selected reply style to the app server (Cloudflare Workers) and to Cloudflare Workers AI, which does not retain or train on them. For abuse protection, a daily message counter keyed to a truncated SHA-256 hash of your IP address or access code is kept for at most 2 days. Part searches open Google. No ads, no tracking. AI answers are informational only and are not a confirmed diagnosis. This is a DRAFT pending the operator's approval.</p>
 </main></body></html>

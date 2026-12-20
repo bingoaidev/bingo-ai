@@ -115,3 +115,10 @@ Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub 
 - BIN-11. Prototipul mobil deschide Asistentul la apăsarea AI. Cele șase butoane încap pe un rând la 320, 393 și 800 px, verificate în Chromium cu atingere emulată. Profilul trimis la chat exclude câmpul VIN. Exportul exclude codul de acces.
 - BIN-2. Pe această ramură fișierul de la rădăcină era deja un prototip editat. Originalul recuperat din development-v07 este în arhiva/BINGO_v07_telefon.html. Am păstrat valoarea SHA-256 inițială și am orientat verificarea și testele istorice către copie. Cele opt scenarii istorice au fost executate și descriu inclusiv defectele originale.
 - Fluxul de publicare este manual. Directorul servit este app/. Nu s-au modificat ramurile main, development-v07 și backup-bingo-2026-12-20. Nu s-a făcut publicare.
+
+### BIN-23 · Garajul în aplicația web 0.7.3
+
+- Pornirea cu profil salvat deschide Garajul. Animația rămâne opțională în Setări. Meniul inferior are șase destinații. Indicatorul din Garaj descrie completarea celor opt câmpuri de bază.
+- Sunt disponibile editarea și anularea profilului, VIN opțional, alerte RCA de la 90 de zile, ITP și rovinietă de la 30 de zile, schimb de ulei de la 1.000 km rămași. Se păstrează formatul bingo06 cu o singură mașină. Garajul cu mai multe automobile rămâne de implementat.
+- Preferința de stil este folosită de Worker. VIN-ul este exclus atât la construirea cererii, cât și la validarea pe server. Importul nu transferă codul de acces la o adresă schimbată.
+- 78 din 78 de teste Playwright trecute în Chromium, inclusiv actualizarea aplicației offline, datele vechi, revenirea din AI și cele șase file la 320, 393 și 820 px. Testele pentru piese verifică adresa Google într-o fereastră interceptată local. Testele vizuale verifică separat imaginile originale ale mascotei și stabilitatea noului Garaj. 33 din 33 de teste Worker trecute cu model simulat. Testul pe dispozitiv fizic și serviciile reale rămân separate.

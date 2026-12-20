@@ -45,7 +45,7 @@ async def test_date_corupte_fara_backup(pg, ctx):
     verifica(await pg.is_visible("#notice") and "deteriorate" in aviz, f"aviz lipsă: {aviz!r}")
     verifica(await pg.evaluate("localStorage.getItem('bingo06_corupt')") == "{corupt", "conținutul corupt nu a fost păstrat")
     await pg.click("text=Continuă")
-    verifica(await pg.is_visible("#intro"), "aplicația nu răspunde după date corupte")
+    verifica(await pg.is_visible("#profile"), "aplicația nu răspunde după date corupte")
     return {"aviz": aviz}
 
 
@@ -64,7 +64,7 @@ async def test_compatibilitate_format_v07(pg, ctx):
     verifica(await pg.text_content("#xp") == "30", "XP pierdut")
     verifica("125.000" in await pg.text_content("#nextOil"), "calcul ulei greșit")
     verifica(await pg.input_value("#rca") == "2027-01-15", "data RCA pierdută")
-    await pg.click("text=Întreținere"); await pg.fill("#interval", "15000"); await pg.dispatch_event("#interval", "change")
+    await pg.click("text=Revizii"); await pg.fill("#interval", "15000"); await pg.dispatch_event("#interval", "change")
     d = await stocat(pg)
     verifica(d.get("camp_viitor") == "se păstrează", "câmp necunoscut șters la salvare")
     verifica(d["car"]["km"] == "120000" and d["oil"] == "110000", "format modificat")
@@ -96,8 +96,11 @@ async def test_validare_profil(pg, ctx):
     verifica("marca" in await pg.text_content("#profileErr"), "profil gol acceptat")
     await pg.fill("#make", "Volvo"); await pg.fill("#year", "2018"); await pg.fill("#km", "90000")
     await pg.click("text=Salvează și continuă")
+    verifica(await pg.is_visible("#profile"), "modelul lipsește")
+    await pg.fill("#model", "XC60")
+    await pg.click("text=Salvează și continuă")
     verifica(await pg.is_visible("#app"), "profil valid respins")
-    verifica((await stocat(pg))["car"] == {"make": "Volvo", "model": "", "year": "2018", "km": "90000"}, "profil salvat greșit")
+    verifica((await stocat(pg))["car"] == {"make": "Volvo", "model": "XC60", "year": "2018", "km": "90000"}, "profil salvat greșit")
     return {"mesaj_eroare": err}
 
 
@@ -112,13 +115,13 @@ async def test_editare_profil(pg, ctx):
 
 async def test_validare_intretinere_si_documente(pg, ctx):
     await seteaza(pg, date=DATE_V07)
-    await pg.click("text=Întreținere")
+    await pg.click("text=Revizii")
     await pg.fill("#interval", "50"); await pg.dispatch_event("#interval", "change")
     verifica("intervalul" in await pg.text_content("#oilErr"), "interval invalid nesemnalat")
     verifica((await stocat(pg))["interval"] == "15000", "interval invalid salvat")
     await pg.fill("#interval", "12000"); await pg.dispatch_event("#interval", "change")
     verifica(await pg.text_content("#oilErr") == "" and (await stocat(pg))["interval"] == "12000", "interval valid respins")
-    await pg.click("text=Documente"); await pg.fill("#itp", "2027-06-01"); await pg.dispatch_event("#itp", "change")
+    await pg.click("text=Acte"); await pg.fill("#itp", "2027-06-01"); await pg.dispatch_event("#itp", "change")
     verifica((await stocat(pg))["itp"] == "2027-06-01", "data ITP nesalvată")
 
 
@@ -128,7 +131,7 @@ async def test_localstorage_indisponibil(pg, ctx):
     await pg.goto(APP)
     verifica("nu este disponibilă" in await pg.text_content("#notice"), "lipsă aviz stocare indisponibilă")
     await pg.click("text=Continuă"); await pg.wait_for_selector("#profile:not(.hidden)", timeout=10000)
-    await pg.fill("#make", "Skoda"); await pg.click("text=Salvează și continuă")
+    await pg.fill("#make", "Skoda"); await pg.fill("#model", "Fabia"); await pg.fill("#year","2010"); await pg.fill("#km","0"); await pg.click("text=Salvează și continuă")
     verifica(await pg.is_visible("#app") and "Skoda" in await pg.text_content("#car"), "aplicația nu funcționează în memorie")
 
 
@@ -136,7 +139,7 @@ async def test_cota_depasita(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     await pg.evaluate("""() => { window._set = Storage.prototype.setItem;
         Storage.prototype.setItem = function () { throw new DOMException('plin', 'QuotaExceededError') }; }""")
-    await pg.click("text=Întreținere"); await pg.fill("#oil", "111000"); await pg.dispatch_event("#oil", "change")
+    await pg.click("text=Revizii"); await pg.fill("#oil", "111000"); await pg.dispatch_event("#oil", "change")
     aviz = await pg.text_content("#notice")
     verifica("plin" in aviz, f"lipsă aviz cotă: {aviz!r}")
     await pg.evaluate("() => { Storage.prototype.setItem = window._set; }")
@@ -147,7 +150,7 @@ async def test_cota_depasita(pg, ctx):
 
 async def test_copie_de_siguranta(pg, ctx):
     await seteaza(pg, date=DATE_V07)
-    await pg.click("text=Întreținere"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
+    await pg.click("text=Revizii"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
     verifica(await stocat(pg) == await stocat(pg, "bingo06_backup"), "copia de siguranță nu este actualizată")
 
 
@@ -158,12 +161,14 @@ async def test_istoric_chat_pastrat(pg, ctx):
         trimise.append(json.loads(route.request.post_data)); await ai_ok(route, "răspuns")
     await pg.route(AI, ai)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     for m in ["unu", "doi"]:
         await pg.fill("#msg", m); await pg.click("#assistant >> text=Trimite")
         await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (1 + 2 * len(trimise)))
     await pg.reload()
     n = await pg.locator("#chat .bubble").count()
     verifica(n == 5, f"conversația nu a fost păstrată ({n} mesaje)")
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "trei"); await pg.click("#assistant >> text=Trimite")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 7")
     verifica(len(trimise[-1]["history"]) == 4, "istoricul nu este trimis după reîncărcare")
@@ -207,9 +212,9 @@ async def test_import_anulat_nu_modifica(pg, ctx):
 async def test_regresie_flux_initial(pg, ctx):
     await pg.goto(APP)
     await pg.click("text=Continuă")
-    verifica(await pg.is_visible("#intro") and await pg.text_content("#welcome") == "Bun venit!", "intro lipsă")
+    verifica(await pg.is_hidden("#intro") and await pg.is_visible("#profile"), "profilul nu se deschide direct")
     await pg.wait_for_selector("#profile:not(.hidden)", timeout=10000)
-    await pg.fill("#make", "Volvo"); await pg.fill("#model", "XC60"); await pg.fill("#year", "2018")
+    await pg.fill("#make", "Volvo"); await pg.fill("#model", "XC60"); await pg.fill("#year", "2018"); await pg.fill("#km", "90000")
     await pg.click("text=Salvează și continuă")
     verifica(await pg.text_content("#car") == "Volvo · XC60 · 2018", "profil neafișat")
     await pg.reload()
@@ -218,22 +223,25 @@ async def test_regresie_flux_initial(pg, ctx):
 
 async def test_regresie_taburi(pg, ctx):
     await seteaza(pg, date=DATE_V07)
-    for tab, sec in [("Documente", "docs"), ("Întreținere", "maintenance"), ("Piese auto", "parts"),
-                     ("Setări", "settings"), ("Asistent", "assistant")]:
+    verifica(await pg.is_visible("#garage"), "Garajul nu este ecranul inițial")
+    for tab, sec in [("Acte", "docs"), ("Revizii", "maintenance"), ("Piese", "parts"),
+                     ("Setări", "settings"), ("AI", "assistant"), ("Garaj", "garage")]:
         await pg.click(f"nav >> text={tab}")
         verifica(await pg.is_visible(f"#{sec}"), f"tabul {tab} nu se afișează")
 
 
 async def test_regresie_ulei(pg, ctx):
     await seteaza(pg, date={"lang": "ro", "car": {"make": "A"}})
-    await pg.click("text=Întreținere"); await pg.fill("#oil", "150000"); await pg.dispatch_event("#oil", "change")
+    await pg.click("text=Revizii"); await pg.fill("#oil", "150000"); await pg.dispatch_event("#oil", "change")
     t = await pg.text_content("#nextOil")
     verifica(t == "Următorul schimb de ulei estimat: 160.000 km", t)
 
 
 async def test_regresie_cautare_google(pg, ctx):
+    # Verificăm chiar adresa deschisă prin window.open, fără a contacta Google din CI.
+    await ctx.route("https://www.google.com/search?*", lambda r: r.fulfill(status=200, body="OK"))
     await seteaza(pg, date=DATE_V07)
-    await pg.click("text=Piese auto"); await pg.fill("#partQuery", "filtru ulei")
+    await pg.click("text=Piese"); await pg.fill("#partQuery", "filtru ulei")
     async with ctx.expect_page(timeout=10000) as info:
         await pg.click("text=Caută pe Google")
     url = (await info.value).url
@@ -248,6 +256,7 @@ async def test_regresie_chat_contract_xp_xss(pg, ctx):
         trimise.append(json.loads(route.request.post_data)); await ai_ok(route, "<img src=x onerror=alert(1)>")
     await pg.route(AI, ai)
     await seteaza(pg, date={**DATE_V07, "xp": 0})
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.click("#assistant >> text=Trimite")
     await pg.wait_for_function("document.getElementById('xp').textContent === '10'", timeout=10000)
     verifica(sorted(trimise[0]) == ["car", "history", "message"], f"contract modificat: {sorted(trimise[0])}")
@@ -257,6 +266,7 @@ async def test_regresie_chat_contract_xp_xss(pg, ctx):
 async def test_regresie_offline_mesaj(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     await ctx.set_offline(True)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "x"); await pg.click("#assistant >> text=Trimite")
     t = await pg.locator("#chat .bubble").last.text_content()
     await ctx.set_offline(False)
@@ -273,36 +283,32 @@ async def test_regresie_export(pg, ctx):
     verifica(d.suggested_filename == "bingo-date.json" and continut["car"]["make"] == "Dacia", "export greșit")
 
 
-# elemente noi BIN-18 (stare documente, kilometraj actual, stare ulei, rezumat); restul paginii trebuie să rămână identic
-NOI_BIN18 = "#rcaSt, #itpSt, #rovSt, #kmNowLbl, #oilState, #alerte"
-
-
-async def _captura(pg, url, tab=None):
-    await seteaza(pg, url=url, date=DATE_V07)
-    if tab:
-        await pg.click(f"nav >> text={tab}")
-    if url == APP:
-        await pg.add_style_tag(content=NOI_BIN18 + "{display:none!important}"
-                               # BIN-11: singura schimbare vizuală intenționată este griul .muted (#627b88 -> #58717e, contrast WCAG AA); se compară restul
-                               ".muted{color:#627b88!important}")
-    return Image.open(io.BytesIO(await pg.screenshot(full_page=True))).convert("RGB")
-
-
-async def test_regresie_design_identic(pg, ctx):
-    rez = {}
-    for tab in [None, "Documente", "Întreținere", "Piese auto"]:
-        a, b = await _captura(pg, ORIGINAL, tab), await _captura(pg, APP, tab)
-        dif = ImageChops.difference(a, b).getbbox() if a.size == b.size else "dimensiuni diferite"
-        rez[tab or "Asistent"] = "identic" if dif is None else str(dif)
-    await pg.goto(ORIGINAL); await pg.evaluate("localStorage.clear()"); await pg.goto(ORIGINAL)
-    a = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
-    await pg.goto(APP); await pg.add_style_tag(content=".muted{color:#627b88!important}")  # BIN-11, vezi _captura
-    # BIN-19: textul de versiune corectat (v0.6 -> v0.7) este singura diferență intenționată a ecranului de start
-    await pg.evaluate("() => { const e = document.querySelector('#setup .muted'); e.textContent = e.textContent.replace('v0.7', 'v0.6'); }")
-    b = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
-    rez["Start"] = "identic" if ImageChops.difference(a, b).getbbox() is None else "diferit"
-    verifica(all(v == "identic" for v in rez.values()), f"diferențe vizuale: {rez}")
-    return rez
+# Garajul și meniul inferior au un design nou. Verificăm încadrarea fiecărei file,
+# poziția meniului și stabilitatea vizuală la revenire, la trei dimensiuni.
+async def test_regresie_design_mobil(pg, ctx):
+    await seteaza(pg, date=DATE_V07)
+    for width in [320, 393, 820]:
+        await pg.set_viewport_size({"width":width, "height":760})
+        for dest in ["garage","assistant","docs","maintenance","parts","settings"]:
+            selector = f'nav [data-on="click:tab:{dest}"]'
+            await pg.tap(selector)
+            verifica(await pg.is_visible("#"+dest) and await pg.locator("#app section:visible").count()==1, dest)
+            verifica(await pg.get_attribute(selector,"aria-current") == "page", "filă activă lipsă")
+            test = await pg.evaluate("""() => {
+              const nav = document.querySelector("nav").getBoundingClientRect();
+              return document.documentElement.scrollWidth <= innerWidth && nav.bottom === innerHeight &&
+                [...document.querySelectorAll("nav button")].every(e=>{
+                  const b=e.getBoundingClientRect();
+                  return b.left>=0 && b.right<=innerWidth && b.width>=48 && b.height>=48 && e.scrollWidth<=e.clientWidth;
+                })
+            }""")
+            verifica(test, f"depășire sau buton prea mic la {width}px în {dest}")
+        await pg.click("nav >> text=Garaj")
+        a=await pg.screenshot(full_page=True)
+        await pg.click("nav >> text=AI");await pg.click("nav >> text=Garaj")
+        b=await pg.screenshot(full_page=True)
+        verifica(a==b, f"Garajul s-a deplasat la {width}px")
+    return {"sectiuni":6, "latimi":[320,393,820]}
 
 
 # ---------------- BIN-8: Android (tastatură, vizor, zone sigure) ----------------
@@ -319,6 +325,7 @@ async def _numara_cereri(pg):
 async def test_android_enter_trimite(pg, ctx):
     trimise = await _numara_cereri(pg)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     verifica(len(trimise) == 1 and await pg.input_value("#msg") == "", f"Enter nu trimite ({len(trimise)} cereri)")
@@ -327,6 +334,7 @@ async def test_android_enter_trimite(pg, ctx):
 async def test_android_buton_o_singura_cerere(pg, ctx):
     trimise = await _numara_cereri(pg)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.click("#assistant >> text=Trimite")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     await pg.wait_for_timeout(300)
@@ -336,6 +344,7 @@ async def test_android_buton_o_singura_cerere(pg, ctx):
 async def test_android_raspuns_in_vizor(pg, ctx):
     await _numara_cereri(pg)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     for i in range(12):
         await pg.fill("#msg", f"mesaj {i}"); await pg.press("#msg", "Enter")
         await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
@@ -351,6 +360,7 @@ async def test_android_tastatura_mica(pg, ctx):
     await _numara_cereri(pg)
     await seteaza(pg, date=DATE_V07)
     await pg.set_viewport_size({"width": 412, "height": 420})  # ecran redus ca de tastatura virtuală
+    await pg.click("nav >> text=AI")
     for i in range(4):
         await pg.fill("#msg", f"m{i}"); await pg.press("#msg", "Enter")
         await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
@@ -359,8 +369,10 @@ async def test_android_tastatura_mica(pg, ctx):
 
 
 async def test_android_enter_cautare_piese(pg, ctx):
+    # Verificăm chiar adresa deschisă prin window.open, fără a contacta Google din CI.
+    await ctx.route("https://www.google.com/search?*", lambda r: r.fulfill(status=200, body="OK"))
     await seteaza(pg, date=DATE_V07)
-    await pg.click("text=Piese auto"); await pg.fill("#partQuery", "alternator")
+    await pg.click("text=Piese"); await pg.fill("#partQuery", "alternator")
     async with ctx.expect_page(timeout=10000) as info:
         await pg.press("#partQuery", "Enter")
     verifica("alternator" in (await info.value).url, "Enter nu pornește căutarea")
@@ -384,6 +396,7 @@ async def test_chat_fara_cereri_simultane(pg, ctx):
         trimise.append(json.loads(route.request.post_data)); await asyncio.sleep(1.2); await ai_ok(route, "r")
     await pg.route(AI, lent)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "a"); await pg.press("#msg", "Enter")
     verifica(await pg.is_disabled("#chatForm button"), "butonul nu este blocat în timpul cererii")
     for m in "bc":
@@ -400,6 +413,7 @@ async def test_chat_timeout_30s(pg, ctx):
     blocate = []
     await pg.route(AI, lambda route: blocate.append(route))  # serverul nu răspunde niciodată
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "e cineva?"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=40000)
     t = await pg.locator("#chat .bubble").last.text_content()
@@ -429,6 +443,7 @@ async def test_chat_erori_in_romana(pg, ctx):
     gasite = []
     for i, (_, _, asteptat) in enumerate(cazuri):
         stare["i"] = i
+        await pg.click("nav >> text=AI")
         await pg.fill("#msg", f"m{i}"); await pg.press("#msg", "Enter")
         await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
         t = await pg.locator("#chat .bubble").last.text_content()
@@ -445,7 +460,7 @@ async def test_chat_cod_acces_si_export(pg, ctx):
     await pg.route(AI, h)
     await seteaza(pg, date=DATE_V07)
     await pg.click("text=Setări"); await pg.fill("#token", "cod-123"); await pg.dispatch_event("#token", "change")
-    await pg.click("nav >> text=Asistent"); await pg.fill("#msg", "x"); await pg.press("#msg", "Enter")
+    await pg.click("nav >> text=AI"); await pg.fill("#msg", "x"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     verifica(antete == ["Bearer cod-123"], f"antet Authorization: {antete}")
     await pg.click("text=Setări")
@@ -463,6 +478,7 @@ async def test_chat_istoric_trimis_limitat(pg, ctx):
     await pg.route(AI, h)
     chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"} for i in range(40)]
     await seteaza(pg, date={**DATE_V07, "chat": chat})
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "nou"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 43", timeout=10000)
     verifica(len(trimise[0]["history"]) == 20 and trimise[0]["history"][-1]["content"] == "m39", "istoric nelimitat")
@@ -480,6 +496,7 @@ async def test_chat_adresa_automata_workers_dev(pg, ctx):
     await pg.goto(gazda + "/")
     await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": ""})
     await pg.goto(gazda + "/")
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     verifica(cereri == [gazda + "/api/chat"], f"cereri: {cereri}")
@@ -495,6 +512,7 @@ async def test_e2e_interfata_cu_worker_real(pg, ctx):
         await pg.goto(url)
         await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": "/api/chat"})
         await pg.goto(url)
+        await pg.click("nav >> text=AI")
         for i, m in enumerate(["Când schimb uleiul?", "Și filtrul?"]):
             await pg.fill("#msg", m); await pg.press("#msg", "Enter")
             await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
@@ -513,7 +531,7 @@ async def test_e2e_interfata_cu_worker_real(pg, ctx):
 # ---------------- BIN-10 (completare): migrare versionată și protecția datelor ----------------
 
 async def _salveaza_ceva(pg):
-    await pg.click("nav >> text=Întreținere"); await pg.fill("#oil", "111000"); await pg.dispatch_event("#oil", "change")
+    await pg.click("nav >> text=Revizii"); await pg.fill("#oil", "111000"); await pg.dispatch_event("#oil", "change")
 
 
 async def test_schema_migrare_din_v07(pg, ctx):
@@ -591,6 +609,7 @@ async def test_dimensiune_maxima_date(pg, ctx):
     chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": mesaj} for i in range(40)]
     await seteaza(pg, date={**DATE_V07, "chat": chat})
     await pg.route(AI, lambda r: ai_ok(r, "ok"))
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "încă unul"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.getElementById('msg').value === '' && !document.querySelector('#chatForm button').disabled", timeout=10000)
     await pg.wait_for_timeout(200)
@@ -656,7 +675,7 @@ async def _sw_activ(pg):
 async def test_pwa_service_worker_si_cache(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     st = await _sw_activ(pg)
-    verifica(st["chei"] == ["bingo-shell-0.7.1"], f"cache-uri: {st['chei']}")
+    verifica(st["chei"] == ["bingo-shell-0.7.3"], f"cache-uri: {st['chei']}")
     for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png"]:
         verifica(f in st["fisiere"], f"{f} lipsește din cache")
     verifica(await pg.is_hidden("#update"), "anunț de actualizare la prima instalare")
@@ -675,9 +694,9 @@ async def test_pwa_offline_dupa_prima_incarcare(pg, ctx):
         await pg.reload()
         verifica(await pg.is_visible("#app") and "Dacia" in await pg.text_content("#car"), "aplicația nu pornește offline")
         verifica(await pg.locator("#chat .bubble").count() == 3 and "125000" in await pg.text_content("#chat"), "istoricul lipsește offline")
-        await pg.click("nav >> text=Documente")
+        await pg.click("nav >> text=Acte")
         verifica([await pg.input_value(f"#{k}") for k in ["rca", "itp", "rov"]] == ["2027-01-15", "2026-12-30", "2027-03-01"], "documente lipsă")
-        await pg.click("nav >> text=Întreținere")
+        await pg.click("nav >> text=Revizii")
         verifica(await pg.input_value("#oil") == "110000" and "125.000" in await pg.text_content("#nextOil"), "întreținere lipsă")
         await pg.fill("#oil", "112000"); await pg.dispatch_event("#oil", "change")
         await pg.click("text=Setări")
@@ -691,6 +710,8 @@ async def test_pwa_offline_dupa_prima_incarcare(pg, ctx):
 
 
 async def test_pwa_offline_ai_si_cautare_fara_simulare(pg, ctx):
+    # Verificăm chiar adresa deschisă prin window.open, fără a contacta Google din CI.
+    await ctx.route("https://www.google.com/search?*", lambda r: r.fulfill(status=200, body="OK"))
     cereri = []
 
     async def h(route):
@@ -703,18 +724,19 @@ async def test_pwa_offline_ai_si_cautare_fara_simulare(pg, ctx):
     await ctx.set_offline(True)
     try:
         await pg.reload()
+        await pg.click("nav >> text=AI")
         await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
         t = await pg.locator("#chat .bubble").last.text_content()
         verifica(t.startswith("Ești offline") and cereri == [] and await pg.text_content("#xp") == "30", f"offline: {t!r}, cereri {len(cereri)}")
-        await pg.click("nav >> text=Piese auto"); await pg.fill("#partQuery", "filtru"); await pg.press("#partQuery", "Enter")
+        await pg.click("nav >> text=Piese"); await pg.fill("#partQuery", "filtru"); await pg.press("#partQuery", "Enter")
         verifica("conexiune" in await pg.text_content("#partStatus") and not ferestre, "căutarea a pornit fără internet")
     finally:
         await ctx.set_offline(False)
-    await pg.click("nav >> text=Asistent")
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "acum online"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelector('#chat .bubble:last-child')?.textContent === 'răspuns real de la server'", timeout=10000)
     verifica(cereri == [1], f"cereri online: {len(cereri)}")
-    await pg.click("nav >> text=Piese auto")
+    await pg.click("nav >> text=Piese")
     async with ctx.expect_page(timeout=10000) as nou:
         await pg.press("#partQuery", "Enter")
     verifica("google.com/search" in (await nou.value).url, "căutarea online nu s-a deschis")
@@ -730,6 +752,7 @@ async def test_pwa_la_radacina_worker_api_fara_cache(pg, ctx):
         await pg.evaluate("d => localStorage.setItem('bingo06', JSON.stringify(d))", {**DATE_V07, "endpoint": "/api/chat"})
         await pg.goto(url)
         st = await _sw_activ(pg)
+        await pg.click("nav >> text=AI")
         for i, m in enumerate(["unu", "doi"]):
             await pg.fill("#msg", m); await pg.press("#msg", "Enter")
             await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
@@ -771,13 +794,13 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
     try:
         await seteaza(pg, url=url, date=DATE_COMPLETE)
         await _sw_activ(pg)
-        await pg.click("nav >> text=Întreținere"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
+        await pg.click("nav >> text=Revizii"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
         inainte = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         # se „publică” local o versiune nouă: VERSIUNE schimbată în sw.js și un marcaj în index.html
-        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.1';", "const VERSIUNE = '0.7.2-test';")
-        verifica("0.7.2-test" in sw, "VERSIUNE negăsită în sw.js")
+        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.3';", "const VERSIUNE = '0.7.4-test';")
+        verifica("0.7.4-test" in sw, "VERSIUNE negăsită în sw.js")
         (tmp / "sw.js").write_text(sw, encoding="utf-8")
-        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO 0.7 – test</title>", "<title>BINGO 0.7.2 – test</title>")
+        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO 0.7 – test</title>", "<title>BINGO 0.7.4 – test</title>")
         (tmp / "index.html").write_text(html, encoding="utf-8")
         await _reg(pg, "await r.update(); return true;")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=15000)
@@ -785,20 +808,20 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.reload()  # reîncărcarea simplă nu forțează actualizarea
         verifica(await pg.title() == "BINGO 0.7 – test", "reîncărcarea a aplicat actualizarea")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.1", "bingo-shell-0.7.2-test"], "cache-urile versiunilor")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.3", "bingo-shell-0.7.4-test"], "cache-urile versiunilor")
         async with pg.expect_navigation(timeout=15000):
             await pg.click("#updateBtn")
         await pg.wait_for_load_state()
-        verifica(await pg.title() == "BINGO 0.7.2 – test", "versiunea nouă nu s-a aplicat")
+        verifica(await pg.title() == "BINGO 0.7.4 – test", "versiunea nouă nu s-a aplicat")
         dupa = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         verifica(dupa == inainte, "datele utilizatorului s-au modificat la actualizare")
         verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 3, "aplicația/istoricul după actualizare")
         verifica(await pg.is_hidden("#update"), "anunțul a rămas după actualizare")
         await pg.wait_for_function("caches.keys().then(k => k.length === 1)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.2-test"], "cache-ul vechi nu a fost șters")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.4-test"], "cache-ul vechi nu a fost șters")
         await ctx.set_offline(True)
         await pg.reload()
-        verifica(await pg.title() == "BINGO 0.7.2 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
+        verifica(await pg.title() == "BINGO 0.7.4 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
         return {"date_pastrate_octeti": len(dupa[0])}
     finally:
         await ctx.set_offline(False)
@@ -810,33 +833,29 @@ async def test_pwa_versiune_raportata(pg, ctx):
     await _sw_activ(pg)
     v = await pg.evaluate("""() => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data);
         navigator.serviceWorker.controller.postMessage({tip: 'VERSIUNE'}, [c.port2]); })""")
-    verifica(v == {"versiune": "0.7.1", "cache": "bingo-shell-0.7.1"}, str(v))
-
-
-async def _cadru_intro(pg, url, t_ms):
-    await seteaza(pg, url=url, date=DATE_V07)
-    await pg.click("text=↻ Intro")
-    await pg.evaluate("""() => Promise.all([...document.styleSheets[0].cssRules].flatMap(r => {
-        const m = r.style && r.style.backgroundImage && r.style.backgroundImage.match(/url\\("?([^")]+)"?\\)/);
-        if (!m) return []; const i = new Image(); i.src = m[1]; return [i.decode()]; }))""")
-    await pg.evaluate("t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; })", t_ms)
-    await pg.wait_for_timeout(150)
-    cutie = await pg.locator(".mascot").bounding_box()
-    return Image.open(io.BytesIO(await pg.screenshot())).convert("RGB"), cutie
+    verifica(v == {"versiune": "0.7.3", "cache": "bingo-shell-0.7.3"}, str(v))
 
 
 async def test_pwa_mascota_intro_identica_vizual(pg, ctx):
+    # Fundalul și animația diferă intenționat. Comparăm separat cele două imagini originale.
     from PIL import ImageStat
-    rez = {}
-    for t in [1500, 2200, 3000]:
-        (a, ca), (b, cb) = await _cadru_intro(pg, ORIGINAL, t), await _cadru_intro(pg, APP, t)
-        verifica(ca == cb, f"poziția mascotei diferă la {t} ms: {ca} vs {cb}")
-        dif = ImageChops.difference(a, b)
-        medie = sum(ImageStat.Stat(dif).mean) / 3
-        vizibil = sum(dif.convert("L").histogram()[41:]) / (dif.size[0] * dif.size[1])
-        rez[f"{t}ms"] = {"diferenta_medie": round(medie, 3), "pixeli_diferiti_vizibil_%": round(vizibil * 100, 3)}
-        verifica(medie < 1.0 and vizibil < 0.005, f"mascota diferă vizibil la {t} ms: {rez[f'{t}ms']}")
-    return rez
+    import base64
+    await seteaza(pg, url=ORIGINAL, date=DATE_V07)
+    imagini=await pg.evaluate("""() => ['.tire','.face'].map(k=>getComputedStyle(document.querySelector(k)).backgroundImage.split('base64,')[1].split('"')[0])""")
+    for png, filename in zip(imagini, ["anvelopa.webp","fata.webp"]):
+        a=Image.open(io.BytesIO(base64.b64decode(png))).convert("RGBA")
+        b=Image.open(RADACINA / "app" / "img" / filename).convert("RGBA")
+        def randare(im):
+            fond=Image.new("RGBA",(180,180),"#0d4658")
+            fond.alpha_composite(im.resize(fond.size,Image.Resampling.LANCZOS))
+            return fond.convert("RGB")
+        dif=ImageChops.difference(randare(a),randare(b))
+        medie=sum(ImageStat.Stat(dif).mean)/3
+        verifica(medie<3, f"mascota diferă ({filename}, diferență medie {medie})")
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=Setări");await pg.click("text=↻ Intro")
+    verifica(await pg.is_visible("#intro .mascot"), "mascota lipsește")
+    verifica(await pg.evaluate("getComputedStyle(document.querySelector('#intro .tire')).animationName")=="spin","roata nu se rotește")
 
 
 async def test_pwa_imagini_optimizate(pg, ctx):
@@ -854,7 +873,7 @@ async def test_pwa_imagini_optimizate(pg, ctx):
         verifica(ok == [512, 260], f"imaginile offline: {ok}")
     finally:
         await ctx.set_offline(False)
-    return {"index_html_octeti": len(html), "original_octeti": (RADACINA / "BINGO_v07_telefon.html").stat().st_size}
+    return {"index_html_octeti": len(html), "original_octeti": (RADACINA / "arhiva" / "BINGO_v07_telefon.html").stat().st_size}
 
 
 async def test_pwa_instalabila_dupa_chrome(pg, ctx):
@@ -950,7 +969,7 @@ async def _stari_doc(pg):
 async def test_bin18_documente_afisare_si_culori(pg, ctx):
     await _ceas(pg)
     await seteaza(pg, date=DATE_V07)
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     st = await _stari_doc(pg)
     verifica(st == [["Expiră în 28 de zile", "small st-warn", True], ["Expiră în 12 zile", "small st-warn", True],
                     ["Expiră în 73 de zile", "small st-ok", True]], str(st))
@@ -962,7 +981,7 @@ async def test_bin18_documente_afisare_si_culori(pg, ctx):
 async def test_bin18_documente_modificare_expirat_azi_golire(pg, ctx):
     await _ceas(pg)
     await seteaza(pg, date=DATE_V07)
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     for val, text, cls in [("2026-12-01", "EXPIRAT de 17 zile", "small st-bad"), ("2026-12-18", "Expiră astăzi", "small st-bad"),
                            ("2026-12-19", "Expiră mâine", "small st-bad"), ("2026-12-25", "Expiră în 7 zile", "small st-bad"),
                            ("2026-12-26", "Expiră în 8 zile", "small st-warn"), ("2027-01-17", "Expiră în 30 de zile", "small st-warn"),
@@ -973,7 +992,7 @@ async def test_bin18_documente_modificare_expirat_azi_golire(pg, ctx):
         verifica((await stocat(pg))["itp"] == val, f"{val} nesalvat")
     await pg.fill("#itp", ""); await pg.dispatch_event("#itp", "change")
     verifica((await _stari_doc(pg))[1] == ["", "small", False] and (await stocat(pg))["itp"] == "", "golirea datei")
-    await pg.reload(); await pg.click("nav >> text=Documente")
+    await pg.reload(); await pg.click("nav >> text=Acte")
     verifica((await _stari_doc(pg))[0][0] == "Expiră în 28 de zile", "starea după reîncărcare")
 
 
@@ -981,10 +1000,10 @@ async def test_bin18_documente_date_vechi_si_corupte(pg, ctx):
     await _ceas(pg)
     v06 = {"lang": "ro", "car": {"make": "Opel", "model": "Astra", "year": "2010", "km": "200000"}, "rca": "2026-12-20"}
     await seteaza(pg, date=v06)
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     verifica(await _stari_doc(pg) == [["Expiră în 2 zile", "small st-bad", True], ["", "small", False], ["", "small", False]], "date v0.6")
     await seteaza(pg, date={**DATE_V07, "itp": "2026-13-01", "rov": "2026-02-30", "rca": 12345})
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     verifica(await _stari_doc(pg) == [["", "small", False]] * 3, "date corupte afișate")
     verifica("Valori invalide ignorate" in await pg.text_content("#notice"), "lipsește avizul pentru datele corupte")
 
@@ -995,7 +1014,7 @@ async def test_bin18_documente_offline(pg, ctx):
     await _sw_activ(pg)
     await ctx.set_offline(True)
     try:
-        await pg.reload(); await pg.click("nav >> text=Documente")
+        await pg.reload(); await pg.click("nav >> text=Acte")
         verifica((await _stari_doc(pg))[1][0] == "Expiră în 12 zile", "starea documentelor offline")
         await pg.fill("#rov", "2026-12-10"); await pg.dispatch_event("#rov", "change")
         verifica((await _stari_doc(pg))[2][:2] == ["EXPIRAT de 8 zile", "small st-bad"], "modificare offline")
@@ -1014,7 +1033,7 @@ async def _km(pg, val):
 
 async def test_bin18_ulei_kilometraj_actual(pg, ctx):
     await seteaza(pg, date=DATE_V07)
-    await pg.click("nav >> text=Întreținere")
+    await pg.click("nav >> text=Revizii")
     verifica(await _ulei(pg) == ["Au rămas 5.000 km până la schimbul de ulei.", "small st-ok", "", "120000"], str(await _ulei(pg)))
     for val, text, cls in [("124000", "Schimbul de ulei se apropie: au rămas 1.000 km.", "small st-warn"),
                            ("124999", "Schimbul de ulei se apropie: au rămas 1 km.", "small st-warn"),
@@ -1026,13 +1045,13 @@ async def test_bin18_ulei_kilometraj_actual(pg, ctx):
     verifica(await pg.text_content("#nextOil") == "Următorul schimb de ulei estimat: 125.000 km", "textul existent s-a schimbat")
     await pg.fill("#oil", "131000"); await pg.dispatch_event("#oil", "change")
     verifica((await _ulei(pg))[0] == "Au rămas 14.750 km până la schimbul de ulei.", "după schimbul de ulei nou")
-    await pg.reload(); await pg.click("nav >> text=Întreținere")
+    await pg.reload(); await pg.click("nav >> text=Revizii")
     verifica((await _ulei(pg))[3] == "131250", "kilometrajul după reîncărcare")
 
 
 async def test_bin18_ulei_kilometraj_incorect(pg, ctx):
     await seteaza(pg, date=DATE_V07)
-    await pg.click("nav >> text=Întreținere")
+    await pg.click("nav >> text=Revizii")
     for val in ["-5", "12.5", "4000000", "1e9"]:
         u = await _km(pg, val)
         verifica("Valoare nesalvată" in u[2] and "kilometrajul actual" in u[2], f"{val}: {u}")
@@ -1049,11 +1068,11 @@ async def test_bin18_ulei_kilometraj_incorect(pg, ctx):
 
 async def test_bin18_ulei_sincron_cu_profilul_si_date_vechi(pg, ctx):
     await seteaza(pg, date={"lang": "ro", "car": {"make": "Opel", "model": "Astra", "year": "2010", "km": "200000"}, "oil": "191000"})
-    await pg.click("nav >> text=Întreținere")
+    await pg.click("nav >> text=Revizii")
     verifica((await _ulei(pg))[:2] == ["Schimbul de ulei se apropie: au rămas 1.000 km.", "small st-warn"], f"v0.6 fără interval (implicit 10.000): {await _ulei(pg)}")
     await pg.click("text=Setări"); await pg.click("text=Editează profilul mașinii")
     await pg.fill("#km", "201500"); await pg.click("#profile >> text=Salvează")
-    await pg.click("nav >> text=Întreținere")
+    await pg.click("nav >> text=Revizii")
     verifica(await _ulei(pg) == ["Schimbul de ulei este depășit cu 500 km.", "small st-bad", "", "201500"], str(await _ulei(pg)))
 
 
@@ -1062,10 +1081,10 @@ async def test_bin18_ulei_offline(pg, ctx):
     await _sw_activ(pg)
     await ctx.set_offline(True)
     try:
-        await pg.reload(); await pg.click("nav >> text=Întreținere")
+        await pg.reload(); await pg.click("nav >> text=Revizii")
         u = await _km(pg, "126000")
         verifica(u[:2] == ["Schimbul de ulei este depășit cu 1.000 km.", "small st-bad"], str(u))
-        await pg.reload(); await pg.click("nav >> text=Întreținere")
+        await pg.reload(); await pg.click("nav >> text=Revizii")
         verifica((await _ulei(pg))[3] == "126000", "modificarea offline s-a pierdut")
     finally:
         await ctx.set_offline(False)
@@ -1078,16 +1097,19 @@ async def _alerte(pg):
 async def test_bin18_rezumat_asistent(pg, ctx):
     await _ceas(pg)
     await seteaza(pg, date=DATE_V07)
+    await pg.click("nav >> text=AI")
     verifica(await _alerte(pg) == ["RCA: expiră în 28 de zile\nITP: expiră în 12 zile", "small st-warn", True], str(await _alerte(pg)))
     await seteaza(pg, date={**DATE_V07, "itp": "2026-12-15", "car": {**DATE_V07["car"], "km": "126000"}})
+    await pg.click("nav >> text=AI")
     verifica(await _alerte(pg) == ["RCA: expiră în 28 de zile\nITP: EXPIRAT de 3 zile\nUlei: Schimbul de ulei este depășit cu 1.000 km.",
                                    "small st-bad", True], str(await _alerte(pg)))
     linii = await pg.evaluate("[...alerte.children].map(d => d.className)")
     verifica(linii == ["st-warn", "st-bad", "st-bad"], f"culoarea fiecărui rând: {linii}")
     await seteaza(pg, date={**DATE_V07, "rca": "2027-06-01", "itp": "2027-06-01"})
+    await pg.click("nav >> text=AI")
     verifica(await _alerte(pg) == ["", "small", False], "rezumat afișat fără motiv")
-    await pg.click("nav >> text=Documente"); await pg.fill("#rov", "2026-12-20"); await pg.dispatch_event("#rov", "change")
-    await pg.click("nav >> text=Asistent")
+    await pg.click("nav >> text=Acte"); await pg.fill("#rov", "2026-12-20"); await pg.dispatch_event("#rov", "change")
+    await pg.click("nav >> text=AI")
     verifica(await _alerte(pg) == ["Rovinietă: expiră în 2 zile", "small st-bad", True], str(await _alerte(pg)))
     await pg.route(AI, lambda r: ai_ok(r, "ok"))
     await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
@@ -1098,13 +1120,14 @@ async def test_bin18_trecerea_la_ziua_urmatoare(pg, ctx):
     import datetime as dt
     await pg.clock.install(time=dt.datetime(2026, 12, 18, 23, 59, 30))
     await seteaza(pg, date={**DATE_V07, "rca": "2027-06-01", "rov": "2027-06-01", "itp": "2026-12-19"})
+    await pg.click("nav >> text=AI")
     verifica((await _alerte(pg))[0] == "ITP: expiră mâine", str(await _alerte(pg)))
     await pg.clock.fast_forward(61_000)  # trece miezul nopții cu aplicația deschisă
     verifica((await _alerte(pg))[0] == "ITP: expiră astăzi", f"după miezul nopții: {await _alerte(pg)}")
     await pg.clock.set_system_time(dt.datetime(2026, 12, 20, 9, 0))
     await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")  # revenire în aplicație
     verifica((await _alerte(pg))[0] == "ITP: EXPIRAT de 1 zi", f"la revenire: {await _alerte(pg)}")
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     verifica(await pg.text_content("#itpSt") == "EXPIRAT de 1 zi", "tabul Documente nu s-a actualizat")
 
 
@@ -1115,6 +1138,7 @@ async def test_bin18_rezumat_offline(pg, ctx):
     await ctx.set_offline(True)
     try:
         await pg.reload()
+        await pg.click("nav >> text=AI")
         verifica((await _alerte(pg))[0] == "RCA: expiră în 28 de zile\nITP: expiră în 12 zile", "rezumatul offline")
     finally:
         await ctx.set_offline(False)
@@ -1197,12 +1221,13 @@ async def test_bin12_csp_fara_incalcari(pg, ctx):
     await pg.goto(gazda + "/")
     await pg.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
     await pg.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("() => document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     verifica(await pg.locator("#chat .bubble").last.text_content() == "răspuns CSP" and cereri == [1], "chatul nu funcționează sub CSP")
-    for t in ["Documente", "Întreținere", "Piese", "Setări", "Asistent"]:
+    for t in ["Acte", "Revizii", "Piese", "Setări", "AI", "Garaj"]:
         await pg.click(f"nav >> text={t}")
-    await pg.click("text=↻ Intro"); await pg.wait_for_timeout(300)
+    await pg.click("nav >> text=Setări"); await pg.click("text=↻ Intro"); await pg.wait_for_timeout(300)
     incalcari = await pg.evaluate("() => window.__csp || []")
     verifica(incalcari == [], f"încălcări CSP: {incalcari}")
     verifica(erori == [], f"erori în consolă: {erori}")
@@ -1211,7 +1236,7 @@ async def test_bin12_csp_fara_incalcari(pg, ctx):
 _A11Y_JS = """()=>{const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return [.2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]),m[3]===undefined?1:m[3]]};
 const bg=e=>{while(e){const c=getComputedStyle(e).backgroundColor;const m=c.match(/[\\d.]+/g);if(m&&(m[3]===undefined||+m[3]>0.5))return c;e=e.parentElement}return 'rgb(255,255,255)'};
 const out={mici:[],contrast:[]};
-for(const s of ['assistant','docs','maintenance','parts','settings']){document.querySelectorAll('section').forEach(x=>x.classList.toggle('hidden',x.id!==s));
+for(const s of ['garage','assistant','docs','maintenance','parts','settings']){document.querySelectorAll('section').forEach(x=>x.classList.toggle('hidden',x.id!==s));
 document.querySelectorAll('#app button,#app input,#app select').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.height<48||r.width<48))out.mici.push(s+' '+(e.id||e.textContent.trim().slice(0,20)||e.type)+' '+Math.round(r.width)+'x'+Math.round(r.height))});
 document.querySelectorAll('#app *').forEach(e=>{if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const r=e.getBoundingClientRect();if(!r.width)return;const cs=getComputedStyle(e);const a=L(cs.color)[0],b=L(bg(e))[0];const k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.66&&+cs.fontWeight>=700);if(k<(big?3:4.5))out.contrast.push(s+' '+e.tagName+'#'+e.id+'.'+e.className+' '+cs.color+' pe '+bg(e)+' = '+k.toFixed(2))})}
 out.mici=[...new Set(out.mici)];out.contrast=[...new Set(out.contrast)];return out}"""
@@ -1230,15 +1255,16 @@ async def test_bin11_accesibilitate(pg, ctx):
     verifica(chat == ["log", "polite", "Conversație"], f"zona de chat: {chat}")
     fara = await pg.evaluate("""() => [...document.querySelectorAll('input,select')].filter(e => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.closest('label')).map(e => e.id)""")
     verifica(fara == [], f"câmpuri fără etichetă: {fara}")
+    await pg.click("nav >> text=AI")
     await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 3", timeout=10000)
     et = await pg.evaluate("() => [...document.querySelectorAll('#chat .bubble')].slice(1).map(b => b.getAttribute('aria-label'))")
     verifica(et == ["Tu", "Bobo"], f"etichete Tu/asistent: {et}")
     snap = await pg.locator("#assistant").aria_snapshot()
     verifica('log "Conversație"' in snap and 'article "Tu"' in snap, "arbore de accesibilitate: " + snap.replace(chr(10), ' | '))
-    await pg.click("nav >> text=Documente")
+    await pg.click("nav >> text=Acte")
     cur = await pg.evaluate("() => [...document.querySelectorAll('nav [aria-current]')].map(b => b.textContent)")
-    verifica(cur == ["Documente"], f"aria-current: {cur}")
+    verifica(cur == ["Acte"], f"aria-current: {cur}")
     await pg.keyboard.press("Tab")
     st = await pg.evaluate("() => getComputedStyle(document.activeElement).outlineStyle")
     verifica(st == "solid", f"focus nevizibil: {st}")
@@ -1252,15 +1278,16 @@ async def test_bin19_intro(pg, ctx):
     verifica(await pg.evaluate("() => document.documentElement.lang") == "de", "html lang nu urmează limba")
     verifica("v0.7" in await pg.text_content("#setup .muted") and "v0.6" not in await pg.content(), "text de versiune")
     await pg.clock.install()
-    for _ in range(3):
-        await pg.click("text=↻ Intro"); await pg.clock.run_for(1000)
-    verifica(await pg.evaluate("() => document.getElementById('welcome').textContent") == "Willkommen!", "mesaj de bun venit")
-    await pg.clock.run_for(3700)  # 4,7 s după ultimul clic; temporizatoarele vechi ar fi închis intro-ul mai devreme
-    verifica(await pg.is_visible("#app") and not await pg.is_visible("#intro"), "intro neînchis")
-    await pg.click("text=↻ Intro"); await pg.clock.run_for(2000)
+    await pg.click("nav >> text=Setări")
+    await pg.click("text=↻ Intro")
+    verifica(await pg.text_content("#welcome") == "Willkommen!", "mesaj de bun venit")
+    await pg.clock.run_for(1000)
+    await pg.evaluate("replay()")
+    await pg.clock.run_for(1200)
     verifica(await pg.is_visible("#intro"), "intro închis de un temporizator vechi")
-    await pg.click("text=↻ Intro"); await pg.clock.run_for(3000)
-    verifica(await pg.is_visible("#intro"), "temporizatoare suprapuse: intro închis prea devreme")
+    await pg.clock.run_for(950)
+    verifica(await pg.is_visible("#app") and not await pg.is_visible("#intro"), "intro neînchis")
+    await pg.click("text=↻ Intro")
     await pg.click("#intro")
     verifica(await pg.is_visible("#app"), "atingerea nu sare peste intro")
     await pg.click("text=↻ Intro"); await pg.keyboard.press("Escape")
@@ -1301,6 +1328,45 @@ async def test_bin21_confidentialitate(pg, ctx):
     verifica(await pg.evaluate("() => window.__csp || []") == [], "încălcări CSP")
 
 
+
+async def test_garaj_vin_chat(pg, ctx):
+    requests=await _numara_cereri(pg)
+    await seteaza(pg, date=DATE_V07)
+    await pg.click("#editTop")
+    await pg.fill("#vin", "invalid")
+    await pg.click("#profile >> text=Salvează")
+    verifica("VIN" in await pg.inner_text("#profileErr") and "vin" not in (await stocat(pg))["car"], "VIN invalid acceptat")
+    await pg.fill("#vin", "test123456789abcd")
+    await pg.click("#profile >> text=Salvează")
+    await pg.reload()
+    verifica((await stocat(pg))["car"]["vin"]=="TEST123456789ABCD", "VIN nepăstrat")
+    await pg.click("nav >> text=Setări")
+    await pg.select_option("#personality", "expert")
+    await pg.click("nav >> text=AI");await pg.fill("#msg","Când schimb uleiul?");await pg.press("#msg","Enter")
+    await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length === 3",timeout=5000)
+    verifica(requests[0]['personality']=="expert" and requests[0]['car']==DATE_V07["car"],"date neașteptate în profilul trimis")
+    verifica("TEST1234" not in json.dumps(requests) and "rca" not in requests[0],"VIN sau termene în chat")
+    await pg.click("#editTop");await pg.fill("#model","Temp");await pg.click("#anuleazaProfil")
+    verifica((await stocat(pg))["car"]["model"]=="Logan","anularea a schimbat profilul")
+
+async def test_garaj_km_si_acte(pg,ctx):
+    await _ceas(pg)
+    await seteaza(pg,date={**DATE_V07,"rca":"2027-03-18","itp":"2026-12-17","oil":"115000","interval":"8000"})
+    verifica("8 / 8" in await pg.inner_text("#garageStatus"),"progres incorect")
+    verifica("90 de zile" in await pg.inner_text("#garageAlerts"), "pragul RCA la 90 de zile")
+    await pg.click("#garageAlerts button:first-child")
+    verifica(await pg.is_visible("#itp") and await pg.evaluate("document.activeElement.id")=="itp","prioritate termen depășit")
+    await pg.fill("#itp","");await pg.dispatch_event("#itp","change")
+    await pg.click("nav >> text=Revizii");await _km(pg,"122500")
+    await pg.click("nav >> text=Garaj")
+    verifica("7 / 8" in await pg.inner_text("#garageStatus") and "500 km" in await pg.inner_text("#garageAlerts"),"date desincronizate")
+    await pg.click("#garage >> text=Întreabă");verifica(await pg.is_visible("#msg"), "asistentul nu se deschide din Garaj")
+
+async def test_import_schimbare_server(pg,ctx):
+    await seteaza(pg,date={**DATE_V07,"token":"local"})
+    await _import(pg,json.dumps({**DATE_V07,"endpoint":"https://alt.example/chat","token":"din fisier"}))
+    verifica("token" not in (await stocat(pg)), "un alt server ar primi codul de acces")
+
 TESTE = [
     test_date_corupte_fara_backup, test_date_corupte_restaurate_din_backup, test_compatibilitate_format_v07,
     test_valori_invalide_in_stocare, test_validare_profil, test_editare_profil,
@@ -1309,7 +1375,7 @@ TESTE = [
     test_import_anulat_nu_modifica,
     test_regresie_flux_initial, test_regresie_taburi, test_regresie_ulei, test_regresie_cautare_google,
     test_regresie_chat_contract_xp_xss, test_regresie_offline_mesaj, test_regresie_export,
-    test_regresie_design_identic,
+    test_regresie_design_mobil,
     test_android_enter_trimite, test_android_buton_o_singura_cerere, test_android_raspuns_in_vizor,
     test_android_tastatura_mica, test_android_enter_cautare_piese, test_android_atribute,
     test_chat_fara_cereri_simultane, test_chat_timeout_30s, test_chat_erori_in_romana, test_chat_cod_acces_si_export,
@@ -1329,7 +1395,7 @@ TESTE = [
     test_bin18_ulei_offline, test_bin18_rezumat_asistent, test_bin18_trecerea_la_ziua_urmatoare, test_bin18_rezumat_offline,
     test_bin60_temporizatoare_oprite_cand_ascuns, test_bin12_csp_fara_incalcari,
     test_bin11_accesibilitate, test_bin19_intro,
-    test_bin21_confidentialitate,
+    test_bin21_confidentialitate, test_garaj_vin_chat, test_garaj_km_si_acte, test_import_schimbare_server,
 ]
 
 if __name__ == "__main__":

@@ -33,3 +33,62 @@ nav button{position:relative}nav button::after{content:"";position:absolute;left
 #app nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #app nav button[aria-current]{background:#e2f3f5;color:#08677a}
 @media(prefers-reduced-motion:reduce){.mascot,.tire,.welcome{animation:none;opacity:1}}
+
+/* Garaj, navigare și profil pe telefon sau tabletă */
+:root{color:#102f40;background:#eff5f7;--teal:#086477;--ink:#0c3344;--line:#dce7ed}
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{background:linear-gradient(180deg,#dfedf1,transparent 380px);min-height:100dvh}
+button{background:var(--teal);min-height:48px}
+button:active{filter:brightness(.92)}
+input,select,.stack>*,.row input,header>div{min-width:0}
+input,select{margin-top:5px;color:var(--ink);font-size:16px}
+input[type=date]{appearance:none;min-height:50px;max-width:100%}
+label{font-size:14px;font-weight:600}
+p,h2{margin:0}h2{font-size:20px;letter-spacing:-.4px}
+.panel{box-shadow:0 6px 24px #123e4d0a;border:1px solid var(--line);padding:clamp(15px,4.6vw,23px)}
+.stack{grid-template-columns:minmax(0,1fr)}
+.muted{color:#4a6573;line-height:1.55}.small{font-size:14px}
+.secondary{background:#e2eef1;color:#115568}
+#setup,#profile{display:grid;align-content:center}
+.brand,.section-head,.ask{display:flex;align-items:center;gap:12px}
+.brand img{border-radius:16px}.brand h1,header h1{margin:0;letter-spacing:-1px}
+#app{max-width:680px;padding-inline:clamp(12px,4vw,24px)}
+header{margin-bottom:20px}header h1{font-size:25px;font-weight:850}header .c-accent{color:#066173}
+header button{background:white!important;box-shadow:0 1px 5px #0e4b5710}
+#car,.bubble,#agentTitle,#garageCar,#askName{overflow-wrap:anywhere}
+#app nav{gap:2px;padding-inline:max(6px,env(safe-area-inset-right),env(safe-area-inset-left))}
+#app nav button{max-width:116px;font-size:clamp(10px,2.95vw,12px);color:#445e6f}
+#app nav button[aria-current=page]{background:#e0f3f4;color:#005968}
+#chatForm input{margin:0;padding:10px}#chatForm button{padding-inline:13px}
+#chatForm{scroll-margin-bottom:10px}
+#chat .bubble{font-size:15px;line-height:1.55}
+#garage{gap:16px}
+.garage-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:20px 10px;align-items:center;padding:clamp(18px,5vw,28px);border-radius:23px;background:radial-gradient(ellipse at 90% 30%,#137282 0,transparent 55%),linear-gradient(118deg,#062a3e,#0d4658 88%);background-color:#0a3f51;color:white;box-shadow:0 10px 24px #0a40531a}
+.garage-hero .eyebrow{font-size:11px;font-weight:750;color:#a6edeb;letter-spacing:1.8px;text-transform:uppercase}
+#garageCar{font-size:clamp(24px,6.6vw,32px);line-height:1.05;letter-spacing:-1px;margin-block:9px}
+#garageInfo{font-size:14px;color:#e3f7fa}
+.garage-mascot{position:relative;aspect-ratio:1;max-width:128px;width:100%;margin-left:auto;filter:drop-shadow(0 6px 6px #0005)}
+.garage-mascot .tire,.garage-mascot .face{animation:none}
+.completion{grid-column:1/-1}
+.completion label{display:flex;justify-content:space-between;font-size:13px;color:#e7f8fb}
+#garageBar{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:4px;overflow:hidden;margin-top:8px;background:#ffffff30;accent-color:#69e6d9}
+#garageBar::-webkit-progress-bar{background:transparent}
+#garageBar::-webkit-progress-value{background:#74ede2;border-radius:4px}
+#garageBar::-moz-progress-bar{background:#74ede2}
+.section-head{justify-content:space-between}.section-head h2{font-size:18px}
+#garageCount{color:var(--teal);font-size:12px;font-weight:700}
+.garage-list{gap:12px}
+#garageAlerts{display:grid;gap:7px}
+#garageAlerts button{display:flex;gap:10px;align-items:center;font-size:14px;text-align:left;line-height:1.4;padding:11px 12px}
+#garageAlerts button::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+#garageAlerts .st-warn{background:#fff5e3;color:#823e04}
+#garageAlerts .st-bad{background:#fff0ee;color:#991e19}
+.service-row{background:white;padding:11px 0 0;border-radius:0;text-align:left;color:var(--ink);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.service-row small{display:block;margin-top:4px;color:#496675;font-size:13px;font-weight:500;line-height:1.4}
+.service-row>span:last-child{font-size:24px;color:var(--teal)}
+.ask{justify-content:center;min-height:54px;border-radius:16px}
+.ask svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:640px){.garage-list{padding:24px}.garage-hero{padding:30px}}
+#app nav button{-webkit-tap-highlight-color:transparent}
+#app nav button:active{background:#d3edf0}
+#garageAlerts button{text-wrap:pretty}
