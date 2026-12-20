@@ -12,7 +12,8 @@ Asistent auto personal pentru Android: profilul mașinii, termenele documentelor
 | `worker/` | Cloudflare Worker: servește `app/` ca Static Assets și `POST /api/chat` prin Workers AI |
 | `teste/` | Teste automate (Playwright, Android emulat Pixel 7, AI simulat) |
 | `docs/` | Plan, arhitectură, standard de calitate, riscuri |
-| `BINGO_v07_telefon.html` | Originalul v0.7 – nu se modifică (verificat prin SHA-256) |
+| `BINGO_v07_telefon.html` | Prototipul mobil turcoaz de pe această ramură. Aplicația servită prin Cloudflare se află în `app/`. |
+| `arhiva/BINGO_v07_telefon.html` | Originalul v0.7 – nu se modifică (verificat prin SHA-256) |
 
 Arhitectură: un singur Worker servește atât aplicația, cât și API-ul, deci pe Android se deschide aplicația completă (instalabilă ca PWA), nu doar API-ul. Detalii în [`docs/ARHITECTURA.md`](docs/ARHITECTURA.md).
 

@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 from cadru import AI, BAZA, HDR, RADACINA, ai_ok, ruleaza, verifica
 
 APP = f"{BAZA}/app/index.html"
-ORIGINAL = f"{BAZA}/BINGO_v07_telefon.html"
+ORIGINAL = f"{BAZA}/arhiva/BINGO_v07_telefon.html"
 
 DATE_V07 = {  # format real salvat de v0.7 (valori text din input-uri)
     "lang": "ro", "car": {"make": "Dacia", "model": "Logan", "year": "2015", "km": "120000"},

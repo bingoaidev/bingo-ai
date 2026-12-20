@@ -23,7 +23,7 @@ from playwright.async_api import async_playwright
 
 RADACINA = pathlib.Path(__file__).resolve().parent.parent
 PORT = 8765
-URL = f"http://127.0.0.1:{PORT}/BINGO_v07_telefon.html"
+URL = f"http://127.0.0.1:{PORT}/arhiva/BINGO_v07_telefon.html"
 AI = "https://ai.exemplu.test/api/chat"
 HDR = {"Access-Control-Allow-Origin": "*"}
 LIMITA_TEST_S = 60

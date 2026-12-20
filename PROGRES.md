@@ -109,3 +109,9 @@ Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub 
 2. După publicare: 30 întrebări BIN-20 cu AI real, calibrare plafoane.
 3. Telefon Android real: BIN-15, BIN-60, BIN-11 (TalkBack, Lighthouse).
 4. Decizii: LICENSE, ruleset main, 6 limbi (BIN-19), text politică (BIN-21).
+
+## 20 decembrie 2026 · ui-premium-turcoaz
+
+- BIN-11. Prototipul mobil deschide Asistentul la apăsarea AI. Cele șase butoane încap pe un rând la 320, 393 și 800 px, verificate în Chromium cu atingere emulată. Profilul trimis la chat exclude câmpul VIN. Exportul exclude codul de acces.
+- BIN-2. Pe această ramură fișierul de la rădăcină era deja un prototip editat. Originalul recuperat din development-v07 este în arhiva/BINGO_v07_telefon.html. Am păstrat valoarea SHA-256 inițială și am orientat verificarea și testele istorice către copie. Cele opt scenarii istorice au fost executate și descriu inclusiv defectele originale.
+- Fluxul de publicare este manual. Directorul servit este app/. Nu s-au modificat ramurile main, development-v07 și backup-bingo-2026-12-20. Nu s-a făcut publicare.
