@@ -2,7 +2,7 @@
 <title>BINGO 0.7 – test</title>
 <style>
 :root{font-family:system-ui,Arial;color:#183249;background:#f3f8fb}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{border:0;border-radius:13px;padding:13px 17px;background:#147f91;color:white;font-weight:700;cursor:pointer}input,select{padding:13px;border:1px solid #c7d8e0;border-radius:12px;width:100%;background:white}.screen{max-width:520px;margin:auto;min-height:100dvh;padding:24px 18px}.panel{background:white;border-radius:22px;padding:20px;box-shadow:0 10px 36px #2342  }h1{margin:0 0 12px;font-size:29px}p{line-height:1.5}.stack{display:grid;gap:13px}.muted{color:#627b88;font-size:13px}.hidden{display:none!important}
-#intro{position:fixed;inset:0;z-index:10;overflow:hidden;background:#fff;display:grid;place-items:center}
+#intro{display:none!important;position:fixed;inset:0;z-index:10;overflow:hidden;background:#fff;display:grid;place-items:center}
 .flag{position:absolute;inset:0;transform:scale(.005);border-radius:50%;animation:expand .8s ease-out forwards;overflow:hidden}
 .flag:before{content:"";position:absolute;inset:-10%;background:var(--flag);filter:brightness(1.08);animation:wave 2.3s ease-in-out infinite alternate}
 .flag:after{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(100deg,transparent 0%,#fff3 9%,#0002 16%,transparent 24%);opacity:.5;filter:blur(20px);animation:wave 3s ease-in-out infinite alternate-reverse}
@@ -49,9 +49,9 @@ const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',i
 let data={...JSON.parse(localStorage.getItem('bingo06')||'{}')},history=[];
 function persist(){localStorage.setItem('bingo06',JSON.stringify(data))}
 function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function start(){data.lang=$('lang').value;persist();$('welcome').textContent=welcome[data.lang];show('intro');setTimeout(()=>show(data.car?'app':'profile'),2200)}
+function start(){data.lang=$('lang').value;persist();show(data.car?'app':'profile');if(data.car)tab('garage')}
 function replay(){start()}
-function saveProfile(){data.car={make:$('make').value,model:$('model').value,year:$('year').value,km:$('km').value};persist();render();show('app')}
+function saveProfile(){data.car={make:$('make').value,model:$('model').value,year:$('year').value,km:$('km').value};persist();render();show('app');tab('garage')}
 function render(){renderGarage();$('personality').value=data.personality||'direct';if(data.car)$('car').textContent=[data.car.make,data.car.model,data.car.year].filter(Boolean).join(' · ');$('xp').textContent=data.xp||0;let lv=1+Math.floor((data.xp||0)/50);$('level').textContent=lv;$('reward').textContent=lv>=5?'coroană':lv>=3?'pelerină':lv>=2?'insignă':'standard';$('agentTitle').textContent='Asistent '+(data.name||'BINGO');$('agentName').value=data.name||'BINGO';$('endpoint').value=data.endpoint||'';for(let k of ['rca','itp','rov','oil','interval'])if(data[k]!==undefined)$(k).value=data[k];updateOil()}
 function renderGarage(){const c=data.car||{};const fields=[c.make,c.model,c.year,c.km,data.rca,data.itp,data.rov,data.oil];const done=fields.filter(v=>String(v??'').trim()!=='').length;const pct=Math.round(done/fields.length*100);$('garageCar').textContent=[c.make,c.model,c.year].filter(Boolean).join(' · ')||'Adaugă mașina pentru a începe.';$('garageBar').style.width=pct+'%';$('garageStatus').textContent=pct+'% din informațiile esențiale completate ('+done+'/'+fields.length+').'}
 function tab(id){['garage','assistant','docs','maintenance','parts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.bottom-nav button').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')})}
@@ -65,5 +65,5 @@ if(!/^https:\/\/[^ ]+$/i.test(data.endpoint)){bubble('Adresa serverului trebuie 
 $('state').textContent='BINGO caută un răspuns…';try{let res=await fetch(data.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,car:data.car})});if(!res.ok)throw Error('HTTP '+res.status);let json=await res.json();if(typeof json.reply!=='string')throw Error('Format răspuns invalid');bubble(json.reply,'bot');history.push({role:'user',content:message},{role:'assistant',content:json.reply});data.xp=(data.xp||0)+10;persist();render()}catch(e){bubble('Conexiunea cu serverul AI a eșuat: '+e.message,'bot')}finally{$('state').textContent=''}}
 function findPart(){const q=$('partQuery').value.trim();if(!q)return;if(!navigator.onLine){$('partStatus').textContent='Nu există conexiune la internet.';return}const c=data.car||{};const term=[c.make,c.model,c.year,q,'piese auto'].filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank','noopener,noreferrer');$('partStatus').textContent='Căutarea a fost deschisă în browser.'}
 function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='bingo-date.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-if(data.lang)$('lang').value=data.lang;render();tab('assistant');if(data.car)show('app');
+if(data.lang)$('lang').value=data.lang;render();tab('garage');if(data.car)show('app');
 </script></html>
