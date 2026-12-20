@@ -1,0 +1,25 @@
+{
+  "name": "bingo-android-test",
+  "version": "0.7.4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pregateste": "node pregateste.mjs",
+    "apk": "npm run pregateste && cd android && ./gradlew --no-daemon assembleDebug",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/local-notifications": "8.3.2",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "esbuild": "0.28.2"
+  }
+}

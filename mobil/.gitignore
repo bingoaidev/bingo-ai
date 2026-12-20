@@ -1,0 +1,7 @@
+android/
+www/
+node_modules/
+.gradle/
+*.apk
+*.aab
+*.properties

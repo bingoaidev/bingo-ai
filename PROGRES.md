@@ -130,3 +130,10 @@ Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub 
 - 83/83 teste ale aplicației, 40/40 teste Node, 3 dimensiuni pentru fișierul HTML autonom, 8 scenarii istorice executate. Verificarea SHA-256 a originalului a trecut. npm audit a raportat zero vulnerabilități cunoscute la această rulare. În emulare, medianele de afișare au fost de 151 ms și 973 ms pentru cele două profiluri. Rezultatele se află în directorul teste.
 - Pentru reluare, folosește doar ramura ui-premium-turcoaz și aplicația din app/. Punctul de reluare anterior rămâne document istoric. Nicio modificare pe main, development-v07, backup sau Cloudflare. Nicio cheie și nicio dată de utilizator în cod. Nu s-au apelat modele reale. Linear nu a fost actualizat.
 - Urmează configurarea mediului de test cu aprobarea proprietarului, testarea pe un dispozitiv Android real și verificarea permisiunilor în fundal. Nu s-a construit un APK, nu s-a publicat în magazine și nu a fost utilizată o cotă de AI reală.
+
+### BIN-37 · Prototipul Android
+
+- Proiectul de test din mobil/ folosește Capacitor 8 și resursele PWA. Identificatorul temporar este ro.bingoai.garaj.test. Proiectul se generează local, fără chei de semnare de producție. Vezi [instrucțiunile pentru Android](mobil/README.md).
+- Instalarea dependențelor, sincronizarea Android și validarea manifestului sursă, resurselor și celor trei pluginuri au trecut. 4/4 teste pentru programarea locală au trecut. În Chromium cu interfața nativă simulată au trecut permisiunea, programarea, anularea și exporturile JSON și ICS.
+- Compilarea Gradle locală este blocată de conexiunea la serviciul de distribuție Gradle. Mediul nu are Android SDK sau JDK complet. Proprietarul permite verificarea compilării, fără publicarea sau încărcarea unui APK în GitHub.
+- În main, fluxul manual pentru Cloudflare citește development-v07. Modificările din ui-premium-turcoaz nu devin active automat prin acest flux. Nu s-au integrat ramuri și nu s-a solicitat publicare.

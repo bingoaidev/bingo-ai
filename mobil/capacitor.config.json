@@ -1,0 +1,8 @@
+{
+  "appId": "ro.bingoai.garaj.test",
+  "appName": "BINGO Test",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_bingo_alert", "iconColor": "#086477" } }
+}
