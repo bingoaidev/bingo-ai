@@ -137,3 +137,11 @@ Nu modifica `main`, `Muse-app` sau Cloudflare fără aprobare. Nu folosi GitHub 
 - Instalarea dependențelor, sincronizarea Android și validarea manifestului sursă, resurselor și celor trei pluginuri au trecut. 4/4 teste pentru programarea locală au trecut. În Chromium cu interfața nativă simulată au trecut permisiunea, programarea, anularea și exporturile JSON și ICS.
 - Compilarea Gradle locală este blocată de conexiunea la serviciul de distribuție Gradle. Mediul nu are Android SDK sau JDK complet. Proprietarul permite verificarea compilării, fără publicarea sau încărcarea unui APK în GitHub.
 - În main, fluxul manual pentru Cloudflare citește development-v07. Modificările din ui-premium-turcoaz nu devin active automat prin acest flux. Nu s-au integrat ramuri și nu s-a solicitat publicare.
+
+### CIAND · Verificarea compilării din 20 decembrie 2026
+
+- [GitHub Actions, rularea 50655722619](https://github.com/bingoaidev/bingo-ai/actions/runs/50655722619) a verificat commitul `c98cb4f298a129d53d167f7409466d34e21ebd82` pe ui-premium-turcoaz. Compilarea Android de test pe JDK 21 și SDK 36 a reușit. Gradle a raportat 186 operații executate în 1 min 37 s.
+- Identificatorul din manifestul final este `ro.bingoai.garaj.test`. Verificarea a confirmat prezența POST_NOTIFICATIONS și absența SCHEDULE_EXACT_ALARM și USE_EXACT_ALARM. Nu s-au cerut permisiuni de pe telefonul proprietarului.
+- Etapa de ștergere a pachetului temporar a trecut. Lista de artefacte a rulării conține zero elemente. Nu există un APK descărcabil. Proprietarul a cerut exclusiv verificarea compilării, fără publicarea pachetului.
+- Această verificare folosește un flux limitat la modificările propriului fișier pe ramura ui-premium-turcoaz, cu mesaj de commit care începe cu CIAND. Nu se declanșează la actualizarea acestui jurnal. Fluxul nu încarcă fișiere și nu publică în Cloudflare sau Google Play.
+- Următoarele verificări pe un Android fizic presupun o metodă de instalare privată aleasă de proprietar. Rămân de verificat livrarea efectivă a notificărilor cu aplicația închisă, după repornire și în regim de economisire a bateriei, partajarea prin meniul sistemului și AI real. Nu presupune că o compilare reușită confirmă aceste funcții.
