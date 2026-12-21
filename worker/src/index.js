@@ -1,3 +1,4 @@
+import { club } from './club.js';
 import { alerte } from "./alerte.js";
 export { AlarmeAuto } from "./alerte.js";
 // BINGO AI – Worker Cloudflare (BIN-5)
@@ -284,6 +285,13 @@ export async function verificaPlafon(env, cheie, azi = new Date()) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/club") {
+      const origine = request.headers.get("Origin");
+      if (origine === "null" || !originePermisa(origine,url,env)) return eroare(403,"origine","Origine nepermisă.");
+      const cors = anteteCors(origine);
+      try { return await club(request,env,accesPermis(request,env),cors); }
+      catch { return eroare(503,"club","Club temporar indisponibil.",cors); }
+    }
     if (url.pathname === "/api/alerte" || url.pathname === "/api/alerte/config") {
       try { return await alerte(request, env, accesPermis(request,env)); }
       catch { return eroare(503, "alerte", "Programarea notificărilor este momentan indisponibilă."); }

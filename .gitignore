@@ -16,3 +16,6 @@ teste/_tmp*/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Motor OCR generat la pregătirea aplicației
+/app/ocr/

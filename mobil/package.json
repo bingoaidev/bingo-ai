@@ -1,6 +1,6 @@
 {
   "name": "bingo-android-test",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
-    "esbuild": "0.28.2"
+    "@tesseract.js-data/ron": "1.0.0",
+    "esbuild": "0.28.2",
+    "tesseract.js-core": "6.1.2"
   }
 }

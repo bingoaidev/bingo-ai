@@ -62,12 +62,14 @@ function saveProfile(){
  if(!c.km||$('km').validity.badInput)errors.push('kilometrajul trebuie să fie între 0 și 3.000.000 km, fără zecimale');
  if(vin&&!validVin(vin))errors.push('VIN trebuie să conțină 17 litere sau cifre, fără I, O sau Q');
  if(errors.length){$('profileErr').textContent=errors.join('. ')+'.';return}
+ if(!window.Atelier.readProfile(c))return;
  if(vin)c.vin=vin;else delete c.vin;
  $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage')
 }
 function editProfile(){
  const c=data.car||{};
  for(const k of ['make','model','year','km','vin'])$(k).value=c[k]??'';
+ window.Atelier.edit(c);
  $('profileErr').textContent='';$('anuleazaProfil').classList.toggle('hidden',!data.car);
  show('profile');window.scrollTo(0,0);
 }
@@ -79,10 +81,11 @@ function render(){
  $('personality').value=data.personality||'direct';
  $('xp').textContent=data.xp||0;
  const lv=1+Math.floor((data.xp||0)/50);
- $('level').textContent=lv;$('reward').textContent=lv>=5?'coroană':lv>=3?'pelerină':lv>=2?'insignă':'standard';
+ $('level').textContent=lv;
  $('agentTitle').textContent='Asistent '+(data.name||'BINGO');
  $('agentName').value=data.name||'BINGO';
- $('askName').textContent='Întreabă '+(data.name||'BINGO');
+ $('msg').placeholder='Întreabă '+(data.name||'BINGO')+'…';
+ window.Atelier?.refresh();window.Club?.refresh();window.BingoWeek?.refresh();window.BingoScan?.refresh();
  $('endpoint').value=data.endpoint||'';$('token').value=data.token||'';
  for(const k of ['rca','itp','rov','service','oil','interval'])$(k).value=data[k]??(k==='interval'?'10000':'');
  $('kmNow').value=c.km??'';
@@ -96,11 +99,15 @@ function refreshAI(){
 function tab(id){
  const sections=['garage','assistant','docs','maintenance','parts','settings'];
  if(!sections.includes(id))return;
+ if(id==='docs'||id==='maintenance')window.BingoWeek?.mark(id);
  for(const x of sections)$(x).classList.toggle('hidden',x!==id);
  document.querySelectorAll('nav button').forEach(el=>{
   if(el.dataset.on==='click:tab:'+id)el.setAttribute('aria-current','page');
   else el.removeAttribute('aria-current')
  });
+ $('mapNotice').textContent='';
+ $('chatForm').classList.toggle('selected',id==='assistant');
+ if(id!=='assistant'&&document.activeElement===$('msg'))$('msg').blur();
  window.scrollTo(0,0);
  if(id==='assistant'){refreshAI();if(history.length)toInput()}
 }
@@ -147,7 +154,7 @@ function renderGarage(azi=new Date()){
  const c=data.car||{},fields=[c.make,c.model,c.year,c.km,data.rca,data.itp,data.rov,data.oil];
  const count=fields.filter(v=>v!=null&&v!=='').length;
  $('garageCar').textContent=[c.make,c.model].filter(Boolean).join(' ')||'Profil auto';
- $('garageInfo').textContent=[c.year,c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
+ $('garageInfo').textContent=[c.year,str(c.engine,36),str(c.drive,10),c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
  $('garageBar').value=count;
  $('garageStatus').textContent=count+' / '+fields.length+' · '+Math.round(count*100/fields.length)+'%';
  const docs=Object.keys(NUME_DOC).filter(k=>data[k]).map(k=>({key:k,...stareDoc(data[k],azi)})).sort((a,b)=>a.n-b.n);
@@ -162,6 +169,10 @@ function renderGarage(azi=new Date()){
  const u=stareUlei(data.oil,data.interval,c.km);
  if(u.c==='warn'||u.c==='bad')alerts.push({text:u.t,level:u.c,tab:'maintenance',field:'kmNow'});
  alerts.sort((a,b)=>Number(b.level==='bad')-Number(a.level==='bad'));
+ const critical=alerts.find(a=>a.level==='bad');
+ $('urgent').classList.toggle('hidden',!critical);
+ $('urgent').textContent=critical?critical.text+'  ›':'';
+ $('urgent').onclick=critical?()=>{tab(critical.tab);$(critical.field).focus()}:null;
  const first=docs[0];
  $('garageDoc').textContent=first?NUME_DOC[first.key]+' · '+data[first.key].split('-').reverse().join('.')+'  ·  '+docs.length+'/3 salvate':'Adaugă RCA, ITP și rovinieta';
  $('garageOil').textContent=data.oil?'Următorul la '+km(Number(data.oil)+Number(data.interval||10000)):'Adaugă ultimul schimb și intervalul';
@@ -185,7 +196,18 @@ function refreshTermene(){const today=new Date();renderDocs(today);renderAlerte(
 let tmTermene=null;function ceasTermene(){clearInterval(tmTermene);tmTermene=document.hidden?null:setInterval(refreshTermene,60000)}ceasTermene();document.addEventListener('visibilitychange',()=>{ceasTermene();if(!document.hidden)refreshTermene()});
 function updateOil(){const s=stareUlei(data.oil,data.interval,data.car&&data.car.km),el=$('oilState');el.textContent=s.t;el.className='small'+(s.c?' st-'+s.c:'');let n=Number(data.oil)+Number(data.interval||10000);$('nextOil').textContent=data.oil?'Următorul schimb de ulei estimat: '+n.toLocaleString('ro-RO')+' km':'Introdu ultimul schimb de ulei.'}
 function bubble(t,cls){let d=document.createElement('div');d.className='bubble '+cls;d.setAttribute('role','article');d.setAttribute('aria-label',cls==='me'?'Tu':(data.name||'BINGO'));d.textContent=t;$('chat').appendChild(d)}
-function toInput(){const m=$('msg');if(!$('assistant').classList.contains('hidden')&&m.offsetParent)m.scrollIntoView({block:'nearest'})}
+function toInput(){
+ if(!$('assistant').classList.contains('hidden'))$('chat').lastElementChild?.scrollIntoView({block:'nearest'})
+}
+function openAssistant(){if($('assistant').classList.contains('hidden'))tab('assistant')}
+for(const ev of ['focus','click'])$('msg').addEventListener(ev,openAssistant);
+$('openMap').addEventListener('click',()=>{
+ const status=$('mapNotice');
+ if(!navigator.onLine){status.textContent='Hărțile necesită internet. Reconectează-te și încearcă din nou.';return}
+ status.textContent='';
+ window.open('https://www.google.com/maps/search/?api=1&query=service%20auto','_blank','noopener,noreferrer')
+});
+addEventListener('online',()=>{$('mapNotice').textContent=''});
 function renderChat(){const c=$('chat');while(c.children.length>1)c.lastChild.remove();for(const m of history)bubble(m.content,m.role==='user'?'me':'bot')}
 // BIN-7: cereri AI cu limită de timp, fără trimiteri simultane, erori clare în română.
 const TIMEOUT_MS=30000,ISTORIC_TRIMIS=20;let busy=false;
@@ -193,7 +215,7 @@ function aiEndpoint(){return data.endpoint||(!standalone&&/\.workers\.dev$/i.tes
 function validEndpoint(u){if(/^\/api\/[\w\/-]*$/.test(u))return !standalone;try{return new URL(u).protocol==='https:'}catch(e){return false}}
 function errMsg(status,j){const m=j&&j.error&&typeof j.error.message==='string'?j.error.message.slice(0,300):'';return m||({401:'Cod de acces lipsă sau greșit. Verifică Setările.',403:'Serverul AI a refuzat cererea.',404:'Adresa serverului AI nu există. Verifică Setările.',413:'Mesajul este prea lung.',429:'Prea multe mesaje într-un timp scurt. Așteaptă puțin și încearcă din nou.'}[status]||(status>=500?'Serverul AI are o problemă temporară. Încearcă din nou.':'Cererea către serverul AI a eșuat (cod '+status+').'))}
 function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');$('state').textContent=b?'BINGO caută un răspuns…':''}
-async function send(){if(busy)return;let message=$('msg').value.trim();if(!message)return;$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
+async function send(){if(busy)return;let message=$('msg').value.trim();if(!message)return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
 if(!validEndpoint(ep)){bubble('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).','bot');toInput();return}
 setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
 const {make,model,year,km}=data.car||{};

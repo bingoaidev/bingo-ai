@@ -5,7 +5,7 @@
 // - actualizare controlată: noua versiune așteaptă („waiting”) până când utilizatorul apasă „Actualizează”;
 // - datele utilizatorului stau în localStorage (bingo06) și nu sunt atinse de service worker.
 // La fiecare versiune nouă a aplicației se schimbă VERSIUNE (altfel telefoanele nu primesc actualizarea).
-const VERSIUNE = '0.7.4';
+const VERSIUNE = '0.7.5';
 const PREFIX = 'bingo-shell-';
 const CACHE = PREFIX + VERSIUNE;
 const FISIERE = [
@@ -14,6 +14,11 @@ const FISIERE = [
   'manifest.webmanifest',
   'app.js',
   'termene.js',
+  'atelier.js',
+  'club.js',
+  'maestro.js',
+  'descopera.js',
+  'scanare.js',
   'stil.css',
   'confidentialitate.html',
   'icons/bingo-192.png',
@@ -52,6 +57,17 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Google, server AI extern: doar rețea
   if (/\/api\//.test(url.pathname)) return; // API: niciodată din cache
+  if (url.pathname.endsWith('/ocr/engine.js')||url.pathname.endsWith('.webm')) {
+    if(req.headers.has('Range'))return;
+    e.respondWith(caches.open(CACHE).then(async cache=>{
+      const hit=await cache.match(req);
+      if(hit)return hit;
+      const response=await fetch(req);
+      if(response.status===200)await cache.put(req,response.clone());
+      return response
+    }));
+    return;
+  }
   if (req.mode === 'navigate') {
     e.respondWith(
       caches.open(CACHE).then(async (c) => (await c.match(req, { ignoreSearch: true })) || (await c.match(INDEX)) || fetch(req)),

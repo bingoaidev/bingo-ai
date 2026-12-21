@@ -34,12 +34,14 @@
     "AI_LIMITA_ZILNICA_UTILIZATOR": "30",
     "AI_LIMITA_ZILNICA_GLOBALA": "250",
     // Alte origini permise (CORS), separate prin virgulă. Originea Worker-ului este permisă implicit.
-    "ORIGINI_PERMISE": ""
+    "ORIGINI_PERMISE": "",
+    "CLUB_ACTIV": "nu"
   },
 
   // BIN-6: limitarea cererilor – https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
   // 10 mesaje / 60 s per cheie (cod de acces sau IP). Limita este aproximativă și per locație Cloudflare.
   "ratelimits": [
+    { "name": "LIMITA_CLUB", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
     { "name": "LIMITA_CHAT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
   ],
 
@@ -52,11 +54,13 @@
   // BIN-38. Alertele sunt inactive fără ACCES_TOKEN și configurația VAPID de pe server.
   "durable_objects": { "bindings": [
     { "name": "CONTOR_ZILNIC", "class_name": "ContorZilnic" },
+    { "name": "CLUBURI", "class_name": "ClubAuto" },
     { "name": "ALARME", "class_name": "AlarmeAuto" }
   ] },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["ContorZilnic"] },
-    { "tag": "v2", "new_sqlite_classes": ["AlarmeAuto"] }
+    { "tag": "v2", "new_sqlite_classes": ["AlarmeAuto"] },
+    { "tag": "v3", "new_sqlite_classes": ["ClubAuto"] }
   ],
 
   // Jurnalele nu conțin mesajele utilizatorilor (doar codurile de eroare); eșantionare pentru a rămâne în limitele gratuite.

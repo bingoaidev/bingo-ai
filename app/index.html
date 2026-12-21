@@ -1,50 +1,83 @@
-<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#147f91"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preload" as="image" type="image/webp" href="img/anvelopa.webp"><link rel="preload" as="image" type="image/webp" href="img/fata.webp">
-<title>BINGO 0.7 – test</title>
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121316"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preload" as="image" type="image/webp" href="img/anvelopa.webp"><link rel="preload" as="image" type="image/webp" href="img/fata.webp">
+<title>BINGO AI · Garaj</title>
 <link rel="stylesheet" href="stil.css">
 <div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" data-on="click:aplicaActualizarea">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><div class="brand"><img src="icons/bingo-192.png" width="56" height="56" alt=""><h1>BINGO</h1></div>
-<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.4</span></div></div>
+<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.5</span></div></div>
 <div id="intro" class="hidden" role="img" aria-label="Animație de bun venit BINGO. Atinge pentru a sări peste."><div class="mascot"><div class="shadow"></div><div class="tire"></div><div class="face"></div></div><div class="welcome" id="welcome"></div></div>
 <div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><p class="muted">Completează marca, modelul, anul și kilometrajul.</p><input id="make" maxlength="40" aria-label="Marcă" placeholder="Marcă (ex. Volvo)"><input id="model" maxlength="40" aria-label="Model" placeholder="Model (ex. XC60)"><input id="year" inputmode="numeric" min="0" aria-label="An fabricație" type="number" placeholder="An fabricație"><input id="km" inputmode="numeric" min="0" aria-label="Kilometraj" type="number" placeholder="Kilometraj"><label>VIN <span class="muted">(opțional)</span><input id="vin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 caractere" aria-describedby="vinNote"></label>
 <small id="vinNote" class="muted">Seria rămâne în profil și în copia JSON. BINGO o exclude din datele trimise automat la chat.</small>
+<details id="moreCar"><summary>Caroserie, culoare și motorizare</summary>
+<div class="stack">
+<label>Caroserie<select id="bodyType"><option value="">După model, orientativ</option><option value="suv">SUV / Crossover</option><option value="sedan">Sedan</option><option value="wagon">Break</option><option value="hatch">Hatchback</option><option value="coupe">Coupé</option><option value="pickup">Pick-up</option></select></label>
+<div id="profileScene" class="scene"></div>
+<label>Culoarea mașinii<input type="color" id="paint" value="#ba7347"></label>
+<label>Denumire sau cod vopsea<input id="colorCode" maxlength="32" placeholder="Ex. Crystal White"></label>
+<label>Echipare / generație<input id="trim" maxlength="40" placeholder="Ex. Momentum, generația I"></label>
+<label>Motorizare<input id="engine" maxlength="36" placeholder="Ex. 2.4 D5"></label>
+<div class="two"><label>Cilindree, cm³<input id="cc" min="1" max="30000" type="number" inputmode="numeric"></label>
+<label>Putere, CP<input id="hp" min="1" max="9999" type="number" inputmode="numeric"></label></div>
+<label>Combustibil<select id="fuel"><option value="">Nespecificat</option><option>Benzină</option><option>Motorină</option><option>Hibrid</option><option>Hibrid plug-in</option><option>Electric</option><option>GPL</option><option>GNC</option><option>Altul</option></select></label>
+<div class="two"><label>Cutie<select id="gear"><option value="">Alege</option><option>Manuală</option><option>Automată</option><option>CVT</option><option>Robotizată</option></select></label>
+<label>Tracțiune<select id="drive"><option value="">Alege</option><option>Față</option><option>Spate</option><option>AWD</option><option>4×4</option></select></label></div>
+</div></details>
 <p id="profileErr" class="status small" role="alert"></p><button data-on="click:saveProfile">Salvează și continuă</button>
 <button id="anuleazaProfil" class="secondary hidden" data-on="click:cancelProfile">Anulează</button></div></div>
-<div id="app" class="screen hidden"><header><div><h1>BINGO <span class="c-accent">AI</span></h1><div id="car" class="muted"></div></div><button class="secondary" data-on="click:editProfile" id="editTop">Profil</button></header><nav aria-label="Navigare principală">
+<div id="app" class="screen hidden"><header><div><h1><button id="wordmark" aria-label="BINGO · semnificația numelui">BINGO</button></h1><div id="car" class="muted"></div></div>
+<button class="secondary" data-on="click:editProfile" id="editTop">Profil auto</button>
+<button id="myAvatar" aria-label="Avatarul meu"></button></header>
+<div id="dock">
+<form class="row" id="chatForm" data-on="submit:send">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8M19 1v6m-3-3h6"/></svg>
+<input id="msg" aria-label="Mesaj pentru asistent" type="text" enterkeyhint="send" autocomplete="off" placeholder="Întreabă BINGO…">
+<button type="submit" aria-label="Trimite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+<p id="mapNotice" class="muted" role="status"></p>
+<nav aria-label="Navigare principală">
 <button data-on="click:tab:garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M6 17v-3l2-4h8l2 4v3M6 14h12M6 17h12M7 17v2M17 17v2"/></svg><span>Garaj</span></button>
-<button aria-label="Asistent AI" data-on="click:tab:assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M9 12h6"/></svg><span>AI</span></button>
+<button id="openMap" aria-label="Hărți, service-uri auto în apropiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Hărți</span></button>
 <button aria-label="Documente" data-on="click:tab:docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>Acte</span></button>
 <button aria-label="Întreținere" data-on="click:tab:maintenance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4 3-3a6 6 0 0 1-8 8l-6 6-4-4 6-6a6 6 0 0 1 8-8z"/></svg><span>Revizii</span></button>
 <button aria-label="Piese auto" data-on="click:tab:parts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Piese</span></button>
-<button data-on="click:tab:settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Setări</span></button></nav>
+<button data-on="click:tab:settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Setări</span></button></nav></div>
 
 <section id="garage" class="stack">
+  <button id="urgent" class="hidden"></button>
   <div class="garage-hero">
-    <div><p class="eyebrow">Garajul meu</p><h2 id="garageCar"></h2>
-      <p id="garageInfo"></p></div>
-    <div class="garage-mascot" aria-hidden="true"><div class="tire"></div><div class="face"></div></div>
+    <div class="section-head"><p class="eyebrow">Garajul meu</p><button id="openRank"><span id="rankBadge"></span><span id="garageXP"></span><small id="preview"></small></button></div>
+    <h2 id="garageCar"></h2>
+    <p id="garageInfo"></p>
+    <div class="scene" id="garageScene"></div>
+    <canvas id="photoView" hidden role="img" aria-label="Fotografia mașinii"></canvas><button class="link" hidden id="photoSwitch">Vezi simularea</button>
     <div class="completion">
       <label for="garageBar">Date completate <strong id="garageStatus"></strong></label>
       <progress id="garageBar" max="8" value="0">0 / 8</progress>
     </div>
   </div>
+  <div class="shortcuts">
+   <button id="openStudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg>Atelier<small>Personalizare</small></button>
+   <button id="openGame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3c0 5 2 6 5 6m9-6h4q0 6-5 6m-4 3v6m-5 1h10"/></svg>Joc<small id="gameTease">Recompense</small></button>
+   <button id="openClub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a8 8 0 0 1 9-9 8 8 0 0 1 9 9 8 8 0 0 1-9 8H3l2-4a9 9 0 0 1-2-4Z"/><path d="M8 10h8m-8 4h5"/></svg>Club<small id="clubLabel">Comunitate</small></button>
+   <button id="openReels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="m10 8 6 4-6 4Z"/></svg>Clipuri<small>Pentru tine</small></button>
+  </div>
+  <button id="openWeek" class="service-row"><span>Săptămâna mea<small id="weekTease"></small></span><span>›</span></button>
   <div class="panel stack garage-list">
     <div class="section-head"><h2>Termene și revizii</h2><span id="garageCount"></span></div>
     <div id="garageAlerts" aria-live="polite"></div>
     <button class="service-row" data-on="click:tab:docs"><span>Acte auto<small id="garageDoc"></small></span><span aria-hidden="true">›</span></button>
     <button class="service-row" data-on="click:tab:maintenance"><span>Schimb de ulei<small id="garageOil"></small></span><span aria-hidden="true">›</span></button>
   </div>
-  <button class="ask" data-on="click:tab:assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8M19 1v6m-3-3h6"/></svg><span id="askName">Întreabă BINGO</span></button>
 </section>
-<section id="assistant" class="panel stack hidden"><h2 id="agentTitle">Asistent BINGO</h2><div class="muted">XP: <b id="xp">0</b> · Nivel <b id="level">1</b> · Accesorii: <span id="reward">standard</span></div><p id="alerte" class="small" role="status"></p><div id="chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversație"><div class="bubble bot">Cu ce te pot ajuta? Poți întreba despre o revizie, un document sau un simptom.</div></div><form class="row" id="chatForm" data-on="submit:send"><input id="msg" aria-label="Mesaj pentru asistent" type="text" enterkeyhint="send" autocomplete="off" placeholder="Întreabă despre mașină…"><button type="submit">Trimite</button></form><div id="state" class="muted" role="status"></div><p id="aiInfo" class="muted"></p><button class="secondary hidden" id="configureAI" data-on="click:tab:settings">Configurează AI</button></section>
-<section id="docs" class="panel stack hidden"><h2>Documente auto</h2><p class="muted">Introdu datele de expirare. Modificările se salvează automat pe dispozitiv.</p><label>RCA<input type="date" id="rca" data-on="change:saveDates"></label><p id="rcaSt" class="small" role="status"></p><label>ITP<input type="date" id="itp" data-on="change:saveDates"></label><p id="itpSt" class="small" role="status"></p><label>Rovinietă<input type="date" id="rov" data-on="change:saveDates"></label><p id="rovSt" class="small" role="status"></p><p id="docErr" class="status small" role="alert"></p><p class="muted">BINGO te atenționează în Garaj cu până la 90 de zile înainte de expirarea RCA și cu 30 de zile înainte pentru ITP și rovinietă.</p>
+<section id="assistant" class="panel stack hidden"><h2 id="agentTitle">Asistent BINGO</h2><div class="muted">XP: <b id="xp">0</b> · Nivel <b id="level">1</b> · Rang <span id="reward">Recrut</span></div><p id="alerte" class="small" role="status"></p><div id="chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversație"><div class="bubble bot">Cu ce te pot ajuta? Poți întreba despre o revizie, un document sau un simptom.</div></div><div id="state" class="muted" role="status"></div><p id="aiInfo" class="muted"></p><button class="secondary hidden" id="configureAI" data-on="click:tab:settings">Configurează AI</button></section>
+<section id="docs" class="panel stack hidden"><h2>Documente auto</h2><button class="scan">Scanează polița RCA sau o factură</button><p class="muted receiptStatus" role="status"></p><p class="muted">Introdu datele de expirare. Modificările se salvează automat pe dispozitiv.</p><label>RCA<input type="date" id="rca" data-on="change:saveDates"></label><p id="rcaSt" class="small" role="status"></p><label>ITP<input type="date" id="itp" data-on="change:saveDates"></label><p id="itpSt" class="small" role="status"></p><label>Rovinietă<input type="date" id="rov" data-on="change:saveDates"></label><p id="rovSt" class="small" role="status"></p><p id="docErr" class="status small" role="alert"></p><p class="muted">BINGO te atenționează în Garaj cu până la 90 de zile înainte de expirarea RCA și cu 30 de zile înainte pentru ITP și rovinietă.</p>
 <button class="secondary" data-on="click:openReminders">Notificări și calendar</button></section>
-<section id="maintenance" class="panel stack hidden"><h2>Întreținere</h2><label>Ultimul schimb de ulei, km<input type="number" id="oil" inputmode="numeric" min="0" data-on="change:saveDates"></label>
+<section id="maintenance" class="panel stack hidden"><h2>Întreținere</h2><button class="scan">Scanează factura de service</button><p class="muted receiptStatus" role="status"></p><label>Ultimul schimb de ulei, km<input type="number" id="oil" inputmode="numeric" min="0" data-on="change:saveDates"></label>
 <label>Interval schimb ulei, km<input type="number" id="interval" inputmode="numeric" min="1000" max="100000" value="10000" data-on="change:saveDates"></label>
 <label id="kmNowLbl">Kilometraj actual, km<input type="number" id="kmNow" inputmode="numeric" min="0" data-on="change:saveDates"></label><p id="nextOil"></p><p id="oilState" class="small" role="status"></p><p id="oilErr" class="status small" role="alert"></p>
 <label>Data următoarei revizii (opțional)<input type="date" id="service" data-on="change:saveDates"></label>
 <p id="serviceSt" role="status" class="small"></p>
 <p class="muted">Pentru o alertă programată, adaugă data reviziei. Atenționarea la 1.000 km rămași se recalculează când actualizezi kilometrajul.</p>
-<button class="secondary" data-on="click:openReminders">Notificări și calendar</button></section>
+<button class="secondary" data-on="click:openReminders">Notificări și calendar</button>
+<h3>Istoric documente confirmate</h3><div id="receipts" class="stack"></div></section>
 <section id="parts" class="panel stack hidden"><h2>Căutare piese auto</h2><p class="muted">Căutarea Google necesită internet. Verifică compatibilitatea pieselor după codul OEM sau VIN.</p><form class="stack" id="partForm" data-on="submit:findPart"><input id="partQuery" aria-label="Piesa căutată" type="search" enterkeyhint="search" placeholder="Ex. alternator, filtru ulei"><button type="submit">Caută pe Google</button></form><p id="partStatus" class="muted"></p></section>
 <section id="settings" class="panel stack hidden"><h2>Setări AI</h2>
 <label>Stilul asistentului<select id="personality" data-on="change:saveSettings"><option value="direct">Direct</option><option value="friendly">Prietenos</option><option value="expert">Expert</option></select></label>
@@ -63,5 +96,206 @@
 </div>
 <h2>Mașină și date</h2><button class="secondary" data-on="click:replay">↻ Intro</button>
 <button data-on="click:exportData">Exportă datele JSON</button><label>Importă date JSON<input type="file" id="importFile" accept="application/json,.json" data-on="change:importData"></label><button data-on="click:editProfile">Editează profilul mașinii</button><a id="legal" href="confidentialitate.html">Confidențialitate și termeni</a><p id="settingsStatus" class="muted" role="status"></p><button id="undoImport" class="hidden" data-on="click:undoImport">Anulează importul</button></section></div>
+<dialog id="maestro" aria-labelledby="rankTitle">
+ <div class="section-head cap"><h2 id="rankTitle">Maestro</h2><button class="dismiss" aria-label="Închide progresul">×</button></div>
+ <div class="stack">
+  <div class="exhibit rankSummary">
+   <div class="section-head"><strong id="rankName"></strong><small id="rankPoints"></small></div>
+   <progress id="rankBar" max="100" aria-label="Progres spre următorul rang"></progress><p id="rankNext"></p><progress id="milestone" max="25" aria-label="Prag de 25 de runde"></progress><p id="near"></p>
+  </div>
+  <div id="showcase" aria-label="Vitrina personală"></div>
+  <details open><summary>Arbore de competențe</summary><div id="tree" class="stack"></div></details>
+  <details id="rewardsList"><summary>Recompense și seif</summary>
+   <div class="stack">
+    <p id="dropInfo"></p><button id="openChest">Deschide cufărul</button>
+    <p id="vaultInfo"></p><progress id="vaultMeter" aria-label="Seif" max="5"></progress>
+    <button id="vault">Deschide seiful</button>
+    <p id="meritInfo"></p><button id="scratch">Răzuiește cardul</button>
+    <p class="muted">Glisează degetul peste card sau apasă pentru a-l dezvălui.</p>
+    <div id="scratchOffer" class="hidden stack">
+     <strong id="offered"></strong>
+     <div class="two"><button id="accept">Păstrează</button><button id="reroll" class="secondary">Schimbă</button></div>
+    </div>
+    <p id="prizeStatus" role="status"></p>
+    <p class="muted">Premiile sunt gratuite, virtuale și fără valoare în bani. Cuferele se acordă după runde câștigate.</p>
+   </div>
+  </details>
+  <details><summary>Capitole · Proiectul de noapte</summary><div id="chapters" class="stack"></div></details>
+  <details><summary>Teme și sunete</summary><div class="stack">
+   <label>Paletă<select id="palette"><option value="auto">După rang</option><option value="copper">Cupru</option><option value="neon">Neon</option><option value="ice">Gheață</option></select></label>
+   <label>Sunete<select id="audioPack"><option value="off">Oprite</option><option value="soft">Cristal</option><option value="low">Bas</option></select></label>
+   <p class="muted">Tema Neon apare la cinci victorii. Tema Gheață se găsește în cufere.</p>
+  </div></details>
+  <button id="startGame">Joacă Perechi auto</button>
+  <button id="goWeek" class="secondary">Bilanț săptămânal</button>
+ </div>
+</dialog>
+<dialog id="initials" aria-labelledby="nameTitle">
+ <div class="section-head cap"><h2 id="nameTitle">BINGO</h2><button class="dismiss" aria-label="Închide explicația">×</button></div>
+ <div class="meaning">
+  <p><b>B</b>uilds <small>Personalizare</small></p><p><b>I</b>nspection <small>Verificări</small></p>
+  <p><b>N</b>otes <small>Notițe</small></p><p><b>G</b>arage <small>Garaj</small></p><p><b>O</b>wners <small>Proprietari</small></p>
+ </div>
+</dialog>
+<dialog id="shorts" aria-labelledby="videoTitle">
+ <div class="section-head cap"><h2 id="videoTitle">Pentru tine</h2>
+  <button class="link" id="videoOptions">Preferințe</button>
+  <button class="dismiss" aria-label="Închide clipurile">×</button>
+ </div>
+ <div id="reels" tabindex="0" aria-label="Clipuri auto, glisează în sus sau în jos"></div>
+</dialog>
+<dialog id="taste" aria-labelledby="tasteTitle">
+ <div class="section-head cap"><h2 id="tasteTitle">Ce vrei să vezi?</h2><button class="dismiss" aria-label="Închide preferințele">×</button></div>
+ <div class="stack">
+  <p>La prima vizită vezi subiecte variate. Aprecierile și vizionările până la final aduc mai multe clipuri asemănătoare. Trecerea rapidă mai departe contează mai puțin.</p>
+  <p class="muted">Poți favoriza subiecte și aici. Preferințele se păstrează pe dispozitiv. Urmărește clipurile doar când ești parcat.</p>
+  <div id="topics" class="stack"></div>
+  <button id="restartFeed">Resetează recomandările</button>
+ </div>
+</dialog>
+<dialog id="scanner" aria-labelledby="scanTitle">
+ <div class="section-head cap"><h2 id="scanTitle">Scanare document</h2><button class="dismiss" aria-label="Închide scanarea">×</button></div>
+ <div class="stack">
+  <p class="muted">Alege o fotografie clară, cu pagina dreaptă. Textul este citit pe dispozitiv. Fotografia nu se salvează în BINGO și nu se trimite la server.</p>
+  <label>Factură sau poliță RCA<input type="file" id="scanFile" accept="image/jpeg,image/png,image/webp"></label>
+  <p id="scanStatus" role="status" class="status"></p>
+  <details id="manualScan"><summary>Text citit sau lipit manual</summary>
+   <div class="stack"><label>Textul documentului<textarea rows="5" spellcheck="false" id="scanText" maxlength="16000"></textarea></label>
+   <button id="analyze" class="secondary">Extrage câmpurile</button></div>
+  </details>
+  <div class="stack hidden" id="review">
+   <h3>Verifică înainte de salvare</h3>
+   <label>Document<select id="kind"><option value="rca">Poliță RCA</option><option value="invoice">Factură de service</option></select></label>
+   <label id="expiryRow">Data expirării RCA<input id="expiry" type="date"></label>
+   <div id="invoiceRows" class="stack">
+    <label>Data facturii<input id="issued" type="date"></label>
+    <label>Operațiune<input id="job" maxlength="80" placeholder="Ex. Schimb de ulei"></label>
+    <label>Kilometraj la intervenție (opțional)<input id="meter" type="number" min="0" max="3000000" inputmode="numeric"></label>
+    <label class="tick"><input id="wasOil" type="checkbox">Confirm că a fost un schimb de ulei</label>
+    <label>Următoarea revizie (opțional)<input id="later" type="date"></label>
+   </div>
+   <label>Sumă în lei (opțional)<input id="amount" inputmode="decimal" placeholder="Ex. 450,00"></label>
+   <p class="muted" id="scanPreview"></p>
+   <p id="reviewError" role="alert" class="status"></p>
+   <button id="confirmScan">Confirmă și salvează</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="week" aria-labelledby="weekTitle">
+ <div class="section-head cap"><h2 id="weekTitle">Săptămâna mea</h2><button class="dismiss" aria-label="Închide bilanțul">×</button></div>
+ <div class="stack">
+  <p id="weekRange" class="muted"></p><p id="weekSummary"></p>
+  <div id="weeklyGraph"></div><p id="highlights" class="muted"></p><button id="pastWeek" class="secondary">Săptămâna trecută</button>
+  <div id="quests" class="stack"></div>
+  <button id="claim">Ridică recompensa · 25 XP</button>
+  <label class="tick"><input type="checkbox" id="weeklyOpt">Include un memento luni la 09:00</label>
+  <p class="muted">Opțional, pentru următoarele patru săptămâni. Se adaugă la exportul în calendar și la notificările deja activate. Reîmprospătează exportul dacă modifici datele.</p>
+  <button id="weekSettings" class="secondary">Notificări și calendar</button>
+ </div>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+ <div class="section-head cap"><h2 id="studioTitle">Atelier</h2><button class="dismiss" aria-label="Închide atelierul">×</button></div>
+ <div class="stack">
+  <div class="exhibit"><div class="section-head"><b id="studioModel"></b><span id="studioType" class="eyebrow"></span></div><div class="scene" id="studioScene"></div></div>
+  <div class="section-head"><h3>Vopsea virtuală</h3><button class="link" id="factory">Original</button></div>
+  <div id="finishes" class="choices"></div>
+  <label class="section-head">Nuanță la alegere<input type="color" id="tint"></label>
+  <details><summary>Fotografia mașinii mele</summary><div class="stack">
+   <p class="muted">Poți afișa fotografia reală în Garaj. Pachetele se aplică simulării 2D. Fotografia se salvează aici, separat de export și de Club.</p>
+   <label>Imagine din galerie<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <button class="secondary" hidden id="deletePhoto">Șterge fotografia de pe dispozitiv</button>
+   <p id="photoStatus" class="muted" role="status"></p></div></details>
+  <h3>Pachete de accesorii</h3>
+  <div id="kitList" class="stack"></div>
+  <p class="muted">Simulare 2D după caroserie și an. Accesoriile sunt ilustrative. Verifică dimensiunile, prinderile și omologarea în catalog pentru versiunea ta.</p>
+  <button id="saveKit">Salvează în Garaj</button>
+  <button id="earn" class="secondary">Câștigă finisaje în joc</button>
+  <p class="status" id="studioNote" role="status"></p>
+ </div>
+</dialog>
+<dialog id="game" aria-labelledby="gameTitle">
+ <div class="section-head cap"><h2 id="gameTitle">Perechi auto</h2><button class="dismiss" aria-label="Închide jocul">×</button></div>
+ <div class="stack">
+  <p>Întoarce două cărți și găsește toate perechile de piese. Joacă doar când ești parcat.</p>
+  <label>Dificultate<select id="difficulty"><option value="4">4 perechi · 25 XP</option><option value="6">6 perechi · 40 XP</option><option value="8">8 perechi · 60 XP</option></select></label>
+  <div class="section-head score"><span id="moves"></span><span id="record"></span></div>
+  <div id="race" aria-live="off"><span id="combo"></span><span id="boost"></span></div>
+  <div id="board"></div><p id="duoGame" class="muted"></p><p id="ghost" class="muted"></p>
+  <p id="result" role="status"></p>
+  <div class="two"><button id="newRound" class="secondary">Reia jocul</button><button id="tune">Atelier</button></div>
+  <p id="nextPrize" class="muted"></p>
+  <button id="gameRank" class="secondary">Progres și premii</button>
+  <details id="flashPanel"><summary>Eveniment Flash și multiplicatori</summary><div class="stack">
+   <p>O dată pe zi poți porni 15 minute de XP dublu. Găsește toate perechile în cel mult două mutări per pereche, înainte să expire timpul.</p>
+   <button id="flashStart">Pornește Flash</button><p class="muted" id="flashTime"></p>
+   <p class="muted">10, 20 și 40 de minute active în joc aduc ×1,2, ×1,5 și ×2. Închiderea jocului sau trecerea în fundal încheie sesiunea. După 45 de secunde de pauză, timpul activ se oprește. Găsește perechi la cel mult 12 secunde distanță pentru puncte bonus.</p>
+  </div></details>
+  <details id="echoPanel"><summary>Reluarea recordului meu</summary><div class="stack"><p id="bestTime"></p><div id="echoBoard"></div><p id="echoFrame"></p><button id="playEcho">Reia recordul</button></div></details>
+ </div>
+</dialog>
+<dialog id="driver" aria-labelledby="driverTitle">
+ <div class="section-head cap"><h2 id="driverTitle">Avatarul meu</h2><button class="dismiss" aria-label="Închide avatarul">×</button></div>
+ <form id="avatarForm" class="stack">
+  <div id="portrait"></div>
+  <label>Pseudonim<input id="nickname" minlength="2" maxlength="24" autocomplete="off" required placeholder="Ex. DrumLung"></label>
+  <div class="two">
+   <label>Coafură<select id="hair"><option>Scurt</option><option>Ondulat</option><option>Lung</option><option>Ras</option><option>Șapcă</option></select></label>
+   <label>Păr<select id="hairColor"><option>Brunet</option><option>Șaten</option><option>Blond</option><option>Roșcat</option><option>Argintiu</option></select></label>
+   <label>Ten<select id="skin"><option>Porțelan</option><option>Nisip</option><option>Miere</option><option>Caramel</option><option>Castaniu</option><option>Abanos</option></select></label>
+   <label>Accesoriu<select id="extra"><option>Fără</option><option>Ochelari</option><option>Ochelari de soare</option><option>Barbă</option><option>Barbă și ochelari</option></select></label>
+   <label>Jachetă<select id="jacket"><option>Grafit</option><option>Cognac</option><option>Bleumarin</option><option>Vișiniu</option><option>Verde</option></select></label>
+   <label>Fundal<select id="backdrop"><option>Cupru</option><option>Lavandă</option><option>Oțel</option><option>Nisip</option><option>Salvie</option></select></label>
+  </div>
+  <p class="muted">Avatarul rămâne pe dispozitiv până când publici un mesaj în Club. Alege un pseudonim fără informații personale.</p>
+  <details id="medalsPanel"><summary>Vitrina mea · alege până la 3 trofee</summary><div id="medals" class="stack"></div><p class="muted">Trofeele selectate se văd lângă mesajele noi din Club.</p></details>
+  <p id="avatarError" role="alert" class="status"></p>
+  <button>Salvează avatarul</button>
+ </form>
+</dialog>
+<dialog id="club" aria-labelledby="clubTitle">
+ <div class="section-head cap"><h2 id="clubTitle">Club</h2><button class="dismiss" aria-label="Închide clubul">×</button></div>
+ <div class="stack">
+  <button id="clubProfile" class="secondary"><span id="clubAvatar"></span><span id="alias"></span><span>›</span></button>
+  <div id="joinPanel" class="stack">
+   <p>Discută cu alți șoferi care au ales aceeași marcă și același model, indiferent de an. Apartenența la club se bazează pe profilul declarat.</p>
+   <p class="muted">La intrare transmiți marca, modelul și un identificator de acces. Când scrii, membrii văd pseudonimul, avatarul și mesajul. Ultimele 100 de mesaje se păstrează cel mult 30 de zile. Poți șterge mesajele tale de pe acest dispozitiv.</p>
+   <p class="muted">La publicare sunt vizibile și trofeele alese. Raportarea ascunde mesajul pentru tine. După trei raportări distincte acesta este ascuns și celorlalți cititori.</p><p class="muted" id="clubHost"></p>
+   <button id="joinClub">Intră în club</button>
+  </div>
+  <div id="social" class="hidden stack">
+   <div class="section-head"><button id="readClub" class="link">Actualizează</button><button id="leaveClub" class="link">Ieși din club</button></div>
+   <details id="duoPanel"><summary>Misiune Duo</summary><div class="stack">
+    <p class="muted">Joacă împreună cu un prieten din același club. Terminați fiecare două runde în șapte zile. Bara avansează după ce amândoi ați încheiat câte o rundă.</p>
+    <div id="duoEntry" class="stack">
+     <button id="makeDuo">Creează o echipă</button>
+     <label>Codul de la prieten<input id="duoCode" maxlength="10" autocomplete="off" placeholder="10 caractere"></label>
+     <button id="joinDuo" class="secondary">Intră în echipă</button>
+    </div>
+    <div id="duoTeam" class="hidden stack">
+     <b id="invite"></b><p id="duoInfo"></p>
+     <progress max="2" value="0" aria-label="Runde încheiate de amândoi" id="duoMeter"></progress>
+     <button id="teamPlay">Joacă pentru echipă</button>
+     <button id="cancelDuo" class="link">Încheie misiunea</button>
+    </div>
+    <p id="teamNotice" class="status" role="status"></p>
+   </div></details>
+   <div id="feed" role="log" aria-label="Discuții între membri" tabindex="0"></div>
+   <button id="unmute" class="hidden secondary">Arată autorii ascunși</button>
+   <form id="compose" class="stack">
+    <button id="replyTo" type="button" class="hidden secondary"></button>
+    <label>Mesaj pentru club<textarea rows="2" id="postText" required maxlength="600" placeholder="Ce ai vrea să afli de la ceilalți șoferi?"></textarea></label>
+    <small class="muted">Evită VIN-ul, numărul de înmatriculare și datele de contact.</small>
+    <button id="publish">Publică în club</button>
+   </form>
+  </div>
+  <p role="status" id="clubStatus" class="status"></p>
+ </div>
+</dialog>
+
 <script src="app.js"></script>
-<script src="termene.js"></script></html>
+<script src="termene.js"></script>
+<script src="atelier.js"></script>
+<script src="club.js"></script>
+<script src="maestro.js"></script>
+<script src="descopera.js"></script>
+<script src="scanare.js"></script></html>

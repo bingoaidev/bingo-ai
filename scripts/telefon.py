@@ -26,7 +26,7 @@ def build():
 #legalPanel::backdrop{background:#102b3c70}
 #legalPanel .doc-legal{box-shadow:none;padding:0;border:0}
 </style>''')
-    html = html.replace('Versiunea de test v0.7.4', 'Test local v0.7.4 · Fără notificări push. Poți exporta termenele în calendar.')
+    html = html.replace('Versiunea de test v0.7.5', 'Test local v0.7.5 · Fără notificări push. Poți exporta termenele în calendar.')
     policy = (APP / "confidentialitate.html").read_text(encoding="utf-8").split("<body>")[1].split("</body>")[0]
     policy = re.sub(r'<p><a href="\./">.*?</a></p>', '', policy)
     html = html.replace('<a id="legal" href="confidentialitate.html">Confidențialitate și termeni</a>',
@@ -36,6 +36,16 @@ def build():
 <script>document.getElementById("legal").addEventListener("click",()=>document.getElementById("legalPanel").showModal());</script>
 <script>''' + (APP / 'app.js').read_text(encoding='utf-8') + '</script>')
     html = html.replace('<script src="termene.js"></script>', '<script>' + (APP / 'termene.js').read_text(encoding='utf-8') + '</script>')
+    for script in ['atelier.js','club.js','maestro.js','descopera.js','scanare.js']:
+        html = html.replace(f'<script src="{script}"></script>', '<script>'+(APP/script).read_text(encoding="utf-8")+'</script>')
+    import subprocess
+    subprocess.run(['node',str(APP.parent/'scripts/ocr.mjs')],check=True)
+    engine=(APP/'ocr/engine.js').read_text()
+    assert '</script' not in engine.lower()
+    embedded='<script type="application/octet-stream" id="ocrSource">'+engine+'</script>'
+    for clip in sorted((APP/'clipuri').glob('*.webm')):
+        embedded+='<script type="application/octet-stream" id="video-'+clip.stem+'">'+base64.b64encode(clip.read_bytes()).decode('ascii')+'</script>'
+    html=html.replace('</html>',embedded+'</html>')
     assert not re.search(r'<script src=|<link |<img src="(?!data:)', html)
     return html
 

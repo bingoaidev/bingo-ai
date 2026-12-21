@@ -26,6 +26,14 @@
         if (when>now) events.push({key,label,iso,lead,when});
       }
     }
+    if(profile.weekly===true){
+      const base=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(8-now.getDay())%7,9);
+      if(base<=now)base.setDate(base.getDate()+7);
+      for(let i=0;i<4;i++){
+        const when=new Date(base);when.setDate(base.getDate()+i*7);
+        events.push({key:'weekly',label:'Bilanț săptămânal',iso:day(when),lead:0,when})
+      }
+    }
     return events.sort((a,b)=>a.when-b.when);
   }
 

@@ -1,0 +1,156 @@
+// Feed local. Clasamentul se schimbă la trecerea la următorul clip.
+(()=>{
+ $('wordmark').onclick=()=>$('initials').showModal();
+ const topics=['Mecanică','Personalizare','Mașina mea'];
+ const clips=[
+  ['motor',0,'Cum lucrează pistonul','Biela leagă pistonul de arborele cotit. Observă cum mișcarea alternativă și rotația se sincronizează.'],
+  ['wheels',1,'Câte spițe alegi?','Compară jantele cu 5, 10 și 16 spițe. Poți încerca finisajul bronz în Atelier.'],
+  ['history',2,'Ce versiune ai?','Anul, motorizarea și echiparea te ajută să găsești experiențe relevante pentru mașina ta.'],
+  ['gears',0,'De ce se rotesc invers?','Când două roți dințate exterioare se angrenează, cea mai mică face mai multe rotații.'],
+  ['paint',1,'Trei culori, aceeași siluetă','Vișiniu, cupru sau albastru petrol? Compară nuanțele pe o caroserie virtuală.'],
+  ['mileage',2,'Când urmează revizia?','La kilometrajul ultimului schimb adaugi intervalul ales. Exemplul animat folosește un interval de 8.000 km.'],
+  ['timing',0,'Transmisie prin curea','O curea transmite mișcarea între două fulii. Urmărește reperele când diametrele diferă.'],
+  ['roof',1,'Spațiu pe plafon','Vezi cum se schimbă profilul unui SUV cu bare transversale și cu o cutie de plafon.'],
+  ['trim',1,'Contrast și detalii','Păstrează vopseaua argintie și schimbă pe rând plafonul, oglinzile și finisajul jantelor.']
+ ].map(([id,topic,title,body])=>({id,topic,title,body}));
+ const feed=$('reels'),dialog=$('shorts');
+ const known=id=>clips.some(c=>c.id===id);
+ let order=[],current=-1,viewed=false,since=0,timer,playing=false,paused=false;
+ function prefs(){
+  const raw=data.taste||{};
+  return {likes:Array.isArray(raw.likes)?[...new Set(raw.likes.filter(known))]:[],
+   focus:topics.map((_,i)=>raw.focus?.[i]===true),
+   weight:topics.map((_,i)=>Number(intStr(raw.weight?.[i],-15,15)||0))}
+ }
+ function adjust(fn){
+  const p=prefs();fn(p);
+  data.taste=p;persist()
+ }
+ function signals(){
+  const p=prefs();
+  return topics.map((_,i)=>p.weight[i]+(p.focus[i]?7:0)+clips.filter(c=>c.topic===i&&p.likes.includes(c.id)).length*5)
+ }
+ function ranked(unseen){
+  const weights=signals();
+  return unseen.map(c=>({c,score:weights[c.topic]+Math.random()*1.5})).sort((a,b)=>b.score-a.score).map(o=>o.c)
+ }
+ function start(){
+  const scores=signals();
+  const top=ranked(clips);
+  if(scores.every(s=>s===0)){
+   const trio=topics.map((_,i)=>top.find(c=>c.topic===i));
+   order=[...trio,...top.filter(c=>!trio.includes(c))]
+  }else order=top;
+  current=-1;feed.replaceChildren(...order.map(card));
+  if(!dialog.open)dialog.showModal();
+  feed.scrollTop=0;activate(0)
+ }
+ function setWeight(c,delta){
+  adjust(p=>{p.weight[c.topic]=Math.max(-15,Math.min(15,p.weight[c.topic]+delta))})
+ }
+ function reorder(){
+  const rest=ranked(order.slice(current+1));
+  if(!rest.length)return;
+  if(current>=1&&order[current]?.topic===order[current-1]?.topic){
+   const diff=rest.findIndex(c=>c.topic!==order[current]?.topic);
+   if(diff>0)rest.unshift(rest.splice(diff,1)[0])
+  }
+  order.splice(current+1,rest.length,...rest);
+  const old=feed.scrollTop;
+  while(feed.childElementCount>current+1)feed.lastChild.remove();
+  for(const item of rest)feed.append(card(item));
+  feed.scrollTop=old
+ }
+ function related(c){
+  const {make,model,year}=data.car||{};
+  const car=[make,model,year].filter(Boolean).join(' ');
+  if(c.id==='motor')return ['Explicații · La Garaj Show','https://www.youtube.com/watch?v=zmBy2DnYgbA'];
+  if(c.topic===2&&/^volvo xc[- ]?60\b/i.test(car)&&Number(year)<2017)return ['Prezentare · Volvo XC60','https://www.youtube.com/watch?v=dDxGsURSNCw'];
+  if(c.topic===2&&/^dacia logan mcv\b/i.test(car)&&Number(year)<2021)return ['Test · Logan MCV','https://www.youtube.com/watch?v=t-VTQ0h9FUQ'];
+  return ['Caută prezentări video','https://www.youtube.com/results?search_query='+encodeURIComponent(car+' '+(c.topic===2?'test drive':topics[c.topic])+' română')]
+ }
+ function card(c){
+  const el=document.createElement('article');
+  el.className='reel';el.dataset.id=c.id;el.dataset.topic=c.topic;
+  el.innerHTML=`<div class="section-head"><span class="eyebrow"></span><small></small></div>
+   <div class="film"><video muted playsinline preload="none"></video><button class="play" aria-label="Redă clipul"></button></div>
+   <div class="caption"><h3></h3><p></p><a target="_blank" rel="noopener noreferrer"></a></div>
+   <div class="videoActions"><button class="like"></button><button class="less">Mai rar</button><button class="next" aria-label="Clipul următor">↓</button></div>`;
+  const find=s=>el.querySelector(s),v=find('video');
+  find('small').textContent=(order.indexOf(c)+1)+' / '+clips.length;
+  find('.eyebrow').textContent=c.topic===2?[data.car?.make,data.car?.model].filter(Boolean).join(' '):topics[c.topic];
+  find('h3').textContent=c.title;find('p').textContent=c.body;
+  const [label,url]=related(c);
+  find('a').textContent=label+' · YouTube ›';find('a').href=url;
+  v.setAttribute('aria-label',c.title);v.muted=true;
+  const updateLike=()=>{
+   const yes=prefs().likes.includes(c.id);
+   find('.like').textContent=yes?'♥ Apreciat':'♡ Îmi place';find('.like').setAttribute('aria-pressed',String(yes))
+  };
+  updateLike();
+  find('.like').onclick=()=>{
+   adjust(p=>{p.likes=p.likes.includes(c.id)?p.likes.filter(id=>id!==c.id):[...p.likes,c.id]});
+   updateLike();reorder()
+  };
+  find('.next').onclick=()=>{
+   if(current===order.length-1)start();
+   else feed.scrollTo({top:(current+1)*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  };
+  find('.less').onclick=()=>{setWeight(c,-4);reorder();find('.next').click()};
+  find('.play').onclick=v.onclick=()=>{
+   if(v.paused){paused=false;v.play().catch(()=>{})}else{paused=true;v.pause()}
+  };
+  v.onplay=()=>{
+   if(!dialog.open||el!==feed.children[current]||document.hidden||$('taste').open){v.pause();return}
+   playing=true;find('.play').setAttribute('aria-label','Pauză')
+  };
+  v.onpause=()=>{find('.play').setAttribute('aria-label','Redă clipul')};
+  v.onended=()=>{
+   if(el!==feed.children[current])return;
+   if(!viewed){
+    viewed=true;setWeight(c,2);window.BingoWeek?.mark('watch');reorder()
+   }
+   if(dialog.open&&!document.hidden&&!paused&&!$('taste').open)v.play().catch(()=>{})
+  };
+  v.onerror=()=>{find('small').textContent='Video indisponibil';find('.play').disabled=true};
+  return el
+ }
+ function stop(){
+  for(const v of feed.querySelectorAll('video'))if(!v.paused)v.pause()
+ }
+ function activate(i){
+  if(current===i||!dialog.open||!feed.children[i])return;
+  if(current>=0&&playing&&!viewed&&performance.now()-since<1700&&i>current)setWeight(order[current],-1);
+  stop();current=i;playing=false;paused=false;viewed=false;since=performance.now();
+  const v=feed.children[i].querySelector('video'),id=order[i].id;
+  const raw=$('video-'+id);
+  if(!v.getAttribute('src'))v.src=raw?'data:video/webm;base64,'+raw.textContent:'clipuri/'+id+'.webm';
+  v.currentTime=0;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(()=>{})
+ }
+ feed.addEventListener('scroll',()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>activate(Math.round(feed.scrollTop/feed.clientHeight)),110)
+ },{passive:true});
+ $('openReels').onclick=start;
+ dialog.addEventListener('close',()=>{clearTimeout(timer);stop();current=-1;feed.replaceChildren()});
+ function resume(){
+  if(!paused&&dialog.open&&!document.hidden&&!$('taste').open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   feed.children[current]?.querySelector('video').play().catch(()=>{})
+ }
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());
+ $('videoOptions').onclick=()=>{
+  stop();$('topics').replaceChildren();
+  topics.forEach((name,i)=>{
+   const b=document.createElement('button');b.className='secondary';
+   const refresh=()=>{
+    b.textContent=(prefs().focus[i]?'✓ ':'+ ')+name;b.setAttribute('aria-pressed',String(prefs().focus[i]))
+   };
+   refresh();b.onclick=()=>{adjust(p=>p.focus[i]=!p.focus[i]);refresh();reorder()};
+   $('topics').append(b)
+  });
+  $('taste').showModal()
+ };
+ $('taste').addEventListener('close',resume);
+ $('restartFeed').onclick=()=>{delete data.taste;persist();$('taste').close();start()}
+})();
