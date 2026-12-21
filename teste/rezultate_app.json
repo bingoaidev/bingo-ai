@@ -1,17 +1,21 @@
 {
  "rezumat": {
-  "total": 83,
-  "trecute": 83,
+  "total": 84,
+  "trecute": 84,
   "esuate": 0
  },
  "teste": {
+  "test_harta_si_bara_ai": {
+   "stare": "TRECUT",
+   "durata_s": 0.5
+  },
   "test_bin38_export_calendar_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.6
   },
   "test_bin38_schimbare_ora_si_an_bisect": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_bin38_push_opt_in_editare_si_anulare": {
    "stare": "TRECUT",
@@ -28,12 +32,12 @@
   "test_date_corupte_fara_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat (bingo06_corupt).",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_date_corupte_restaurate_din_backup": {
    "stare": "TRECUT",
    "aviz": "Datele salvate erau deteriorate și au fost restaurate din copia de siguranță.",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_compatibilitate_format_v07": {
    "stare": "TRECUT",
@@ -44,6 +48,7 @@
     "interval",
     "itp",
     "lang",
+    "maestro",
     "name",
     "oil",
     "rca",
@@ -51,12 +56,12 @@
     "schema",
     "xp"
    ],
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
    "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_validare_profil": {
    "stare": "TRECUT",
@@ -82,12 +87,12 @@
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_import_valid": {
    "stare": "TRECUT",
@@ -95,15 +100,15 @@
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_anulat_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.8
+   "durata_s": 0.7
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
@@ -111,7 +116,7 @@
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_cautare_google": {
    "stare": "TRECUT",
@@ -124,7 +129,7 @@
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_export": {
    "stare": "TRECUT",
@@ -138,11 +143,11 @@
     393,
     820
    ],
-   "durata_s": 3.3
+   "durata_s": 4.2
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_android_buton_o_singura_cerere": {
    "stare": "TRECUT",
@@ -150,17 +155,17 @@
   },
   "test_android_raspuns_in_vizor": {
    "stare": "TRECUT",
-   "camp_y": 695,
+   "camp_y": 719,
    "ecran": 839,
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_android_enter_cautare_piese": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_android_atribute": {
    "stare": "TRECUT",
@@ -173,7 +178,7 @@
   "test_chat_timeout_30s": {
    "stare": "TRECUT",
    "mesaj": "Serverul AI nu a răspuns în 30 de secunde. Încearcă din nou.",
-   "durata_s": 30.2
+   "durata_s": 30.3
   },
   "test_chat_erori_in_romana": {
    "stare": "TRECUT",
@@ -185,25 +190,25 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.6
+   "durata_s": 0.7
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_e2e_interfata_cu_worker_real": {
    "stare": "TRECUT",
    "raspuns": "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2",
    "eroare_validare": "Mesajul depășește 2000 de caractere.",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
@@ -211,7 +216,7 @@
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 1.0
+   "durata_s": 0.9
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
@@ -220,16 +225,16 @@
   },
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
-   "octeti": 278,
-   "durata_s": 0.5
+   "octeti": 357,
+   "durata_s": 0.3
   },
   "test_import_instantaneu_si_anulare": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
@@ -248,16 +253,16 @@
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_service_worker_si_cache": {
    "stare": "TRECUT",
    "chei": [
-    "bingo-shell-0.7.4"
+    "bingo-shell-0.7.5"
    ],
    "fisiere": [
     "/app/",
@@ -265,6 +270,11 @@
     "/app/manifest.webmanifest",
     "/app/app.js",
     "/app/termene.js",
+    "/app/atelier.js",
+    "/app/club.js",
+    "/app/maestro.js",
+    "/app/descopera.js",
+    "/app/scanare.js",
     "/app/stil.css",
     "/app/confidentialitate.html",
     "/app/icons/bingo-192.png",
@@ -275,11 +285,11 @@
     "/app/img/anvelopa.webp",
     "/app/img/fata.webp"
    ],
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_offline_dupa_prima_incarcare": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
@@ -293,6 +303,11 @@
     "/manifest.webmanifest",
     "/app.js",
     "/termene.js",
+    "/atelier.js",
+    "/club.js",
+    "/maestro.js",
+    "/descopera.js",
+    "/scanare.js",
     "/stil.css",
     "/confidentialitate.html",
     "/icons/bingo-192.png",
@@ -312,12 +327,12 @@
   },
   "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
    "stare": "TRECUT",
-   "date_pastrate_octeti": 402,
+   "date_pastrate_octeti": 481,
    "durata_s": 1.6
   },
   "test_pwa_versiune_raportata": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_mascota_intro_identica_vizual": {
    "stare": "TRECUT",
@@ -325,14 +340,14 @@
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 11434,
+   "index_html_octeti": 30373,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
   "test_pwa_instalabila_dupa_chrome": {
    "stare": "TRECUT",
    "erori_instalare": [],
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_bin18_calcul_zile_bisecti_si_fusuri_orare": {
    "stare": "TRECUT",
@@ -341,7 +356,7 @@
    "America/Los_Angeles": "corect",
    "Pacific/Kiritimati": "corect",
    "Asia/Kolkata": "corect",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin18_texte_si_praguri_documente": {
    "stare": "TRECUT",
@@ -382,15 +397,15 @@
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_bin18_ulei_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_bin18_trecerea_la_ziua_urmatoare": {
    "stare": "TRECUT",
@@ -398,15 +413,15 @@
   },
   "test_bin18_rezumat_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_bin60_temporizatoare_oprite_cand_ascuns": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_bin12_csp_fara_incalcari": {
    "stare": "TRECUT",
-   "durata_s": 0.8
+   "durata_s": 0.9
   },
   "test_bin11_accesibilitate": {
    "stare": "TRECUT",
@@ -414,23 +429,23 @@
   },
   "test_bin19_intro": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin21_confidentialitate": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.7
   },
   "test_garaj_vin_chat": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.8
   },
   "test_garaj_km_si_acte": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.5
   },
   "test_import_schimbare_server": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.4
   }
  }
 }

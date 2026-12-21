@@ -2,7 +2,7 @@
 
 Asistent auto personal pentru Android: profilul mașinii, termenele documentelor (RCA, ITP, rovinietă), întreținere și ulei, chat AI (Cloudflare Workers AI). Aplicația este o PWA care funcționează și offline.
 
-> Ramura `ui-premium-turcoaz` conține versiunea web de test 0.7.4. Garajul, profilul, actele, reviziile și calendarul se pot testa local. Chatul AI și notificările web reale necesită un server configurat. Vezi [progresul](PROGRES.md) și [testarea pe telefon](docs/NOTIFICARI.md).
+> Ramura `ui-premium-turcoaz` conține versiunea de test 0.7.5. Vezi [ghidul Garajului, Maestro și al cluburilor](docs/MAESTRO.md) și [jurnalul verificărilor](PROGRES.md). Chatul AI, cluburile și alertele web necesită un server configurat.
 
 ## Structură
 
@@ -20,15 +20,17 @@ Arhitectură: un singur Worker servește atât aplicația, cât și API-ul, deci
 ## Rulare locală
 
 ```bash
-# aplicația (fără AI real)
+# generează motorul OCR local, apoi pornește interfața fără AI real
+(cd worker && npm ci)
 python3 -m http.server 8765    # apoi http://127.0.0.1:8765/app/
 
 # teste aplicație (Python 3.11+, Playwright)
 pip install playwright pillow && python3 -m playwright install chromium
-(cd teste && python3 test_app.py && python3 test_telefon.py)
+(cd teste && python3 test_app.py && python3 test_telefon.py && python3 test_maestro.py)
 
 # teste Worker (Node ≥ 22.19)
 (cd worker && npm ci && npm test && npm run test:integrare)
+python3 teste/test_club.py
 ```
 
 Testele folosesc întotdeauna AI simulat și nu consumă din cota Cloudflare.

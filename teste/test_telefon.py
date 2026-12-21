@@ -32,7 +32,7 @@ async def run():
                 await pg.tap("#profile >> text=Salvează")
                 assert await pg.is_visible("#garage")
                 for dest in ['assistant','maintenance','parts','settings','garage','docs']:
-                    await pg.tap('nav [data-on="click:tab:'+dest+'"]')
+                    await pg.tap('#msg' if dest=='assistant' else 'nav [data-on="click:tab:'+dest+'"]')
                     assert await pg.is_visible('#'+dest)
                     assert await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'),dest
                 today=datetime.date.today()
@@ -57,9 +57,9 @@ async def run():
                 backup=json.loads((await (await download.value).path()).read_text())
                 assert backup['car']['km']=='154000' and 'token' not in backup
                 await pg.tap('#legal')
-                assert await pg.is_visible('dialog')
-                await pg.tap('dialog button')
-                assert not await pg.is_visible('dialog')
+                assert await pg.is_visible('#legalPanel')
+                await pg.tap('#legalPanel button')
+                assert not await pg.is_visible('#legalPanel')
                 assert not errors,errors
                 await ctx.close()
                 print('HTML offline OK',width,'px',flush=True)
