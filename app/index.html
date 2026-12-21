@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="stil.css">
 <div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" data-on="click:aplicaActualizarea">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><div class="brand"><img src="icons/bingo-192.png" width="56" height="56" alt=""><h1>BINGO</h1></div>
-<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.6</span></div></div>
+<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.7</span></div></div>
 <div id="intro" class="hidden" role="img" aria-label="Animație de bun venit BINGO. Atinge pentru a sări peste."><div class="mascot"><div class="shadow"></div><div class="tire"></div><div class="face"></div></div><div class="welcome" id="welcome"></div></div>
 <div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><p class="muted">Completează marca, modelul, anul și kilometrajul.</p><div class="two"><label>Marcă<input id="make" maxlength="40" autocapitalize="characters" autocomplete="off"></label>
 <label>Model<input id="model" maxlength="40" autocapitalize="characters" autocomplete="off"></label></div>
@@ -12,10 +12,13 @@
 <div class="two"><label>Generație<input id="generation" maxlength="22" autocapitalize="characters" autocomplete="off"></label>
 <label>Culoare<input id="color" maxlength="32" list="colors" autocapitalize="characters" autocomplete="off"></label></div>
 <datalist id="colors"><option>NEGRU</option><option>ALB</option><option>GRI</option><option>ARGINTIU</option><option>ALBASTRU</option><option>ROȘU</option><option>VERDE</option><option>BEJ</option><option>BRONZ</option><option>MARO</option></datalist>
+<label>Fotografia mașinii tale <span class="muted">(opțional)</span><input id="profileImage" type="file" accept="image/*"></label>
+<small class="muted">Dacă alegi o poză, o păstrăm pe dispozitiv și o afișăm imediat după salvare. O poți schimba din Garaj.</small>
 <label class="tick"><input id="onlinePhoto" type="checkbox" checked>Caută automat o fotografie online dacă lipsește din catalog</label>
 <small class="muted">La salvare, Wikimedia Commons poate primi marca, modelul, generația, anul, caroseria și culoarea. Poți folosi și o fotografie din galerie.</small>
 <label>VIN <span class="muted">(opțional)</span><input id="vin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="vinNote"></label>
 <small id="vinNote" class="muted">Seria rămâne în profil și în copia JSON. Dacă schimbi marca, modelul sau anul, BINGO păstrează separat termenele, VIN-ul și jurnalul fiecărei mașini. BINGO o exclude din datele trimise automat la chat.</small>
+<button id="vinLookup" class="secondary">Verifică VIN online · NHTSA</button><small id="vinStatus" class="muted" role="status"></small>
 <details id="moreCar"><summary>Caroserie, echipare și motorizare</summary>
 <div class="stack">
 <label>Caroserie<select id="bodyType"><option value="">Nespecificată</option><option value="suv">SUV / Crossover</option><option value="sedan">Sedan</option><option value="wagon">Break</option><option value="hatch">Hatchback</option><option value="coupe">Coupé</option><option value="pickup">Pick-up</option></select></label>
@@ -35,9 +38,8 @@
 <button id="myAvatar" aria-label="Avatarul meu"></button></header>
 <div id="dock">
 <form class="row" id="chatForm" data-on="submit:send">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8M19 1v6m-3-3h6"/></svg>
 <input id="msg" aria-label="Mesaj pentru asistent" type="text" enterkeyhint="send" autocomplete="off" placeholder="Întreabă BINGO…">
-<button type="submit" aria-label="Trimite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+<button type="submit" aria-label="Trimite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button type="button" id="pinCamera" aria-label="Atașează fotografia unei piese"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q0-1.5 2-1.5h3L9 4h6l2 2.5h3Q22 6.5 22 8v10q0 2-2 2H4q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button></form>
 <p id="mapNotice" class="muted" role="status"></p>
 <nav aria-label="Navigare principală">
 <button data-on="click:tab:garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M6 17v-3l2-4h8l2 4v3M6 14h12M6 17h12M7 17v2M17 17v2"/></svg><span>Garaj</span></button>
@@ -62,6 +64,7 @@
     <div class="photoTools"><button class="link" id="openStudio">Fotografia mea</button>
      <button class="link" hidden id="photoSwitch">Vezi catalogul</button>
      <a id="googlePhoto" target="_blank" rel="noopener noreferrer">Google Imagini</a></div>
+    <p class="muted" id="savedImage" role="status"></p>
     <div class="completion">
       <label for="garageBar">Date completate <strong id="garageStatus"></strong></label>
       <progress id="garageBar" max="8" value="0">0 / 8</progress>
@@ -73,6 +76,7 @@
    <button id="openClub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a8 8 0 0 1 9-9 8 8 0 0 1 9 9 8 8 0 0 1-9 8H3l2-4a9 9 0 0 1-2-4Z"/><path d="M8 10h8m-8 4h5"/></svg>Club<small id="clubLabel">Comunitate</small></button>
    <button id="openDuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3c0 5 2 6 5 6m9-6h4q0 6-5 6m-4 3v6m-5 1h10"/></svg>Duel<small>Compară XP</small></button>
   </div>
+  <button id="labLink" class="service-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Atelier 3D<small>Fotografiază o piesă sau explorează un model</small></span><span>›</span></button>
   <button id="openWeek" class="service-row"><span>Săptămâna mea<small id="weekTease"></small></span><span>›</span></button>
   <div class="panel stack garage-list">
     <div class="section-head"><h2>Termene și revizii</h2><span id="garageCount"></span></div>
@@ -92,7 +96,7 @@
 <p class="muted">Pentru o alertă programată, adaugă data reviziei. Atenționarea la 1.000 km rămași se recalculează când actualizezi kilometrajul.</p>
 <button class="secondary" data-on="click:openReminders">Notificări și calendar</button>
 <h3>Istoric documente confirmate</h3><div id="receipts" class="stack"></div></section>
-<section id="parts" class="panel stack hidden"><h2>Căutare piese auto</h2><p class="muted">Căutarea Google necesită internet. Verifică compatibilitatea pieselor după codul OEM sau VIN.</p><form class="stack" id="partForm" data-on="submit:findPart"><input id="partQuery" aria-label="Piesa căutată" type="search" enterkeyhint="search" placeholder="Ex. alternator, filtru ulei"><button type="submit">Caută pe Google</button></form><p id="partStatus" class="muted"></p></section>
+<section id="parts" class="panel stack hidden"><h2>Căutare piese auto</h2><button id="openPartLab">Fotografiază o piesă · Atelier 3D</button><p class="muted">Căutarea Google necesită internet. Verifică compatibilitatea pieselor după codul OEM sau VIN.</p><form class="stack" id="partForm" data-on="submit:findPart"><input id="partQuery" aria-label="Piesa căutată" type="search" enterkeyhint="search" placeholder="Ex. alternator, filtru ulei"><button type="submit">Caută pe Google</button></form><p id="partStatus" class="muted"></p></section>
 <section id="settings" class="panel stack hidden"><h2>Setări AI</h2>
 <label>Stilul asistentului<select id="personality" data-on="change:saveSettings"><option value="direct">Direct</option><option value="friendly">Prietenos</option><option value="expert">Expert</option></select></label>
 <label>Numele asistentului<input id="agentName" value="BINGO" data-on="change:saveSettings"></label>
@@ -229,7 +233,9 @@
  <div class="section-head cap"><h2 id="studioTitle">Fotografia mea</h2><button class="dismiss" aria-label="Închide fotografiile">×</button></div>
  <div class="stack">
    <p>Poți folosi fotografia mașinii tale în locul celei din catalog. Fotografia se păstrează pe acest dispozitiv, separat de export și de Club.</p>
+   <label>Fotografiază mașina<input id="takeCarPhoto" type="file" accept="image/*" capture="environment"></label>
    <label>Imagine din galerie<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <button id="recoverPicture" class="secondary" hidden>Asociază fotografia din versiunea anterioară</button>
    <button class="secondary" hidden id="deletePhoto">Șterge fotografia de pe dispozitiv</button>
    <p id="photoStatus" class="muted" role="status"></p>
    <button id="retryPhoto" class="secondary">Caută fotografia pe Wikimedia Commons</button>
@@ -302,4 +308,5 @@
 <script src="club.js"></script>
 <script src="maestro.js"></script>
 <script src="descopera.js"></script>
-<script src="scanare.js"></script></html>
+<script src="scanare.js"></script>
+<script src="asistent.js"></script></html>

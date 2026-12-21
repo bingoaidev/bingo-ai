@@ -35,6 +35,7 @@
     "AI_LIMITA_ZILNICA_GLOBALA": "250",
     // Alte origini permise (CORS), separate prin virgulă. Originea Worker-ului este permisă implicit.
     "ORIGINI_PERMISE": "",
+    "AI_VIZUAL": "nu",
     "CLUB_ACTIV": "nu"
   },
 

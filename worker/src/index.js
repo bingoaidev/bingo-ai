@@ -1,3 +1,4 @@
+import { fotoCerere, familie } from './piesa.js';
 import { club } from './club.js';
 import { alerte } from "./alerte.js";
 export { AlarmeAuto } from "./alerte.js";
@@ -62,6 +63,7 @@ export const REGULI_SISTEM = [
   "Nu inventa coduri OEM, numere de piese, specificații tehnice (cupluri de strângere, capacități, presiuni), prețuri sau termene legale. Dacă nu știi sigur, spune explicit că nu știi și indică sursa oficială potrivită (manualul mașinii, service autorizat, RAR).",
   "Separă clar ce este „probabil” (ipoteză din simptome) de ce este „confirmat” (doar după verificare la service sau cu aparatură). Nu prezenta o ipoteză drept diagnostic.",
   "La simptome care pot afecta siguranța (frâne, direcție, martor roșu de ulei sau temperatură, airbag, fum, miros de combustibil) recomandă oprirea în siguranță și verificarea la un service autorizat.",
+  "Nu deduce compatibilitatea din imagine. Cere codul piesei și motorizarea când este necesar. Recomandă verificarea VIN în profil și confirmarea în catalogul producătorului. Pentru injecție sub presiune sau intervenții interne la motor explică rolul și ce verifică atelierul, fără proceduri improvizate.",
   "Nu cere și nu repeta date personale (CNP, adresă, număr de telefon).",
 ].join(" ");
 
@@ -296,7 +298,8 @@ export default {
       try { return await alerte(request, env, accesPermis(request,env)); }
       catch { return eroare(503, "alerte", "Programarea notificărilor este momentan indisponibilă."); }
     }
-    if (url.pathname !== "/api/chat") {
+    const vizual = url.pathname === "/api/piesa";
+    if (!vizual && url.pathname !== "/api/chat") {
       // Restul căilor sunt servite de Static Assets (app/); aici ajung doar căile /api/* necunoscute.
       return eroare(404, "negasit", "Ruta nu există.");
     }
@@ -309,6 +312,13 @@ export default {
     if (env.LIMITA_CHAT && typeof env.LIMITA_CHAT.limit === "function") {
       const { success } = await env.LIMITA_CHAT.limit({ key: await cheieLimita(request, env) });
       if (!success) return eroare(429, "prea_multe_cereri", "Prea multe mesaje într-un timp scurt. Așteaptă un minut.", { "Retry-After": "60", ...cors });
+    }
+    let foto;
+    if (vizual) {
+      if (env.AI_VIZUAL !== "da" || !env.ACCES_TOKEN || !env.CONTOR_ZILNIC || !env.AI?.run)
+        return eroare(503, "foto_oprit", "Analiza foto nu este activă pe acest server.", cors);
+      foto = await fotoCerere(request);
+      if (foto.error) return eroare(foto.error, "foto_invalida", "Verifică imaginea JPEG și acordul.", cors);
     }
     const cheie = await cheieLimita(request, env);
     let plafon;
@@ -323,6 +333,14 @@ export default {
       return eroare(429, "limita_zilnica", plafon.motiv === "global"
         ? "Limita zilnică de mesaje AI a aplicației a fost atinsă. Încearcă din nou mâine."
         : "Ai atins limita zilnică de mesaje AI. Încearcă din nou mâine.", { "Retry-After": "3600", ...cors });
+    if (vizual) {
+      try {
+        const family = await cuTimeout(familie(env, foto.image), LIMITE.timeoutMs);
+        return raspunsJson({ family, confirmed: false }, 200, cors);
+      } catch (e) {
+        return eroare(e?.timeout ? 504 : 502, "foto_ai", "Analiza vizuală nu a reușit.", cors);
+      }
+    }
     const r = await trateazaChat(request, env);
     for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
     return r;

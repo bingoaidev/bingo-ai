@@ -1,7 +1,7 @@
 # BIN-12: antete de securitate pentru Cloudflare Workers Static Assets
 # https://developers.cloudflare.com/workers/static-assets/headers/
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; manifest-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://vpic.nhtsa.dot.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; manifest-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()

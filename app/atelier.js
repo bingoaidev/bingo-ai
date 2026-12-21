@@ -175,10 +175,13 @@ window.Atelier=(()=>{
  return {edit,readProfile,refresh,afterSave}
 })();
 
-// O singură fotografie pe dispozitiv. Fișierul nu intră în profil, export sau Club.
+// Fotografie separată pe vehicul, doar în baza locală. Fișierul nu intră în profil, export sau Club.
 (()=>{
  let db,record,selected='',run=0;
- const model=()=>vehicleKey();
+ const model=()=>{
+  const c=data.car||{};
+  return 'garaj:'+JSON.stringify([vehicleKey(c),c.vin||'',c.generation||'',c.bodyType||'',c.color||'',c.colorCode||''])
+ };
  const hint=t=>{$('photoStatus').textContent=t};
  function openDB(){
   if(!db)db=new Promise((resolve,reject)=>{
@@ -198,7 +201,7 @@ window.Atelier=(()=>{
   })
  }
  function showPhoto(on){
-  const available=previousKey(record?.model)===model();
+  const available=!!record&&record.model===model();
   $('photoSwitch').hidden=!available;
   $('deletePhoto').hidden=!record;
   $('photoView').hidden=!(on&&available);
@@ -208,8 +211,12 @@ window.Atelier=(()=>{
  async function draw(){
   const id=++run;
   if(!data.car)return;
-  selected=model();showPhoto(false);
-  if(!record||previousKey(record.model)!==selected)return;
+  const key=selected=model();record=null;showPhoto(false);$('recoverPicture').hidden=true;
+  const [saved,legacy]=await Promise.all([stored('get',null,key),stored('get')]);
+  if(id!==run||model()!==key)return;
+  $('recoverPicture').hidden=!!saved||!legacy||previousKey(legacy.model)!==vehicleKey();
+  record=saved;
+  if(!record||record.model!==key)return;
   const bitmap=await createImageBitmap(record.file);
   if(id===run){
    const canvas=$('photoView'),scale=Math.min(1,1200/bitmap.width,800/bitmap.height);
@@ -218,22 +225,34 @@ window.Atelier=(()=>{
   }
   bitmap.close()
  }
- $('photoFile').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file)return;
-  if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>12*1024*1024)return hint('Alege JPG, PNG sau WebP de cel mult 12 MB.');
-  if(record&&!confirm('Înlocuiești fotografia păstrată pe acest dispozitiv?'))return;
+ async function save(file,profile=false){
+  const key=model(),info=t=>{if(key===model())profile?$('savedImage').textContent=t:hint(t)};
+  if(!['image/jpeg','image/webp','image/png','image/heic','image/heif'].includes(file.type)||file.size>32*1024*1024)return info('Alege o fotografie JPG, PNG sau WebP de cel mult 32 MB.');
   try{
-   const next={model:model(),file},b=await createImageBitmap(file);b.close();
-   await stored('put',next);record=next;await draw();hint('Fotografia a fost salvată în Garaj.')
-  }catch{hint('Fotografia nu a putut fi stocată în acest browser.')}
+   const next={model:key,file},bitmap=await createImageBitmap(file);bitmap.close();
+   if(await stored('get',null,key)&&!confirm('Înlocuiești fotografia acestei mașini?'))return;
+   if(key!==model())return;
+   await stored('put',next,key);if(key!==model())return;
+   await draw();info(profile?'':'Fotografia a fost salvată în Garaj.');return true
+  }catch{info('Mașina rămâne în profil. Nu am putut salva fotografia. Încearcă un JPG sau un PNG mai mic.')}
+ }
+ $('takeCarPhoto').onchange=$('photoFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';if(file)save(file)
+ };
+ $('recoverPicture').onclick=async()=>{
+  try{
+   const old=await stored('get');
+   if(!old||previousKey(old.model)!==vehicleKey())return;
+   if(confirm('Păstrezi fotografia veche pentru vehiculul curent?')&&await save(old.file))await stored('delete')
+  }catch{hint('Recuperarea fotografiei nu a reușit.')}
  };
  $('photoSwitch').onclick=()=>showPhoto($('photoView').hidden);
  $('deletePhoto').onclick=async()=>{
   if(!confirm('Elimini fotografia din BINGO?'))return;
-  try{await stored('delete');record=null;run++;$('photoView').width=0;showPhoto(false);hint('Fotografie eliminată.')}
+  const key=model();try{await stored('delete',null,key);if(model()!==key)return;record=null;run++;$('photoView').width=0;showPhoto(false);hint('Fotografie eliminată.')}
   catch{hint('Ștergerea fotografiei nu a reușit.')}
  };
- window.BingoPhoto={catalog:(action,value)=>stored(action,value,'catalog'),refresh:()=>{if(selected!==model())draw().catch(()=>showPhoto(false))}};
- stored('get').then(r=>{record=r;return draw()}).catch(()=>showPhoto(false))
+ window.BingoPhoto={save,catalog:(action,value)=>stored(action,value,'catalog'),refresh:()=>{if(selected!==model())draw().catch(()=>showPhoto(false))}};
+
 })();
 window.Atelier.refresh();

@@ -98,10 +98,12 @@ function saveProfile(){
  if(!window.Atelier.readProfile(c))return;
  if(vin)c.vin=vin;else delete c.vin;
  switchSchedule(c);
- $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage');window.Atelier.afterSave()
+ $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage');
+ const image=$('profileImage').files[0];$('profileImage').value='';$('savedImage').textContent='';
+ if(image)window.BingoPhoto.save(image,true);else window.Atelier.afterSave()
 }
 function editProfile(){
- const c=data.car||{};
+ const c=data.car||{};$('vinStatus').textContent='';$('profileImage').value='';
  for(const k of ['make','model','year','km','vin'])$(k).value=c[k]??'';
  window.Atelier.edit(c);
  $('profileErr').textContent='';$('anuleazaProfil').classList.toggle('hidden',!data.car);
@@ -245,7 +247,7 @@ function aiEndpoint(){return data.endpoint||(!standalone&&/\.workers\.dev$/i.tes
 function validEndpoint(u){if(/^\/api\/[\w\/-]*$/.test(u))return !standalone;try{return new URL(u).protocol==='https:'}catch(e){return false}}
 function errMsg(status,j){const m=j&&j.error&&typeof j.error.message==='string'?j.error.message.slice(0,300):'';return m||({401:'Cod de acces lipsă sau greșit. Verifică Setările.',403:'Serverul AI a refuzat cererea.',404:'Adresa serverului AI nu există. Verifică Setările.',413:'Mesajul este prea lung.',429:'Prea multe mesaje într-un timp scurt. Așteaptă puțin și încearcă din nou.'}[status]||(status>=500?'Serverul AI are o problemă temporară. Încearcă din nou.':'Cererea către serverul AI a eșuat (cod '+status+').'))}
 function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');$('state').textContent=b?'BINGO caută un răspuns…':''}
-async function send(){if(busy)return;let message=$('msg').value.trim();if(!message)return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
+async function send(){if(busy)return;let message=$('msg').value.trim();if(!message||window.openLearning?.(message))return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
 if(!validEndpoint(ep)){bubble('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).','bot');toInput();return}
 setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
 const {make,model,year,km}=data.car||{};

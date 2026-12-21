@@ -1,0 +1,17 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "ro.bingoai.garaj.autoos"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "ro.bingoai.garaj.test"
+        minSdkVersion 29
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 2
+        versionName "0.7.7-test-auto"
+    }
+}
+
+dependencies {
+    implementation "androidx.car.app:app-automotive:1.7.0"
+}

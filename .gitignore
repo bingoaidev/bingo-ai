@@ -19,3 +19,6 @@ __pycache__/
 
 # Motor OCR generat la pregătirea aplicației
 /app/ocr/
+
+# Motorul 3D se compilează din laborator/
+/app/gen/
