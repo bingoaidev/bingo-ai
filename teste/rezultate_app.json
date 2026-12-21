@@ -7,7 +7,7 @@
  "teste": {
   "test_harta_si_bara_ai": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_bin38_export_calendar_offline": {
    "stare": "TRECUT",
@@ -19,7 +19,7 @@
   },
   "test_bin38_push_opt_in_editare_si_anulare": {
    "stare": "TRECUT",
-   "durata_s": 1.1
+   "durata_s": 1.4
   },
   "test_bin38_push_refuzat": {
    "stare": "TRECUT",
@@ -48,7 +48,6 @@
     "interval",
     "itp",
     "lang",
-    "maestro",
     "name",
     "oil",
     "rca",
@@ -61,16 +60,16 @@
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
    "aviz": "Valori invalide ignorate: an fabricație, kilometraj, RCA, ITP, interval ulei.",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_validare_profil": {
    "stare": "TRECUT",
    "mesaj_eroare": "anul trebuie să fie între 1886 și 2027. kilometrajul trebuie să fie între 0 și 3.000.000 km, fără zecimale.",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_editare_profil": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_validare_intretinere_si_documente": {
    "stare": "TRECUT",
@@ -78,12 +77,12 @@
   },
   "test_localstorage_indisponibil": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_cota_depasita": {
    "stare": "TRECUT",
    "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
@@ -92,11 +91,11 @@
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_import_valid": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
@@ -108,11 +107,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.5
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -133,7 +132,7 @@
   },
   "test_regresie_export": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_regresie_design_mobil": {
    "stare": "TRECUT",
@@ -143,7 +142,7 @@
     393,
     820
    ],
-   "durata_s": 4.2
+   "durata_s": 4.7
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
@@ -157,11 +156,11 @@
    "stare": "TRECUT",
    "camp_y": 719,
    "ecran": 839,
-   "durata_s": 0.6
+   "durata_s": 0.8
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_android_enter_cautare_piese": {
    "stare": "TRECUT",
@@ -190,15 +189,15 @@
     "Serverul AI a trimis un răspuns într-un format necunoscut.",
     "Nu s-a putut contacta serverul AI. Verifică conexiunea la in"
    ],
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_chat_cod_acces_si_export": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.6
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
@@ -216,16 +215,16 @@
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.9
+   "durata_s": 0.8
   },
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
    "aviz": "Datele au fost create de o versiune mai nouă a aplicației (schema 7). O copie neschimbată a fost păstrată separat (bingo06_versiune_noua).",
-   "durata_s": 0.2
+   "durata_s": 0.4
   },
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
-   "octeti": 357,
+   "octeti": 278,
    "durata_s": 0.3
   },
   "test_import_instantaneu_si_anulare": {
@@ -257,12 +256,12 @@
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_service_worker_si_cache": {
    "stare": "TRECUT",
    "chei": [
-    "bingo-shell-0.7.5"
+    "bingo-shell-0.7.6"
    ],
    "fisiere": [
     "/app/",
@@ -270,6 +269,7 @@
     "/app/manifest.webmanifest",
     "/app/app.js",
     "/app/termene.js",
+    "/app/fotografii.js",
     "/app/atelier.js",
     "/app/club.js",
     "/app/maestro.js",
@@ -303,6 +303,7 @@
     "/manifest.webmanifest",
     "/app.js",
     "/termene.js",
+    "/fotografii.js",
     "/atelier.js",
     "/club.js",
     "/maestro.js",
@@ -327,20 +328,20 @@
   },
   "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
    "stare": "TRECUT",
-   "date_pastrate_octeti": 481,
+   "date_pastrate_octeti": 402,
    "durata_s": 1.6
   },
   "test_pwa_versiune_raportata": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.1
   },
   "test_pwa_mascota_intro_identica_vizual": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 30373,
+   "index_html_octeti": 30407,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -356,7 +357,7 @@
    "America/Los_Angeles": "corect",
    "Pacific/Kiritimati": "corect",
    "Asia/Kolkata": "corect",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_bin18_texte_si_praguri_documente": {
    "stare": "TRECUT",
@@ -381,7 +382,7 @@
   },
   "test_bin18_documente_date_vechi_si_corupte": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_bin18_documente_offline": {
    "stare": "TRECUT",
@@ -389,7 +390,7 @@
   },
   "test_bin18_ulei_kilometraj_actual": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_bin18_ulei_kilometraj_incorect": {
    "stare": "TRECUT",
@@ -397,11 +398,11 @@
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin18_ulei_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
@@ -409,7 +410,7 @@
   },
   "test_bin18_trecerea_la_ziua_urmatoare": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_bin18_rezumat_offline": {
    "stare": "TRECUT",
@@ -433,19 +434,19 @@
   },
   "test_bin21_confidentialitate": {
    "stare": "TRECUT",
-   "durata_s": 0.7
+   "durata_s": 0.5
   },
   "test_garaj_vin_chat": {
    "stare": "TRECUT",
-   "durata_s": 0.8
+   "durata_s": 0.7
   },
   "test_garaj_km_si_acte": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.3
   },
   "test_import_schimbare_server": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.2
   }
  }
 }

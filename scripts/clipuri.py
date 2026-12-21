@@ -10,9 +10,10 @@ folder.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(service_workers='block')
-    page.goto((root/'app/index.html').as_uri())
-    page.add_script_tag(content=(root/'app/atelier.js').read_text().split('// O singură fotografie')[0].replace('return {edit,readProfile,refresh}', 'return {edit,readProfile,refresh,scene}'))
+    page.goto('about:blank')
+    import sys
     for name in ['motor','wheels','history','gears','paint','mileage','timing','roof','trim']:
+        if sys.argv[1:] and name not in sys.argv[1:]: continue
         frames=page.evaluate((root/'scripts/cadre.js').read_text(),dict(name=name,frames=144,width=360,height=440))
         path=folder/(name+'.webm')
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','16','-i','-',

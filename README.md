@@ -2,7 +2,7 @@
 
 Asistent auto personal pentru Android: profilul mașinii, termenele documentelor (RCA, ITP, rovinietă), întreținere și ulei, chat AI (Cloudflare Workers AI). Aplicația este o PWA care funcționează și offline.
 
-> Ramura `ui-premium-turcoaz` conține versiunea de test 0.7.5. Vezi [ghidul Garajului, Maestro și al cluburilor](docs/MAESTRO.md) și [jurnalul verificărilor](PROGRES.md). Chatul AI, cluburile și alertele web necesită un server configurat.
+> Ramura `ui-premium-turcoaz` conține versiunea de test 0.7.6. Vezi [ghidul fotografiilor, jurnalului și medaliilor](docs/MAESTRO.md) și [jurnalul verificărilor](PROGRES.md). Chatul AI, cluburile și alertele web necesită un server configurat.
 
 ## Structură
 

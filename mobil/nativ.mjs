@@ -80,6 +80,7 @@ function init(){
       }finally{button.disabled=false}
     },true);
   }
+  if($('csv'))exportFile($('csv'),'earned','BINGO-jurnal.csv',()=>window.BingoWeek.csv());
   exportFile($('calendarDownload'),'calendarStatus','BINGO-termene.ics',()=>alerts.calendar(alerts.plan(data)));
   exportFile(document.querySelector('[data-on="click:exportData"]'),'settingsStatus','BINGO-date.json',
     ()=>JSON.stringify({...data,token:undefined},null,2));

@@ -1,26 +1,26 @@
 // Feed local. Clasamentul se schimbă la trecerea la următorul clip.
 (()=>{
  $('wordmark').onclick=()=>$('initials').showModal();
- const topics=['Mecanică','Personalizare','Mașina mea'];
+ const topics=['Mecanică','Piese','Mașina mea','Infrastructură'];
  const clips=[
   ['motor',0,'Cum lucrează pistonul','Biela leagă pistonul de arborele cotit. Observă cum mișcarea alternativă și rotația se sincronizează.'],
-  ['wheels',1,'Câte spițe alegi?','Compară jantele cu 5, 10 și 16 spițe. Poți încerca finisajul bronz în Atelier.'],
+  ['wheels',1,'Câte spițe alegi?','Compară jantele cu 5, 10 și 16 spițe.'],
   ['history',2,'Ce versiune ai?','Anul, motorizarea și echiparea te ajută să găsești experiențe relevante pentru mașina ta.'],
   ['gears',0,'De ce se rotesc invers?','Când două roți dințate exterioare se angrenează, cea mai mică face mai multe rotații.'],
-  ['paint',1,'Trei culori, aceeași siluetă','Vișiniu, cupru sau albastru petrol? Compară nuanțele pe o caroserie virtuală.'],
+  ['paint', 1, 'Cum schimbi filtrul de habitaclu?', 'La un filtru marcat AIR FLOW, săgeata indică sensul aerului. Verifică instrucțiunile pentru mașina ta.'],
   ['mileage',2,'Când urmează revizia?','La kilometrajul ultimului schimb adaugi intervalul ales. Exemplul animat folosește un interval de 8.000 km.'],
   ['timing',0,'Transmisie prin curea','O curea transmite mișcarea între două fulii. Urmărește reperele când diametrele diferă.'],
-  ['roof',1,'Spațiu pe plafon','Vezi cum se schimbă profilul unui SUV cu bare transversale și cu o cutie de plafon.'],
-  ['trim',1,'Contrast și detalii','Păstrează vopseaua argintie și schimbă pe rând plafonul, oglinzile și finisajul jantelor.']
+  ['roof', 3, 'De ce există rosturi pe poduri?', 'Privește spațiul dintre segmente când temperatura se schimbă. Mișcarea e amplificată în animație.'],
+  ['trim', 1, 'Cum se prinde ștergătorul?', 'Exemplu cu prindere în cârlig. Adaptoarele diferă. Verifică tipul brațului și instrucțiunile lamelei.']
  ].map(([id,topic,title,body])=>({id,topic,title,body}));
  const feed=$('reels'),dialog=$('shorts');
  const known=id=>clips.some(c=>c.id===id);
  let order=[],current=-1,viewed=false,since=0,timer,playing=false,paused=false;
  function prefs(){
   const raw=data.taste||{};
-  return {likes:Array.isArray(raw.likes)?[...new Set(raw.likes.filter(known))]:[],
-   focus:topics.map((_,i)=>raw.focus?.[i]===true),
-   weight:topics.map((_,i)=>Number(intStr(raw.weight?.[i],-15,15)||0))}
+  return {version:2,likes:Array.isArray(raw.likes)?[...new Set(raw.likes.filter(i=>known(i)&&(raw.version===2||!['paint','roof','trim'].includes(i))))]:[],
+   focus:topics.map((_,i)=>(raw.version===2||i!==1)&&raw.focus?.[i]===true),
+   weight:topics.map((_,i)=>raw.version!==2&&i===1?0:Number(intStr(raw.weight?.[i],-15,15)||0))}
  }
  function adjust(fn){
   const p=prefs();fn(p);
@@ -64,6 +64,8 @@
  function related(c){
   const {make,model,year}=data.car||{};
   const car=[make,model,year].filter(Boolean).join(' ');
+  const tutorial={paint:'schimb filtru habitaclu',trim:'înlocuire lamele ștergătoare',roof:'poduri rost de dilatație'};
+  if(tutorial[c.id])return [c.topic===3?'Vezi exemple':'Caută montajul pentru mașina ta','https://www.youtube.com/results?search_query='+encodeURIComponent((c.topic===3?'':car+' ')+tutorial[c.id])];
   if(c.id==='motor')return ['Explicații · La Garaj Show','https://www.youtube.com/watch?v=zmBy2DnYgbA'];
   if(c.topic===2&&/^volvo xc[- ]?60\b/i.test(car)&&Number(year)<2017)return ['Prezentare · Volvo XC60','https://www.youtube.com/watch?v=dDxGsURSNCw'];
   if(c.topic===2&&/^dacia logan mcv\b/i.test(car)&&Number(year)<2021)return ['Test · Logan MCV','https://www.youtube.com/watch?v=t-VTQ0h9FUQ'];
@@ -108,7 +110,7 @@
   v.onended=()=>{
    if(el!==feed.children[current])return;
    if(!viewed){
-    viewed=true;setWeight(c,2);window.BingoWeek?.mark('watch');reorder()
+    viewed=true;setWeight(c,2);reorder()
    }
    if(dialog.open&&!document.hidden&&!paused&&!$('taste').open)v.play().catch(()=>{})
   };

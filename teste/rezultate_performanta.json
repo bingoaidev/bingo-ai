@@ -10,65 +10,65 @@
  "profiluri": {
   "mediu (CPU x4)": {
    "mediana": {
-    "fcp_ms": 180,
-    "aplicatie_vizibila_ms": 233,
+    "fcp_ms": 244,
+    "aplicatie_vizibila_ms": 174,
     "heap_mb": 9.5,
     "transfer_kb": 252,
-    "sarcini_lungi_ms": 64
+    "sarcini_lungi_ms": 79
    },
    "rulari": [
     {
-     "fcp_ms": 288,
-     "aplicatie_vizibila_ms": 180,
+     "fcp_ms": 168,
+     "aplicatie_vizibila_ms": 323,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 93
+     "sarcini_lungi_ms": 56
     },
     {
-     "fcp_ms": 180,
-     "aplicatie_vizibila_ms": 233,
+     "fcp_ms": 244,
+     "aplicatie_vizibila_ms": 162,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 59
+     "sarcini_lungi_ms": 79
     },
     {
-     "fcp_ms": 144,
-     "aplicatie_vizibila_ms": 243,
+     "fcp_ms": 296,
+     "aplicatie_vizibila_ms": 174,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 64
+     "sarcini_lungi_ms": 89
     }
    ]
   },
   "slab (CPU x6, 1,6 Mbps)": {
    "mediana": {
-    "fcp_ms": 960,
-    "aplicatie_vizibila_ms": 1267,
+    "fcp_ms": 932,
+    "aplicatie_vizibila_ms": 1262,
     "heap_mb": 9.5,
     "transfer_kb": 252,
-    "sarcini_lungi_ms": 104
+    "sarcini_lungi_ms": 81
    },
    "rulari": [
     {
-     "fcp_ms": 976,
-     "aplicatie_vizibila_ms": 1267,
+     "fcp_ms": 932,
+     "aplicatie_vizibila_ms": 1262,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 104
+     "sarcini_lungi_ms": 72
     },
     {
-     "fcp_ms": 912,
-     "aplicatie_vizibila_ms": 1251,
+     "fcp_ms": 952,
+     "aplicatie_vizibila_ms": 1269,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 70
+     "sarcini_lungi_ms": 81
     },
     {
-     "fcp_ms": 960,
-     "aplicatie_vizibila_ms": 1272,
+     "fcp_ms": 932,
+     "aplicatie_vizibila_ms": 1256,
      "heap_mb": 9.5,
      "transfer_kb": 252,
-     "sarcini_lungi_ms": 107
+     "sarcini_lungi_ms": 82
     }
    ]
   }

@@ -54,6 +54,39 @@ function start(){
 }
 function replay(){$('welcome').textContent=welcome[data.lang]||welcome.ro;show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
 $('intro').addEventListener('click',gataIntro);document.addEventListener('keydown',e=>{if(tmIntro&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))gataIntro()});
+// Aceeași mașină după o corectare de majuscule, cratime sau spațiere.
+function vehicleKey(c=data.car){
+ const normal=value=>str(value,40).toUpperCase().replace(/[\s-]+/g,'');
+ const make=normal(c?.make);
+ return JSON.stringify([make==='VW'?'VOLKSWAGEN':make,normal(c?.model),str(c?.year,4)])
+}
+function previousKey(tag){
+ try{const [make,model,year]=JSON.parse(tag);return vehicleKey({make,model,year})}catch{return ''}
+}
+function switchSchedule(c){
+ if(!data.car||vehicleKey(c)===vehicleKey())return;
+ const fields=['rca','itp','rov','oil','interval','service','vin'];
+ const schedules=data.schedules&&typeof data.schedules==='object'?{...data.schedules}:{};
+ const saved=schedules[vehicleKey(c)]||{},previous={};
+ for(const k of fields){
+  const value=k==='vin'?data.car.vin:data[k];
+  if(value!=null&&value!=='')previous[k]=value;
+  if(k!=='vin')delete data[k]
+ }
+ if(Object.keys(previous).length)schedules[vehicleKey()]=previous;
+ delete schedules[vehicleKey(c)];
+ if(Object.keys(schedules).length)data.schedules=schedules;else delete data.schedules;
+ // Copia JSON importată poate conține câmpuri străine. Restaurăm numai valori validate.
+ for(const k of fields){
+  if(k==='vin'){
+   if(c.vin&&c.vin===data.car.vin)delete c.vin;
+   if(!c.vin&&typeof saved.vin==='string'&&validVin(saved.vin))c.vin=saved.vin;
+  }else{
+   const v=k==='interval'||k==='oil'?intStr(saved[k],...LIM[k]):dateStr(saved[k]);
+   if(v)data[k]=v
+  }
+ }
+}
 function saveProfile(){
  const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)};
  const errors=[],vin=$('vin').value.trim().toUpperCase();
@@ -64,7 +97,8 @@ function saveProfile(){
  if(errors.length){$('profileErr').textContent=errors.join('. ')+'.';return}
  if(!window.Atelier.readProfile(c))return;
  if(vin)c.vin=vin;else delete c.vin;
- $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage')
+ switchSchedule(c);
+ $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage');window.Atelier.afterSave()
 }
 function editProfile(){
  const c=data.car||{};
@@ -77,11 +111,8 @@ function openReminders(){tab('settings');$('reminders').focus();$('reminders').s
 function cancelProfile(){show('app');window.scrollTo(0,0)}
 function render(){
  const c=data.car||{};
- $('car').textContent=[c.make,c.model,c.year].filter(Boolean).join(' · ');
+ $('car').textContent=[c.make,c.model,c.year].filter(Boolean).join(' · ').toUpperCase();
  $('personality').value=data.personality||'direct';
- $('xp').textContent=data.xp||0;
- const lv=1+Math.floor((data.xp||0)/50);
- $('level').textContent=lv;
  $('agentTitle').textContent='Asistent '+(data.name||'BINGO');
  $('agentName').value=data.name||'BINGO';
  $('msg').placeholder='Întreabă '+(data.name||'BINGO')+'…';
@@ -99,7 +130,6 @@ function refreshAI(){
 function tab(id){
  const sections=['garage','assistant','docs','maintenance','parts','settings'];
  if(!sections.includes(id))return;
- if(id==='docs'||id==='maintenance')window.BingoWeek?.mark(id);
  for(const x of sections)$(x).classList.toggle('hidden',x!==id);
  document.querySelectorAll('nav button').forEach(el=>{
   if(el.dataset.on==='click:tab:'+id)el.setAttribute('aria-current','page');
@@ -153,8 +183,8 @@ const el=$('alerte');el.replaceChildren(...l.map(([t,c])=>{const d=document.crea
 function renderGarage(azi=new Date()){
  const c=data.car||{},fields=[c.make,c.model,c.year,c.km,data.rca,data.itp,data.rov,data.oil];
  const count=fields.filter(v=>v!=null&&v!=='').length;
- $('garageCar').textContent=[c.make,c.model].filter(Boolean).join(' ')||'Profil auto';
- $('garageInfo').textContent=[c.year,str(c.engine,36),str(c.drive,10),c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
+ $('garageCar').textContent=[c.make,c.model].filter(Boolean).join(' ').toUpperCase()||'Profil auto';
+ $('garageInfo').textContent=[c.year,str(c.generation,22),str(c.color,32),str(c.engine,36),str(c.drive,10),c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
  $('garageBar').value=count;
  $('garageStatus').textContent=count+' / '+fields.length+' · '+Math.round(count*100/fields.length)+'%';
  const docs=Object.keys(NUME_DOC).filter(k=>data[k]).map(k=>({key:k,...stareDoc(data[k],azi)})).sort((a,b)=>a.n-b.n);
@@ -224,7 +254,7 @@ if(data.personality)payload.personality=data.personality;
 let res=await fetch(ep,{method:'POST',headers:h,body:JSON.stringify(payload),signal:ctl.signal,redirect:'error'});let json=null;try{json=await res.json()}catch(e){}
 if(!res.ok){bubble(errMsg(res.status,json),'bot');toInput();return}
 if(!json||typeof json.reply!=='string'||!json.reply.trim()){bubble('Serverul AI a trimis un răspuns într-un format necunoscut.','bot');toInput();return}
-bubble(json.reply,'bot');toInput();history.push({role:'user',content:message.slice(0,4000)},{role:'assistant',content:json.reply.slice(0,4000)});history=history.slice(-MAXCHAT);data.chat=history;data.xp=(data.xp||0)+10;persist();render()}
+bubble(json.reply,'bot');toInput();history.push({role:'user',content:message.slice(0,4000)},{role:'assistant',content:json.reply.slice(0,4000)});history=history.slice(-MAXCHAT);data.chat=history;persist();render()}
 catch(e){bubble(e&&e.name==='AbortError'?'Serverul AI nu a răspuns în '+TIMEOUT_MS/1000+' de secunde. Încearcă din nou.':'Nu s-a putut contacta serverul AI. Verifică conexiunea la internet și adresa din Setări.','bot');toInput()}
 finally{clearTimeout(tm);setBusy(false)}}
 function findPart(){const q=$('partQuery').value.trim();if(!q)return;if(!navigator.onLine){$('partStatus').textContent='Nu există conexiune la internet.';return}const c=data.car||{};const term=[c.make,c.model,c.year,q,'piese auto'].filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank','noopener,noreferrer');$('partStatus').textContent='Căutarea a fost deschisă în browser.'}

@@ -38,20 +38,6 @@ async ({name,frames,width,height})=>{
   }
   ctx.restore();circle(0,0,26,ink,c,4);circle(0,0,13,c)
  };
- const car=async cfg=>{
-  const box=document.createElement('div');box.id='art'+document.querySelectorAll('div').length;document.body.append(box);
-  window.Atelier.scene(box.id,{bodyType:'suv',year:'2018'},cfg);
-  const svg=box.firstElementChild;svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
-  svg.setAttribute('width','720');svg.setAttribute('height','284');
-  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML);
-  await img.decode();box.remove();return img
- };
- const carOptions={
-  paint:[{tint:'#773125'},{tint:'#bf8250'},{tint:'#2c5361'}],
-  roof:[{},{bars:true},{bars:true,cargo:true}],
-  trim:[{tint:'#b3bbc8'},{tint:'#b3bbc8',noir:true},{tint:'#b3bbc8',noir:true,sport:true,bronze:true}]
- };
- const cars=await Promise.all((carOptions[name]||[]).map(car));
  const out=[];
  for(let frame=0;frame<frames;frame++){
   const t=frame/frames,angle=t*tau,phase=Math.floor(t*3),frac=t*3-phase;
@@ -85,14 +71,52 @@ async ({name,frames,width,height})=>{
   }else if(name==='wheels'){
    wheel(angle*.5,[5,10,16][phase],phase===2?warm:metal);
    label([5,10,16][phase]+' SPIȚE',0,177,20,warm)
-  }else if(cars.length){
-   const f=Math.min(1,frac*3),size=335+frac*21;
-   ctx.save();ctx.scale(size/720,size/720);
-   ctx.drawImage(cars[Math.max(0,phase-1)],-360,-140);
-   ctx.globalAlpha=f;ctx.drawImage(cars[phase],-360,-140);ctx.restore();
-   const texts={paint:['VIȘINIU','CUPRU','PETROL'],roof:['STANDARD','BARE','CUTIE DE PLAFON'],trim:['ARGINTIU','PLAFON NEGRU','JANTE BRONZ']};
-   label(texts[name][phase],0,125,18,warm);
-   for(let i=0;i<3;i++)circle((i-1)*25,159,6,i===phase?warm:'#777277')
+  }else if(['paint','roof','trim'].includes(name)){
+   // Identificatorii istorici ai fișierelor rămân valabili pentru pachetele offline.
+   const slide=(1-Math.cos(Math.PI*Math.min(frac*1.35,1)))/2;
+   const chapter=(title,steps)=>{
+    label(title,0,-155,15,warm);label(steps[phase],0,151,17,white);
+    for(let i=0;i<3;i++){rect(i*83-120,178,74,4,2,'#ffffff2e');rect(i*83-120,178,74*(i===phase?frac:i<phase?1:0),4,2,warm)}
+   };
+   if(name==='paint'){
+    chapter('01   /   FILTRU DE HABITACLU',['Scoaterea filtrului vechi','Sensul fluxului de aer','Introducerea filtrului nou']);
+    rect(-134,-95,201,187,14,metal);rect(-126,-87,194,171,10,ink);
+    function filter(x,dirty){
+     rect(x-88,-74,176,145,5,dirty?'#a69076':white);
+     for(let i=-80;i<85;i+=10)line(x+i,-68,x+i,65,dirty?'#63503b':'#b4bdc8',5);
+     rect(x-88,40,176,31,3,'#212831');label('AIR FLOW   ↓',x,61,15,warm)
+    }
+    filter(phase===0?-29+330*slide:phase===1?10:10-39*slide,phase===0);
+    if(phase===1){
+     for(const x of [-48,10,68]){
+      const y=-117+frac*110;
+      line(x,y,x,y+34,copper,4);line(x,y+34,x-9,y+22,copper,4);line(x,y+34,x+9,y+22,copper,4)
+     }
+    }
+   }else if(name==='roof'){
+    chapter('02   /   ROST DE DILATAȚIE',['Podul se încălzește','Distanța se micșorează','La răcire, rostul se lărgește']);
+    const d=phase===0?37-slide*15:phase===1?22-12*slide:10+slide*27;
+    for(const dir of [-1,1]){
+     ctx.save();ctx.scale(dir,1);
+     rect(d,-55,200,79,4,'#a4a8ae');rect(d,-55,200,18,3,ink);
+     rect(d,-42,10,66,2,metal);for(let i=0;i<6;i++)circle(d+22+i*23,-6,5,'#747885');
+     rect(80,24,57,9,3,'#67594b');rect(70,33,78,87,2,'#737a85');
+     const x=phase===2?120:48;
+     line(120,-91,48,-91,warm,3);for(const j of [1,-1])line(x,-91,x+(phase===2?-12:12),-91+j*9,warm,3);
+     line(0,5,d,-40,'#ffb56f',4);ctx.restore()
+    }
+    label('Mișcare amplificată',0,94,12,steel)
+   }else{
+    chapter('03   /   LAMELĂ CU CÂRLIG',['Deblocarea adaptorului','Separarea lamelei vechi','Fixarea lamelei noi']);
+    rect(-150,-18,207,18,8,metal);
+    ctx.beginPath();ctx.arc(57,14,23,-Math.PI/2,Math.PI/2);ctx.strokeStyle=steel;ctx.lineWidth=17;ctx.stroke();line(57,37,-11,37,steel,17);
+    const offset=phase===0?0:phase===1?slide:1-slide;
+    ctx.save();ctx.translate(-90*offset,53*offset);
+    rect(-115,60,267,13,6,'#090a0d');rect(-116,46,268,16,5,phase===2?copper:'#777e8e');
+    rect(-54,8,26,42,6,'#313845');rect(-53,4,104,21,6,'#313845');circle(49,14,10,warm);
+    const click=phase===0?slide:phase===1?1:1-slide;
+    rect(-12,10+click*7,30,18,4,warm);ctx.restore()
+   }
   }else if(name==='timing'){
    const a=angle*2;
    line(-74,-103,-48,107,steel,7);line(74,-103,48,107,steel,7);

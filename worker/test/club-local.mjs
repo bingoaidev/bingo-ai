@@ -33,6 +33,10 @@ try{
   await post({},403,code,'https://alt.example');
   await post({},401,'gresit');
   await post({device:'altul'},400);
+  for(const score of [-1,0.5,26,60005,'25',null]){
+   await post({action:'duoScore',code:'ABCD012345',score},400)
+  }
+  await post({action:'duoWin',code:'ABCD012345'},400);
   await post({model:'—'},400);
   await post({action:'post',message:'ABC12345678901234',profile},400);
   await post({action:'post',message:'Telefon 0700 222 333',profile},400);

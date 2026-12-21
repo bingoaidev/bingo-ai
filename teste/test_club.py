@@ -36,6 +36,12 @@ def run():
                     'lang':'ro','car':{'make':'Volvo','model':model,'year':year,'km':'128765','vin':'ABC12345678901234'},
                     'itp':'2027-01-31','chat':[{'role':'user','content':'text-privat'}],'token':token})
                 p.reload()
+                p.tap('#garage .logWork')
+                if name=='Sud':p.select_option('#workKind','mod')
+                p.fill('#workJob','Lucrare privată')
+                p.tap('#workForm button')
+                expect(p.locator('#earned')).to_contain_text('XP')
+                p.tap('#journal .dismiss')
                 before=len(requests)
                 p.tap('#openClub')
                 p.tap('#clubProfile')
@@ -54,7 +60,6 @@ def run():
             c=user('Est','XC90','2018',820)
             for p in (a,b,c):
                 p.tap('#duoPanel summary')
-                p.evaluate("Math.random=()=>.999999")
             a.tap('#makeDuo')
             expect(a.locator('#invite')).to_contain_text('Cod pentru')
             code=a.locator('#invite').inner_text().split()[-1]
@@ -63,33 +68,24 @@ def run():
             expect(c.locator('#teamNotice')).to_contain_text('indisponibil')
             b.fill('#duoCode',code)
             b.tap('#joinDuo')
-            expect(b.locator('#invite')).to_contain_text('formată')
+            expect(b.locator('#invite')).to_contain_text('Duel activ')
             a.tap('#readClub')
             expect(a.locator('#teamPlay')).to_be_enabled()
-            def win(p):
-                p.tap('#teamPlay')
-                p.wait_for_selector('#game[open]')
-                p.evaluate("""()=>{const deck=document.querySelectorAll('#board button');
-                 for(let i=0;i<4;i++){deck[i].click();deck[i+4].click()}}""")
-                expect(p.locator('#duoGame')).to_contain_text('înregistrată')
-                p.tap('#game .dismiss')
-            win(a)
-            assert a.locator('#duoMeter').evaluate('el=>el.value')==0
-            win(b)
-            assert b.locator('#duoMeter').evaluate('el=>el.value')==1
-            win(a)
-            assert a.locator('#duoMeter').evaluate('el=>el.value')==1
-            win(b)
-            expect(b.locator('#duoInfo')).to_contain_text('îndeplinită')
+            a.tap('#teamPlay')
+            expect(a.locator('#duoInfo')).to_contain_text('Tu · 25 XP')
+            expect(a.locator('#duoInfo')).to_contain_text('așteaptă ambele')
+            b.tap('#teamPlay')
+            expect(b.locator('#duoInfo')).to_contain_text('Prietenul conduce cu 5 XP')
             a.tap('#readClub')
-            expect(a.locator('#duoInfo')).to_contain_text('îndeplinită')
-            for p in (a,b):
-                assert p.evaluate("JSON.parse(localStorage.bingo06).maestro.totals.duo")==1
-                assert p.locator('#duoMeter').evaluate('el=>el.value')==2
+            expect(a.locator('#duoInfo')).to_contain_text('Conduci cu 5 XP')
+            a.tap('#teamPlay')
+            expect(a.locator('#teamNotice')).to_contain_text('Punctaj trimis')
+            for p,n in [(a,25),(b,20)]:
+                assert p.locator('#duoMeter').evaluate('el=>[el.value,el.max]')==[n,45]
                 p.tap('#duoPanel summary')
             a.tap('#clubProfile')
             a.tap('#medalsPanel summary')
-            a.check('#medals input[value="8"]')
+            a.check('#medals input[value="12"]')
             a.tap('#avatarForm button')
             a.fill('#postText','Ce suport de plafon aveți? <b>text</b>')
             a.tap('#publish')
@@ -98,7 +94,7 @@ def run():
             expect(b.locator('.post')).to_have_count(1)
             assert b.locator('#feed b').count()==0
             expect(b.locator('#feed')).to_contain_text('Nord')
-            expect(b.locator('#feed')).to_contain_text('Partener')
+            expect(b.locator('#feed')).to_contain_text('Recrut')
             assert b.locator('.post.mine').count()==0
             b.tap('#feed >> text=Răspunde')
             b.fill('#postText','Am ales un set pentru bare integrate.')
@@ -125,10 +121,10 @@ def run():
             expect(b.locator('#nickname')).to_have_value('Sud')
             assert b.locator('#extra').evaluate('el=>el.selectedIndex')==3
             content=json.dumps(requests)
-            assert not any(key in content for key in ['128765','ABC12345678901234','2027-01-31','text-privat','"year"','"chat"','"vin"',token])
+            assert not any(key in content for key in ['128765','ABC12345678901234','2027-01-31','text-privat','Lucrare privată','"entries"','"year"','"chat"','"vin"',token])
             assert not errors,errors
             browser.close()
-            print('Club OK · 3 sesiuni, 2 modele, 4 runde Duo sincronizate, avatar, izolare, răspuns, ascundere, ștergere, verificarea câmpurilor trimise.')
+            print('Club OK · 3 sesiuni, 2 modele, duel XP sincronizat fără dublare, avatar, izolare, răspuns, ascundere, ștergere, verificarea câmpurilor trimise.')
     finally:
         proc.stdin.close()
         proc.wait(timeout=10)

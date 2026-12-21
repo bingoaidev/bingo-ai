@@ -17,7 +17,7 @@ export function member(profile){
  const name=text(profile?.name),look=profile?.look;
  if(!/^[\p{L}\d][\p{L}\d _.’-]{1,23}$/u.test(name)||privateInfo(name))return null;
  const limits=[5,5,6,5,5,5];
- return Array.isArray(look)&&look.length===limits.length&&look.every((n,i)=>Number.isInteger(n)&&n>=0&&n<limits[i])?{name,look,pins:Array.isArray(profile.pins)?[...new Set(profile.pins.filter(n=>Number.isInteger(n)&&n>=0&&n<12))].slice(0,3):[]}:null
+ return Array.isArray(look)&&look.length===limits.length&&look.every((n,i)=>Number.isInteger(n)&&n>=0&&n<limits[i])?{name,look,pins:Array.isArray(profile.pins)?[...new Set(profile.pins.filter(n=>Number.isInteger(n)&&n>=0&&n<22))].slice(0,3):[]}:null
 }
 async function body(req){
  if(!req.body||Number(req.headers.get('content-length'))>6144)return null;
@@ -42,7 +42,7 @@ export async function club(request,env,allowed,cors){
  const limit=await env.LIMITA_CLUB.limit({key:request.headers.get('CF-Connecting-IP')||'local'});
  if(!limit.success)return error('Prea multe cereri. Încearcă din nou peste un minut.',429,cors);
  const o=await body(request);
- if(!o||!['list','post','remove','report','duoCreate','duoJoin','duoWin','duoQuit'].includes(o.action)||typeof o.device!=='string'||!/^[\da-f]{64}$/.test(o.device))return error('Cerere de club invalidă.',400,cors);
+ if(!o||!['list','post','remove','report','duoCreate','duoJoin','duoScore','duoQuit'].includes(o.action)||typeof o.device!=='string'||!/^[\da-f]{64}$/.test(o.device))return error('Cerere de club invalidă.',400,cors);
  const make=slug(o.make),model=slug(o.model);
  if(!make||!model)return error('Verifică marca și modelul din Profil auto.',400,cors);
  const room=make+':'+model;
@@ -60,12 +60,12 @@ export async function club(request,env,allowed,cors){
   if(!validId(o.id))return error('Identificator invalid.',400,cors);
   op.id=o.id
  }
- if(['duoJoin','duoWin','duoQuit'].includes(o.action)){
-  if(typeof o.code!=='string'||!/^[A-F0-9]{10}$/.test(o.code))return error('Verifică acel cod Duo.',400,cors);
+ if(['duoJoin','duoScore','duoQuit'].includes(o.action)){
+  if(typeof o.code!=='string'||!/^[A-F0-9]{10}$/.test(o.code))return error('Verifică codul duelului.',400,cors);
   op.code=o.code;
-  if(o.action==='duoWin'){
-   if(!validId(o.event))return error('Rundă invalidă.',400,cors);
-   op.event=o.event
+  if(o.action==='duoScore'){
+   if(!Number.isInteger(o.score)||o.score<0||o.score>60000||o.score%5!==0)return error('Punctaj invalid.',400,cors);
+   op.score=o.score
   }
  }
  const stub=env.CLUBURI.get(env.CLUBURI.idFromName(room));
@@ -90,31 +90,30 @@ export class ClubAuto{
  }
  progress(author){
   const row=this.team(author);if(!row)return null;
-  const a=JSON.parse(row.seqA).length,b=JSON.parse(row.seqB).length;
+  // Înregistrările vechi au liste de runde. Acestea nu reprezintă punctaje auto.
+  const read=v=>{const n=JSON.parse(v);return Number.isInteger(n)?n:null};
+  const a=read(row.seqA),b=read(row.seqB);
   return {code:row.code,paired:!!row.b,me:row.a===author?a:b,friend:row.a===author?b:a,until:row.created+7*DAY}
  }
  updateDuo(op,now){
   const row=this.team(op.author);
   if(op.action==='duoCreate'){
-   if(row)return 'Ai deja o misiune activă.';
-   if(this.sql.exec('SELECT COUNT(*) AS n FROM duo').one().n>=1000)return 'Clubul a ajuns la limita de echipe.';
+   if(row)return 'Ai deja un duel activ.';
+   if(this.sql.exec('SELECT COUNT(*) AS n FROM duo').one().n>=1000)return 'Clubul a ajuns la limita de dueluri.';
    const code=crypto.randomUUID().replaceAll('-','').slice(0,10).toUpperCase();
-   this.sql.exec('INSERT INTO duo (code,a,created,seqA,seqB) VALUES(?,?,?,?,?)',code,op.author,now,'[]','[]')
+   this.sql.exec('INSERT INTO duo (code,a,created,seqA,seqB) VALUES(?,?,?,?,?)',code,op.author,now,'null','null')
   }else if(op.action==='duoJoin'){
-   if(row)return 'Ai deja o misiune activă.';
+   if(row)return 'Ai deja un duel activ.';
    const entry=this.sql.exec('SELECT b FROM duo WHERE code=?',op.code).toArray()[0];
    if(!entry||entry.b)return 'Cod indisponibil în acest club.';
    this.sql.exec('UPDATE duo SET b=? WHERE code=?',op.author,op.code)
   }else{
-   if(!row||row.code!==op.code)return 'Misiunea nu mai este disponibilă.';
+   if(!row||row.code!==op.code)return 'Duelul nu mai este disponibil.';
    if(op.action==='duoQuit')this.sql.exec('DELETE FROM duo WHERE code=?',row.code);
    else{
     if(!row.b)return 'Așteaptă să se alăture și prietenul.';
-    const key=row.a===op.author?'seqA':'seqB',events=JSON.parse(row[key]);
-    if(events.length<2&&!events.includes(op.event)){
-     events.push(op.event);
-     this.sql.exec('UPDATE duo SET '+key+'=? WHERE code=?',JSON.stringify(events),row.code)
-    }
+    const key=row.a===op.author?'seqA':'seqB';
+    this.sql.exec('UPDATE duo SET '+key+'=? WHERE code=?',JSON.stringify(op.score),row.code)
    }
   }
  }

@@ -140,41 +140,29 @@ window.Club=(()=>{
   if(live&&live.joined&&$('club').open&&!document.hidden&&navigator.onLine)
    interval=setInterval(()=>request('list',{},true),20000)
  }
- let team=null,playingFor='',eventId='';
+ let team=null;
  function drawTeam(pair){
   team=pair;
   $('duoEntry').classList.toggle('hidden',!!team);
   $('duoTeam').classList.toggle('hidden',!team);
-  if(!team){playingFor='';eventId='';$('invite').textContent='';$('duoInfo').textContent='';return}
-  $('invite').textContent=team.paired?'Echipă formată':'Cod pentru prieten · '+team.code;
-  const count=Math.min(team.me,team.friend);
-  $('duoMeter').value=count;
-  $('duoInfo').textContent='Tu · '+team.me+'/2. Partener · '+team.friend+'/2. '+(count===2?'Misiune îndeplinită!':'Până la '+new Date(team.until).toLocaleDateString('ro-RO')+'.');
-  $('teamPlay').disabled=!team.paired||team.me>=2;
-  const finishedKey='bingo.club.final.'+live.origin;
-  if(count===2&&readKey(finishedKey)!==team.code){
-   try{localStorage.setItem(finishedKey,team.code);window.BingoWeek.mark('duo')}catch{}
-  }
+  if(!team){$('invite').textContent='';$('duoInfo').textContent='';return}
+  $('invite').textContent=team.paired?'Duel activ':'Cod pentru prieten · '+team.code;
+  const {me,friend}=team;
+  const result=me==null||friend==null?'Se așteaptă ambele punctaje.':me===friend?'Egalitate.':me>friend?'Conduci cu '+(me-friend)+' XP.':'Prietenul conduce cu '+(friend-me)+' XP.';
+  $('duoMeter').max=Math.max(1,(me||0)+(friend||0));
+  $('duoMeter').value=me||0;
+  $('duoInfo').textContent='Tu · '+(me??'—')+' XP. Prieten · '+(friend??'—')+' XP. '+result+' Până la '+new Date(team.until).toLocaleDateString('ro-RO')+'.';
+  $('teamPlay').disabled=!team.paired;
+  $('teamPlay').textContent='Trimite punctajul meu · '+window.BingoWeek.score()+' XP'
  }
  $('makeDuo').onclick=()=>request('duoCreate');
  $('joinDuo').onclick=()=>request('duoJoin',{code:$('duoCode').value.trim().toUpperCase()});
- $('cancelDuo').onclick=()=>{if(confirm('Închei această misiune pentru amândoi?'))request('duoQuit',{code:team.code})};
+ $('cancelDuo').onclick=()=>{if(confirm('Închei duelul pentru amândoi?'))request('duoQuit',{code:team.code})};
  $('teamPlay').onclick=()=>{
-  if(!team?.paired||team.me>=2||pending)return;
-  if(eventId){request('duoWin',{code:team.code,event:eventId});return}
-  playingFor=team.code;$('duoGame').textContent='La victorie, confirmarea rundei merge la echipă.';
-  $('openGame').click()
+  if(team?.paired&&!pending)request('duoScore',{code:team.code,score:window.BingoWeek.score()})
  };
- $('game').addEventListener('close',()=>{playingFor='';$('duoGame').textContent=''});
- function completed(){
-  if(!team||!playingFor||playingFor!==team.code)return;
-  const code=playingFor;playingFor='';
-  eventId=crypto.randomUUID();$('teamPlay').textContent='Reîncearcă sincronizarea rundei';
-  $('duoGame').textContent='Verifică progresul echipei în Club.';
-  request('duoWin',{code,event:eventId})
- }
  function leave(){
-  drawTeam(null);$('duoCode').value='';$('teamNotice').textContent='';$('teamPlay').textContent='Joacă pentru echipă';
+  drawTeam(null);$('duoCode').value='';$('teamNotice').textContent='';
   live=null;pending?.abort();pending=null;clearInterval(interval);
   conversation=[];muted.clear();target(null);
   $('feed').replaceChildren();$('social').classList.add('hidden');
@@ -184,7 +172,6 @@ window.Club=(()=>{
  async function request(action,extra={},quiet=false){
   if(!live||pending)return;
   if(!navigator.onLine){status('Ești offline. Niciun mesaj nu se trimite automat la reconectare.');return}
-  if(quiet&&playingFor)return;
   const session=live,ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
   pending=ctl;
   if(!quiet){status('Se conectează…');$('joinClub').disabled=$('publish').disabled=true}
@@ -199,11 +186,7 @@ window.Club=(()=>{
    if(!response.ok||!Array.isArray(result.posts))throw Error(typeof result.error==='string'?result.error:'Nu s-a putut accesa clubul.');
    const changed=!session.joined||JSON.stringify(conversation)!==JSON.stringify(result.posts);
    conversation=result.posts;
-   if(action==='duoWin'||action==='duoQuit'){
-    eventId='';$('teamPlay').textContent='Joacă pentru echipă';
-    if(action==='duoWin')$('duoGame').textContent='Rundă înregistrată pentru echipă.'
-   }
-   $('teamNotice').textContent='';drawTeam(result.duo);
+   $('teamNotice').textContent=action==='duoScore'?'Punctaj trimis.':'';drawTeam(result.duo);
    if(!session.joined){
     session.joined=true;$('joinPanel').classList.add('hidden');$('social').classList.remove('hidden');poll()
    }
@@ -256,5 +239,5 @@ window.Club=(()=>{
  addEventListener('offline',()=>{poll();if(live)status('Ești offline. Mesajele nu se actualizează.')});
  addEventListener('online',()=>{poll();if(live?.joined)request('list')});
  refresh();
- return {refresh,completed}
+ return {refresh}
 })();

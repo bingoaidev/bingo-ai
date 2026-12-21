@@ -52,16 +52,16 @@ async def test_date_corupte_fara_backup(pg, ctx):
 async def test_date_corupte_restaurate_din_backup(pg, ctx):
     await seteaza(pg, brut="[1,2", backup=DATE_V07)
     verifica(await pg.is_visible("#app"), "aplicația nu a pornit cu datele restaurate")
-    verifica("Dacia" in await pg.text_content("#car"), "profilul nu a fost restaurat")
+    verifica("DACIA" in await pg.text_content("#car"), "profilul nu a fost restaurat")
     return {"aviz": await pg.text_content("#notice")}
 
 
 async def test_compatibilitate_format_v07(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     verifica(await pg.is_hidden("#notice"), "aviz afișat pentru date valide")
-    verifica(await pg.text_content("#car") == "Dacia · Logan · 2015", "profil afișat greșit")
+    verifica(await pg.text_content("#car") == "DACIA · LOGAN · 2015", "profil afișat greșit")
     verifica(await pg.text_content("#agentTitle") == "Asistent Max", "numele asistentului pierdut")
-    verifica(await pg.text_content("#xp") == "30", "XP pierdut")
+    verifica(await pg.text_content("#xp") == "0" and (await stocat(pg))["xp"] == 30, "punctaj anterior pierdut sau transferat")
     verifica("125.000" in await pg.text_content("#nextOil"), "calcul ulei greșit")
     verifica(await pg.input_value("#rca") == "2027-01-15", "data RCA pierdută")
     await pg.click("text=Revizii"); await pg.fill("#interval", "15000"); await pg.dispatch_event("#interval", "change")
@@ -78,7 +78,7 @@ async def test_valori_invalide_in_stocare(pg, ctx):
     aviz = await pg.text_content("#notice")
     for cuv in ["an fabricație", "kilometraj", "RCA", "ITP", "interval ulei"]:
         verifica(cuv in aviz, f"valoarea invalidă „{cuv}” nu este semnalată")
-    verifica(await pg.text_content("#car") == "Opel · Astra", "profilul valid nu este afișat")
+    verifica(await pg.text_content("#car") == "OPEL · ASTRA", "profilul valid nu este afișat")
     verifica(await pg.text_content("#xp") == "0", "XP negativ acceptat")
     return {"aviz": aviz}
 
@@ -100,7 +100,7 @@ async def test_validare_profil(pg, ctx):
     await pg.fill("#model", "XC60")
     await pg.click("text=Salvează și continuă")
     verifica(await pg.is_visible("#app"), "profil valid respins")
-    verifica((await stocat(pg))["car"] == {"make": "Volvo", "model": "XC60", "year": "2018", "km": "90000"}, "profil salvat greșit")
+    verifica((await stocat(pg))["car"] == {"make": "VOLVO", "model": "XC60", "year": "2018", "km": "90000"}, "profil salvat greșit")
     return {"mesaj_eroare": err}
 
 
@@ -110,7 +110,7 @@ async def test_editare_profil(pg, ctx):
     verifica(await pg.input_value("#km") == "120000", "câmpuri neprecompletate")
     await pg.fill("#km", "125500"); await pg.click("text=Salvează și continuă")
     d = await stocat(pg)
-    verifica(d["car"]["km"] == "125500" and d["car"]["make"] == "Dacia", "editare nesalvată")
+    verifica(d["car"]["km"] == "125500" and d["car"]["make"] == "DACIA", "editare nesalvată")
 
 
 async def test_validare_intretinere_si_documente(pg, ctx):
@@ -132,7 +132,7 @@ async def test_localstorage_indisponibil(pg, ctx):
     verifica("nu este disponibilă" in await pg.text_content("#notice"), "lipsă aviz stocare indisponibilă")
     await pg.click("text=Continuă"); await pg.wait_for_selector("#profile:not(.hidden)", timeout=10000)
     await pg.fill("#make", "Skoda"); await pg.fill("#model", "Fabia"); await pg.fill("#year","2010"); await pg.fill("#km","0"); await pg.click("text=Salvează și continuă")
-    verifica(await pg.is_visible("#app") and "Skoda" in await pg.text_content("#car"), "aplicația nu funcționează în memorie")
+    verifica(await pg.is_visible("#app") and "SKODA" in await pg.text_content("#car"), "aplicația nu funcționează în memorie")
 
 
 async def test_cota_depasita(pg, ctx):
@@ -216,7 +216,7 @@ async def test_regresie_flux_initial(pg, ctx):
     await pg.wait_for_selector("#profile:not(.hidden)", timeout=10000)
     await pg.fill("#make", "Volvo"); await pg.fill("#model", "XC60"); await pg.fill("#year", "2018"); await pg.fill("#km", "90000")
     await pg.click("text=Salvează și continuă")
-    verifica(await pg.text_content("#car") == "Volvo · XC60 · 2018", "profil neafișat")
+    verifica(await pg.text_content("#car") == "VOLVO · XC60 · 2018", "profil neafișat")
     await pg.reload()
     verifica(await pg.is_visible("#app"), "profil nepăstrat")
 
@@ -272,7 +272,8 @@ async def test_regresie_chat_contract_xp_xss(pg, ctx):
     await seteaza(pg, date={**DATE_V07, "xp": 0})
     await pg.click("#msg")
     await pg.fill("#msg", "salut"); await pg.click("#chatForm button")
-    await pg.wait_for_function("document.getElementById('xp').textContent === '10'", timeout=10000)
+    await pg.wait_for_function("document.querySelector('#chat .bubble:last-child').textContent.startsWith('<img')",timeout=10000)
+    verifica(await pg.text_content("#xp") == "0", "puncte acordate pentru chat")
     verifica(sorted(trimise[0]) == ["car", "history", "message"], f"contract modificat: {sorted(trimise[0])}")
     verifica(await pg.locator("#chat img").count() == 0, "XSS: HTML interpretat")
 
@@ -321,9 +322,9 @@ async def test_regresie_design_mobil(pg, ctx):
             }""")
             verifica(test, f"depășire sau buton prea mic la {width}px în {dest}")
         await pg.click("nav >> text=Garaj")
-        a=await pg.screenshot(full_page=True)
+        a=await pg.screenshot(full_page=True,animations="disabled")
         await pg.click("#msg");await pg.click("nav >> text=Garaj")
-        b=await pg.screenshot(full_page=True)
+        b=await pg.screenshot(full_page=True,animations="disabled")
         verifica(a==b, f"Garajul s-a deplasat la {width}px")
     return {"sectiuni":6, "latimi":[320,393,820]}
 
@@ -537,7 +538,7 @@ async def test_e2e_interfata_cu_worker_real(pg, ctx):
             await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= %d" % (3 + 2 * i), timeout=10000)
         t = await pg.locator("#chat .bubble").last.text_content()
         verifica(t == "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2", t)
-        verifica(await pg.text_content("#xp") == "50", "XP neactualizat")
+        verifica(await pg.text_content("#xp") == "0" and (await stocat(pg))["xp"]==30, "chatul a modificat punctajul")
         await pg.fill("#msg", "x" * 2500); await pg.press("#msg", "Enter")
         await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length >= 7", timeout=10000)
         t2 = await pg.locator("#chat .bubble").last.text_content()
@@ -558,12 +559,7 @@ async def test_schema_migrare_din_v07(pg, ctx):
     verifica(await pg.is_hidden("#notice"), "aviz nejustificat la date v0.7 valide")
     await _salveaza_ceva(pg)
     d = await stocat(pg)
-    azi = await pg.evaluate("()=>[new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-')")
-    activitate={"maintenance":1}
-    if int(DATE_V07['oil'])+int(DATE_V07['interval'])-int(DATE_V07['car']['km'])<=1000:
-        activitate["warnings"]=1
-    asteptat = {**DATE_V07, "oil": "111000", "schema": 1,
-                "maestro":{"days":{azi:activitate},"totals":{"maintenance":1}}}
+    asteptat = {**DATE_V07, "oil": "111000", "schema": 1}
     verifica(d == asteptat, f"migrare greșită: {d}")
     verifica(await stocat(pg, "bingo06_backup") == asteptat, "copia de siguranță nu are schema 1")
 
@@ -571,7 +567,7 @@ async def test_schema_migrare_din_v07(pg, ctx):
 async def test_schema_invalida_tratata_ca_v07(pg, ctx):
     for sch in ["abc", -1, 1.5, None, [2]]:
         await seteaza(pg, date={**DATE_V07, "schema": sch})
-        verifica("Dacia" in await pg.text_content("#car"), f"schema {sch!r}: profil pierdut")
+        verifica("DACIA" in await pg.text_content("#car"), f"schema {sch!r}: profil pierdut")
         await _salveaza_ceva(pg)
         verifica((await stocat(pg))["schema"] == 1, f"schema {sch!r} nemigrată")
 
@@ -582,7 +578,7 @@ async def test_schema_versiune_mai_noua_pastrata(pg, ctx):
     aviz = await pg.text_content("#notice")
     verifica("versiune mai nouă" in aviz and "schema 7" in aviz, f"aviz lipsă: {aviz!r}")
     verifica(await stocat(pg, "bingo06_versiune_noua") == viitor, "copia datelor noi nu a fost păstrată")
-    verifica("Dacia" in await pg.text_content("#car"), "aplicația nu a pornit")
+    verifica("DACIA" in await pg.text_content("#car"), "aplicația nu a pornit")
     await _salveaza_ceva(pg)
     verifica((await stocat(pg))["format_nou"] == {"a": 1}, "câmp necunoscut șters")
     verifica(await stocat(pg, "bingo06_versiune_noua") == viitor, "copia a fost suprascrisă")
@@ -609,7 +605,7 @@ async def test_import_instantaneu_si_anulare(pg, ctx):
     pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
     await pg.click("#undoImport")
     await pg.wait_for_function("document.getElementById('settingsStatus').textContent.includes('restaurate')", timeout=5000)
-    verifica("Dacia" in await pg.text_content("#car") and (await stocat(pg))["car"]["make"] == "Dacia", "datele nu au fost restaurate")
+    verifica("DACIA" in await pg.text_content("#car") and (await stocat(pg))["car"]["make"] == "Dacia", "datele nu au fost restaurate")
     verifica(await pg.is_hidden("#undoImport") and await stocat(pg, "bingo06_inainte_import") is None, "instantaneul nu a fost eliminat")
 
 
@@ -699,8 +695,8 @@ async def _sw_activ(pg):
 async def test_pwa_service_worker_si_cache(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     st = await _sw_activ(pg)
-    verifica(st["chei"] == ["bingo-shell-0.7.5"], f"cache-uri: {st['chei']}")
-    for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png","/app/club.js","/app/atelier.js"]:
+    verifica(st["chei"] == ["bingo-shell-0.7.6"], f"cache-uri: {st['chei']}")
+    for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png","/app/club.js","/app/atelier.js","/app/fotografii.js"]:
         verifica(f in st["fisiere"], f"{f} lipsește din cache")
     verifica(await pg.is_hidden("#update"), "anunț de actualizare la prima instalare")
     return st
@@ -716,7 +712,7 @@ async def test_pwa_offline_dupa_prima_incarcare(pg, ctx):
     await ctx.set_offline(True)
     try:
         await pg.reload()
-        verifica(await pg.is_visible("#app") and "Dacia" in await pg.text_content("#car"), "aplicația nu pornește offline")
+        verifica(await pg.is_visible("#app") and "DACIA" in await pg.text_content("#car"), "aplicația nu pornește offline")
         verifica(await pg.locator("#chat .bubble").count() == 3 and "125000" in await pg.text_content("#chat"), "istoricul lipsește offline")
         await pg.click("nav >> text=Acte")
         verifica([await pg.input_value(f"#{k}") for k in ["rca", "itp", "rov"]] == ["2027-01-15", "2026-12-30", "2027-03-01"], "documente lipsă")
@@ -726,9 +722,9 @@ async def test_pwa_offline_dupa_prima_incarcare(pg, ctx):
         await pg.click("text=Setări")
         verifica(await pg.input_value("#agentName") == "Max" and await pg.input_value("#token") == "cod-local", "setări lipsă")
         await pg.click("text=Editează profilul mașinii")
-        verifica(await pg.input_value("#make") == "Dacia", "profilul nu se poate edita offline")
+        verifica(await pg.input_value("#make") == "DACIA", "profilul nu se poate edita offline")
         await pg.reload()  # modificarea făcută offline rămâne
-        verifica((await stocat(pg))["oil"] == "112000" and "Dacia" in await pg.text_content("#car"), "modificarea offline s-a pierdut")
+        verifica((await stocat(pg))["oil"] == "112000" and "DACIA" in await pg.text_content("#car"), "modificarea offline s-a pierdut")
     finally:
         await ctx.set_offline(False)
 
@@ -751,7 +747,7 @@ async def test_pwa_offline_ai_si_cautare_fara_simulare(pg, ctx):
         await pg.click("#msg")
         await pg.fill("#msg", "salut"); await pg.press("#msg", "Enter")
         t = await pg.locator("#chat .bubble").last.text_content()
-        verifica(t.startswith("Ești offline") and cereri == [] and await pg.text_content("#xp") == "30", f"offline: {t!r}, cereri {len(cereri)}")
+        verifica(t.startswith("Ești offline") and cereri == [] and await pg.text_content("#xp") == "0", f"offline: {t!r}, cereri {len(cereri)}")
         await pg.click("nav >> text=Piese"); await pg.fill("#partQuery", "filtru"); await pg.press("#partQuery", "Enter")
         verifica("conexiune" in await pg.text_content("#partStatus") and not ferestre, "căutarea a pornit fără internet")
     finally:
@@ -821,10 +817,10 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.click("nav >> text=Revizii"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
         inainte = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         # se „publică” local o versiune nouă: VERSIUNE schimbată în sw.js și un marcaj în index.html
-        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.5';", "const VERSIUNE = '0.7.5-test';")
-        verifica("0.7.5-test" in sw, "VERSIUNE negăsită în sw.js")
+        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.6';", "const VERSIUNE = '0.7.6-test';")
+        verifica("0.7.6-test" in sw, "VERSIUNE negăsită în sw.js")
         (tmp / "sw.js").write_text(sw, encoding="utf-8")
-        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO AI · Garaj</title>", "<title>BINGO 0.7.5 – test</title>")
+        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO AI · Garaj</title>", "<title>BINGO 0.7.6 – test</title>")
         (tmp / "index.html").write_text(html, encoding="utf-8")
         await _reg(pg, "await r.update(); return true;")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=15000)
@@ -832,20 +828,20 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.reload()  # reîncărcarea simplă nu forțează actualizarea
         verifica(await pg.title() == "BINGO AI · Garaj", "reîncărcarea a aplicat actualizarea")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.5", "bingo-shell-0.7.5-test"], "cache-urile versiunilor")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.6", "bingo-shell-0.7.6-test"], "cache-urile versiunilor")
         async with pg.expect_navigation(timeout=15000):
             await pg.click("#updateBtn")
         await pg.wait_for_load_state()
-        verifica(await pg.title() == "BINGO 0.7.5 – test", "versiunea nouă nu s-a aplicat")
+        verifica(await pg.title() == "BINGO 0.7.6 – test", "versiunea nouă nu s-a aplicat")
         dupa = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         verifica(dupa == inainte, "datele utilizatorului s-au modificat la actualizare")
         verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 3, "aplicația/istoricul după actualizare")
         verifica(await pg.is_hidden("#update"), "anunțul a rămas după actualizare")
         await pg.wait_for_function("caches.keys().then(k => k.length === 1)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.5-test"], "cache-ul vechi nu a fost șters")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.6-test"], "cache-ul vechi nu a fost șters")
         await ctx.set_offline(True)
         await pg.reload()
-        verifica(await pg.title() == "BINGO 0.7.5 – test" and "Dacia" in await pg.text_content("#car"), "versiunea nouă offline")
+        verifica(await pg.title() == "BINGO 0.7.6 – test" and "DACIA" in await pg.text_content("#car"), "versiunea nouă offline")
         return {"date_pastrate_octeti": len(dupa[0])}
     finally:
         await ctx.set_offline(False)
@@ -857,7 +853,7 @@ async def test_pwa_versiune_raportata(pg, ctx):
     await _sw_activ(pg)
     v = await pg.evaluate("""() => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data);
         navigator.serviceWorker.controller.postMessage({tip: 'VERSIUNE'}, [c.port2]); })""")
-    verifica(v == {"versiune": "0.7.5", "cache": "bingo-shell-0.7.5"}, str(v))
+    verifica(v == {"versiune": "0.7.6", "cache": "bingo-shell-0.7.6"}, str(v))
 
 
 async def test_pwa_mascota_intro_identica_vizual(pg, ctx):
@@ -1368,10 +1364,10 @@ async def test_garaj_vin_chat(pg, ctx):
     await pg.select_option("#personality", "expert")
     await pg.click("#msg");await pg.fill("#msg","Când schimb uleiul?");await pg.press("#msg","Enter")
     await pg.wait_for_function("document.querySelectorAll('#chat .bubble').length === 3",timeout=5000)
-    verifica(requests[0]['personality']=="expert" and requests[0]['car']==DATE_V07["car"],"date neașteptate în profilul trimis")
+    verifica(requests[0]['personality']=="expert" and requests[0]["car"]=={**DATE_V07["car"],"make":"DACIA","model":"LOGAN"},"date neașteptate în profilul trimis")
     verifica("TEST1234" not in json.dumps(requests) and "rca" not in requests[0],"VIN sau termene în chat")
     await pg.click("#editTop");await pg.fill("#model","Temp");await pg.click("#anuleazaProfil")
-    verifica((await stocat(pg))["car"]["model"]=="Logan","anularea a schimbat profilul")
+    verifica((await stocat(pg))["car"]["model"]=="LOGAN","anularea a schimbat profilul")
 
 async def test_garaj_km_si_acte(pg,ctx):
     await _ceas(pg)

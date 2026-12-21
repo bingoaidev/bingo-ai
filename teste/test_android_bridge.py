@@ -58,8 +58,16 @@ async def test():
         await page.tap('#localToggle')
         await page.wait_for_function("calls.some(c=>c.method==='cancel')")
         assert await page.evaluate("calls.find(c=>c.method==='cancel').options.notifications.length")==6
+        await page.evaluate('''()=>{const entries=Array.from({length:4},(_,i)=>({job:'Piesa '+i,date:'2025-11-08',kind:'part',meter:'100'}));
+          data.logbook={[vehicleKey()]:{entries,expires:Date.now()+60000}};render()}''')
+        await page.tap('nav >> text=Garaj')
+        await page.tap('#openLog')
+        await page.tap('#csv')
+        await page.wait_for_function("calls.filter(c=>c.method==='share').length===3")
+        csv=await page.evaluate("calls.filter(c=>c.method==='writeFile').at(-1).options")
+        assert csv['path']=='BINGO-jurnal.csv' and 'Piesa 0' in csv['data'] and 'test-only' not in csv['data']
         assert not errors,errors
-        print('Interfață Android simulată. Activare, 6 alerte comasate, anulare, ICS și JSON verificate.')
+        print('Interfață Android simulată. Activare, 6 alerte comasate, anulare, ICS, JSON și CSV verificate.')
         await browser.close()
 
 

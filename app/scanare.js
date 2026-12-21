@@ -1,7 +1,7 @@
 // Fotografiile și textul brut nu se salvează în profil sau în jurnal.
 window.BingoScan=(()=>{
  let running,source,timeout,revision=0,carTag;
- const tag=()=>JSON.stringify([data.car?.make,data.car?.model,data.car?.year]);
+ const tag=()=>vehicleKey();
  const list=()=>Array.isArray(data.receipts)?data.receipts.filter(r=>r&&typeof r==='object').slice(0,100):[];
  const displayDate=s=>dateStr(s)?s.split('-').reverse().join('.'):'';
  const status=t=>{$('scanStatus').textContent=t};
@@ -133,18 +133,19 @@ window.BingoScan=(()=>{
     changes.service=d
    }
   }
-  if(list().some(x=>JSON.stringify(x)===JSON.stringify(row)))return warn('Acest document este deja în istoric.');
+  if(list().some(x=>JSON.stringify({...x,car:previousKey(x.car)})===JSON.stringify(row)))return warn('Acest document este deja în istoric.');
   if(Object.keys(changes).some(k=>data[k]&&data[k]!==changes[k])&&!confirm('Înlocuiești datele existente și recalculezi alertele?'))return;
   data={...data,...changes,receipts:[row,...list()].slice(0,100)};
+  const gained=policy?0:window.BingoWeek.invoice(row,$('wasOil').checked,old);
   if(!persist()){data=old;return warn('Salvarea nu a reușit. Datele anterioare au fost păstrate.')}
-  window.BingoWeek.mark('scan');render();$('scanner').close();tab(policy?'docs':'maintenance');
+  render();$('scanner').close();tab(policy?'docs':'maintenance');
   for(const el of document.querySelectorAll('.receiptStatus'))el.textContent='';
-  $(policy?'docs':'maintenance').querySelector('.receiptStatus').textContent='Salvat. '+(Object.keys(changes).length?'Alertele au fost recalculate.':'Termenele anterioare au fost păstrate.')
+  $(policy?'docs':'maintenance').querySelector('.receiptStatus').textContent='Salvat. '+(Object.keys(changes).length?'Alertele au fost recalculate.':'Termenele anterioare au fost păstrate.')+(policy?'':gained?' Jurnal · +'+gained+' XP.':' Nu s-au adăugat puncte. Verifică jurnalul și kilometrajul.')
  };
  function refresh(){
   const box=$('receipts');box.replaceChildren();
   list().forEach((r,i)=>{
-   if(r.car!==tag())return;
+   if(previousKey(r.car)!==tag())return;
    const card=document.createElement('div'),b=document.createElement('button'),p=document.createElement('p');
    card.className='entry';p.textContent=[r.kind==='rca'?'RCA · expirare':str(r.job,80),displayDate(str(r.date,10)),r.meter?km(r.meter):'',r.amount?str(r.amount,16)+' lei':''].filter(Boolean).join(' · ');
    b.className='link';b.textContent='Șterge';
