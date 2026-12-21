@@ -2,7 +2,13 @@
 
 Asistent auto personal pentru Android: profilul mașinii, termenele documentelor (RCA, ITP, rovinietă), întreținere și ulei, chat AI (Cloudflare Workers AI). Aplicația este o PWA care funcționează și offline.
 
-> Ramura `ui-premium-turcoaz` conține versiunea de test 0.7.7. Vezi [Atelierul 3D și analiza foto](docs/ATELIER.md), [ghidul fotografiilor, jurnalului și medaliilor](docs/MAESTRO.md) și [jurnalul verificărilor](PROGRES.md). Chatul AI, cluburile și alertele web necesită un server configurat.
+> Ramura `ui-premium-turcoaz` conține versiunea de test 0.7.8. Vezi [Atelierul 3D și analiza foto](docs/ATELIER.md), [ghidul fotografiilor, jurnalului și medaliilor](docs/MAESTRO.md) și [jurnalul verificărilor](PROGRES.md). Chatul AI, cluburile și alertele web necesită un server configurat.
+
+## Animația de pornire
+
+La deschidere și la revenirea din fundal, BINGO se scrie în alb pe negru. G și O devin roțile unei mașini care accelerează spre dreapta. Animația durează 1,86 s și funcționează offline. O atingere sau tasta Escape o închide imediat. Cu mișcare redusă, sigla rămâne fixă timp de 0,62 s.
+
+Schimbarea secțiunilor păstrează navigarea obișnuită. Pentru reluare manuală, alege **Setări → ↻ Intro**.
 
 ## Structură
 
@@ -26,7 +32,10 @@ python3 -m http.server 8765    # apoi http://127.0.0.1:8765/app/
 
 # teste aplicație (Python 3.11+, Playwright)
 pip install playwright pillow && python3 -m playwright install chromium
-(cd teste && python3 test_app.py && python3 test_telefon.py && python3 test_maestro.py && python3 test_atelier.py)
+(cd teste && python3 test_app.py && python3 test_telefon.py && python3 test_maestro.py && python3 test_atelier.py && python3 test_pornire.py)
+
+# previzualizare opțională la 60 de cadre pe secundă, cu FFmpeg
+python3 scripts/intro.py ../BINGO-GO.mp4
 
 # teste Worker (Node ≥ 22.19)
 (cd worker && npm ci && npm test && npm run test:integrare)
