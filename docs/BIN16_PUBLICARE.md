@@ -2,6 +2,10 @@
 
 Publicarea se face numai după aprobarea explicită a proprietarului. GitHub Pages rămâne activ.
 
+## Actualizare pentru 0.7.7
+
+Versiunea include și [analiza foto opțională](ATELIER.md). Configurația din Git păstrează `AI_VIZUAL` la `nu`. Chatul text se poate testa independent de fotografie. Accesul vizual cere un secret de acces și un contor zilnic funcțional. Verifică separat costul imaginilor înainte de a activa acest traseu. Probele automate folosesc doar răspunsuri simulate.
+
 ## Ce se publică
 Un singur Worker (`worker/`) servește aplicația PWA completă din `app/` (assets) și API-ul `/api/chat` pe aceeași origine. Pe Android aplicația se deschide în Chrome la `https://<nume>.workers.dev/` și se instalează din meniu („Adaugă pe ecranul de pornire”); funcționează offline prin service worker.
 

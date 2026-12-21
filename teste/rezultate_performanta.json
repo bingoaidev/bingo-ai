@@ -10,65 +10,65 @@
  "profiluri": {
   "mediu (CPU x4)": {
    "mediana": {
-    "fcp_ms": 244,
-    "aplicatie_vizibila_ms": 174,
+    "fcp_ms": 248,
+    "aplicatie_vizibila_ms": 195,
     "heap_mb": 9.5,
-    "transfer_kb": 252,
-    "sarcini_lungi_ms": 79
+    "transfer_kb": 264,
+    "sarcini_lungi_ms": 84
    },
    "rulari": [
     {
-     "fcp_ms": 168,
-     "aplicatie_vizibila_ms": 323,
+     "fcp_ms": 160,
+     "aplicatie_vizibila_ms": 195,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 56
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 50
     },
     {
-     "fcp_ms": 244,
-     "aplicatie_vizibila_ms": 162,
+     "fcp_ms": 252,
+     "aplicatie_vizibila_ms": 331,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 79
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 118
     },
     {
-     "fcp_ms": 296,
-     "aplicatie_vizibila_ms": 174,
+     "fcp_ms": 248,
+     "aplicatie_vizibila_ms": 169,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 89
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 84
     }
    ]
   },
   "slab (CPU x6, 1,6 Mbps)": {
    "mediana": {
-    "fcp_ms": 932,
-    "aplicatie_vizibila_ms": 1262,
+    "fcp_ms": 1012,
+    "aplicatie_vizibila_ms": 1258,
     "heap_mb": 9.5,
-    "transfer_kb": 252,
-    "sarcini_lungi_ms": 81
+    "transfer_kb": 264,
+    "sarcini_lungi_ms": 78
    },
    "rulari": [
     {
-     "fcp_ms": 932,
-     "aplicatie_vizibila_ms": 1262,
+     "fcp_ms": 992,
+     "aplicatie_vizibila_ms": 1258,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 72
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 75
     },
     {
-     "fcp_ms": 952,
-     "aplicatie_vizibila_ms": 1269,
+     "fcp_ms": 1012,
+     "aplicatie_vizibila_ms": 1252,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 81
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 78
     },
     {
-     "fcp_ms": 932,
-     "aplicatie_vizibila_ms": 1256,
+     "fcp_ms": 1028,
+     "aplicatie_vizibila_ms": 1264,
      "heap_mb": 9.5,
-     "transfer_kb": 252,
-     "sarcini_lungi_ms": 82
+     "transfer_kb": 264,
+     "sarcini_lungi_ms": 80
     }
    ]
   }

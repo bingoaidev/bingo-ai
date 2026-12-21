@@ -16,3 +16,9 @@ Prototip Capacitor pentru o singură mașină. Identificatorul provizoriu `ro.bi
 - Exporturile JSON și ICS se scriu în memoria cache privată, apoi se deschide meniul Android de partajare. Utilizatorul alege destinația. Exportul JSON poate conține VIN-ul și conversațiile.
 - Chatul necesită adresa HTTPS completă și acceptarea originii aplicației Android de către server. Versiunea de test nu include date de autentificare.
 - Verificările pe telefon rămân necesare pentru permisiuni, economie de baterie, primirea după repornire, partajarea efectivă și răspunsul serviciului AI real.
+
+## Ecranele din mașină
+
+Proiectul generează două variante de test. Modulul telefonului declară serviciul de puncte de interes pentru Android Auto. Modulul separat auto-os are punctul de intrare CarAppActivity pentru Android Automotive OS. Ambele folosesc aceeași clasă ServiceAuto. Unitatea multimedia trebuie să ofere o gazdă compatibilă și o aplicație de navigație. Un sistem Android obișnuit din bord nu devine Android Auto prin simpla instalare.
+
+Pe mașină apar căutări pentru service, vulcanizare, benzinărie și încărcare. Serviciul deleagă căutarea navigatorului. Testul de compilare nu certifică acceptarea în magazin sau funcționarea pe o unitate reală. Următoarele verificări cer Desktop Head Unit, emulator Automotive OS și dispozitive fizice.

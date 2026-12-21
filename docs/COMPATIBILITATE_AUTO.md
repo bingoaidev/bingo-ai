@@ -1,6 +1,10 @@
 # BINGO AI Connected Drive: compatibilitate auto
 
-Ultima actualizare: 18 decembrie 2026. Analiză de fezabilitate, nu implementare. Nicio compatibilitate de mai jos nu este declarată funcțională: coloana „Stare BINGO” este „neverificat” până la testul real (CDMAT, v2.0).
+## Stadiu la 21 decembrie 2026
+
+Versiunea 0.7.7 include un serviciu pentru puncte de interes în aplicația de telefon cu Android Auto și o variantă separată pentru Android Automotive OS. Navigatorul primește, la alegerea utilizatorului, o căutare pentru service, vulcanizare, benzinărie sau stație de încărcare. Nu se citesc date de la mașină. [Detalii despre atelier și limite](ATELIER.md).
+
+Verificarea prin compilare acoperă codul și manifestul. Rămân de verificat afișarea, gazda, compatibilitatea navigatorului și controlul pe dispozitive fizice. Tabelele de mai jos păstrează analiza de fezabilitate din 18 decembrie și versiunile planificate inițial.
 
 ## 1. Reguli de siguranță (obligatorii)
 1. **Bluetooth obișnuit ≠ date tehnice.** Asocierea telefonului cu sistemul multimedia (apeluri, muzică, profilurile HFP/A2DP) nu oferă acces la temperatura motorului, coduri de eroare sau alte date tehnice. Datele tehnice vin doar prin: (a) adaptor OBD-II, (b) API-ul producătorului, cu acordul proprietarului, (c) platforma auto, acolo unde este permis.

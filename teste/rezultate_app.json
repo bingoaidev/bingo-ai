@@ -7,7 +7,7 @@
  "teste": {
   "test_harta_si_bara_ai": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.4
   },
   "test_bin38_export_calendar_offline": {
    "stare": "TRECUT",
@@ -19,7 +19,7 @@
   },
   "test_bin38_push_opt_in_editare_si_anulare": {
    "stare": "TRECUT",
-   "durata_s": 1.4
+   "durata_s": 1.2
   },
   "test_bin38_push_refuzat": {
    "stare": "TRECUT",
@@ -55,7 +55,7 @@
     "schema",
     "xp"
    ],
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_valori_invalide_in_stocare": {
    "stare": "TRECUT",
@@ -69,7 +69,7 @@
   },
   "test_editare_profil": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_validare_intretinere_si_documente": {
    "stare": "TRECUT",
@@ -82,7 +82,7 @@
   "test_cota_depasita": {
    "stare": "TRECUT",
    "aviz": "Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_copie_de_siguranta": {
    "stare": "TRECUT",
@@ -91,11 +91,11 @@
   "test_istoric_chat_pastrat": {
    "stare": "TRECUT",
    "mesaje_dupa_reincarcare": 5,
-   "durata_s": 0.6
+   "durata_s": 0.5
   },
   "test_import_valid": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_import_invalid_nu_modifica": {
    "stare": "TRECUT",
@@ -107,11 +107,11 @@
   },
   "test_regresie_flux_initial": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.3
   },
   "test_regresie_taburi": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_regresie_ulei": {
    "stare": "TRECUT",
@@ -124,11 +124,11 @@
   },
   "test_regresie_chat_contract_xp_xss": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_offline_mesaj": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_regresie_export": {
    "stare": "TRECUT",
@@ -142,11 +142,11 @@
     393,
     820
    ],
-   "durata_s": 4.7
+   "durata_s": 4.0
   },
   "test_android_enter_trimite": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.2
   },
   "test_android_buton_o_singura_cerere": {
    "stare": "TRECUT",
@@ -156,11 +156,11 @@
    "stare": "TRECUT",
    "camp_y": 719,
    "ecran": 839,
-   "durata_s": 0.8
+   "durata_s": 0.6
   },
   "test_android_tastatura_mica": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.3
   },
   "test_android_enter_cautare_piese": {
    "stare": "TRECUT",
@@ -197,7 +197,7 @@
   },
   "test_chat_istoric_trimis_limitat": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.3
   },
   "test_chat_adresa_automata_workers_dev": {
    "stare": "TRECUT",
@@ -207,11 +207,11 @@
    "stare": "TRECUT",
    "raspuns": "Ecou: Și filtrul? | mașina: Dacia, Logan, an 2015, 120000 km | istoric: 2",
    "eroare_validare": "Mesajul depășește 2000 de caractere.",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_schema_migrare_din_v07": {
    "stare": "TRECUT",
-   "durata_s": 0.2
+   "durata_s": 0.3
   },
   "test_schema_invalida_tratata_ca_v07": {
    "stare": "TRECUT",
@@ -220,7 +220,7 @@
   "test_schema_versiune_mai_noua_pastrata": {
    "stare": "TRECUT",
    "aviz": "Datele au fost create de o versiune mai nouă a aplicației (schema 7). O copie neschimbată a fost păstrată separat (bingo06_versiune_noua).",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_compatibilitate_inversa_cu_originalul": {
    "stare": "TRECUT",
@@ -233,7 +233,7 @@
   },
   "test_import_anulare_refuzata_nu_modifica": {
    "stare": "TRECUT",
-   "durata_s": 0.6
+   "durata_s": 0.7
   },
   "test_import_pastreaza_codul_de_acces": {
    "stare": "TRECUT",
@@ -242,7 +242,7 @@
   "test_dimensiune_maxima_date": {
    "stare": "TRECUT",
    "caractere_cheie_plus_backup": 307116,
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_pwa_manifest_valid": {
    "stare": "TRECUT",
@@ -252,7 +252,7 @@
   "test_pwa_pictograme": {
    "stare": "TRECUT",
    "pictograme": 5,
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_etichete_head": {
    "stare": "TRECUT",
@@ -261,7 +261,7 @@
   "test_pwa_service_worker_si_cache": {
    "stare": "TRECUT",
    "chei": [
-    "bingo-shell-0.7.6"
+    "bingo-shell-0.7.7"
    ],
    "fisiere": [
     "/app/",
@@ -275,6 +275,7 @@
     "/app/maestro.js",
     "/app/descopera.js",
     "/app/scanare.js",
+    "/app/asistent.js",
     "/app/stil.css",
     "/app/confidentialitate.html",
     "/app/icons/bingo-192.png",
@@ -289,7 +290,7 @@
   },
   "test_pwa_offline_dupa_prima_incarcare": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.6
   },
   "test_pwa_offline_ai_si_cautare_fara_simulare": {
    "stare": "TRECUT",
@@ -309,6 +310,7 @@
     "/maestro.js",
     "/descopera.js",
     "/scanare.js",
+    "/asistent.js",
     "/stil.css",
     "/confidentialitate.html",
     "/icons/bingo-192.png",
@@ -319,7 +321,7 @@
     "/img/anvelopa.webp",
     "/img/fata.webp"
    ],
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_control_fara_service_worker_offline_esueaza": {
    "stare": "TRECUT",
@@ -329,19 +331,19 @@
   "test_pwa_actualizare_controlata_fara_pierderea_datelor": {
    "stare": "TRECUT",
    "date_pastrate_octeti": 402,
-   "durata_s": 1.6
+   "durata_s": 1.7
   },
   "test_pwa_versiune_raportata": {
    "stare": "TRECUT",
-   "durata_s": 0.1
+   "durata_s": 0.2
   },
   "test_pwa_mascota_intro_identica_vizual": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_pwa_imagini_optimizate": {
    "stare": "TRECUT",
-   "index_html_octeti": 30407,
+   "index_html_octeti": 31613,
    "original_octeti": 889551,
    "durata_s": 0.2
   },
@@ -357,7 +359,7 @@
    "America/Los_Angeles": "corect",
    "Pacific/Kiritimati": "corect",
    "Asia/Kolkata": "corect",
-   "durata_s": 0.4
+   "durata_s": 0.6
   },
   "test_bin18_texte_si_praguri_documente": {
    "stare": "TRECUT",
@@ -378,11 +380,11 @@
   },
   "test_bin18_documente_modificare_expirat_azi_golire": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.5
   },
   "test_bin18_documente_date_vechi_si_corupte": {
    "stare": "TRECUT",
-   "durata_s": 0.4
+   "durata_s": 0.3
   },
   "test_bin18_documente_offline": {
    "stare": "TRECUT",
@@ -398,11 +400,11 @@
   },
   "test_bin18_ulei_sincron_cu_profilul_si_date_vechi": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_bin18_ulei_offline": {
    "stare": "TRECUT",
-   "durata_s": 0.5
+   "durata_s": 0.4
   },
   "test_bin18_rezumat_asistent": {
    "stare": "TRECUT",
@@ -438,11 +440,11 @@
   },
   "test_garaj_vin_chat": {
    "stare": "TRECUT",
-   "durata_s": 0.7
+   "durata_s": 0.6
   },
   "test_garaj_km_si_acte": {
    "stare": "TRECUT",
-   "durata_s": 0.3
+   "durata_s": 0.4
   },
   "test_import_schimbare_server": {
    "stare": "TRECUT",
