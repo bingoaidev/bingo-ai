@@ -47,6 +47,14 @@ jobs:
           "$analyzer" manifest permissions "$apk" > "$RUNNER_TEMP/permisiuni-bingo.txt"
           grep -q 'android.permission.POST_NOTIFICATIONS' "$RUNNER_TEMP/permisiuni-bingo.txt"
           if grep -Eq 'android.permission.(SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)' "$RUNNER_TEMP/permisiuni-bingo.txt"; then exit 1; fi
+      - name: Verificare resurse locale BINGO
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/continut-bingo.txt"
+          for file in atelier.js maestro.js descopera.js club.js scanare.js ocr/engine.js; do
+            grep -Fxq "assets/public/$file" "$RUNNER_TEMP/continut-bingo.txt"
+          done
+          test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 9
       - name: Ștergere pachet temporar
         if: always()
         working-directory: .
