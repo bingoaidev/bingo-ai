@@ -51,10 +51,14 @@ jobs:
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -Z1 "$apk" > "$RUNNER_TEMP/continut-bingo.txt"
-          for file in atelier.js maestro.js descopera.js club.js scanare.js ocr/engine.js; do
+          for file in fotografii.js atelier.js maestro.js descopera.js club.js scanare.js ocr/engine.js; do
             grep -Fxq "assets/public/$file" "$RUNNER_TEMP/continut-bingo.txt"
           done
           test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 9
+          test "$(grep -Ec '^assets/public/auto/[a-z0-9-]+[.]jpg$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 30
+          for photo in ../app/auto/*.jpg; do
+            unzip -p "$apk" "assets/public/auto/${photo##*/}" | cmp - "$photo"
+          done
       - name: Ștergere pachet temporar
         if: always()
         working-directory: .
