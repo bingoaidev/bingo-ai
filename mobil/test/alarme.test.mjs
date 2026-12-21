@@ -61,6 +61,7 @@ test('Proba separată nu activează, nu anulează și nu dublează termenele',as
  await sendSample(p);
  assert.deepEqual([...p.pending.keys()],[9,120280229,PROBA]);
  assert.equal(p.pending.get(PROBA).schedule,undefined);
+ assert.equal(p.pending.get(PROBA).isExactNotification,false);
  assert.match(await notificationStatus(p),/programate 1$/);
  await syncNotifications(p,[]);
  assert.deepEqual([...p.pending.keys()],[9,PROBA]);

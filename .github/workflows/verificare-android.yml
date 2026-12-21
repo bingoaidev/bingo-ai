@@ -73,6 +73,8 @@ jobs:
           test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 10
           test "$(grep -Ec '^assets/public/auto/[a-z0-9-]+[.]jpg$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 30
           unzip -p "$apk" assets/public/pornire.js | cmp - ../app/pornire.js
+          unzip -p "$apk" assets/public/nativ.js | cmp - www/nativ.js
+          unzip -p "$apk" assets/public/verificare.js | cmp - ../app/verificare.js
           unzip -p "$apk" assets/public/clipuri/injector.webm | cmp - ../app/clipuri/injector.webm
           for photo in ../app/auto/*.jpg; do
             unzip -p "$apk" "assets/public/auto/${photo##*/}" | cmp - "$photo"

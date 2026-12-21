@@ -20,7 +20,15 @@ try{
   assert.deepEqual(await r.json(),{count:times.length});
   assert.equal(r.status,200)
  };
- await mf.ready;await post([Date.now()+2400]);await post([]);await post([Date.now()+2900]);
+ await mf.ready;
+ const check=await mf.dispatchFetch('https://bingo.example/api/stare',{
+  method:'POST',headers:{Origin:'https://bingo.example','Content-Type':'application/json',Authorization:'Bearer '+code},body:'{}'
+ });
+ assert.equal(check.status,200);
+ assert.deepEqual(await check.json(),{service:'bingo',protocol:1,chat:false,photo:false});
+ assert.equal(sent.length,0);
+ console.log('Server local disponibil, model neconectat, zero cereri externe la verificare.');
+ await post([Date.now()+2400]);await post([]);await post([Date.now()+2900]);
  const limit=Date.now()+14000;
  while(!sent.length && Date.now()<limit)await new Promise(resolve=>setTimeout(resolve,200));
  await new Promise(resolve=>setTimeout(resolve,500));

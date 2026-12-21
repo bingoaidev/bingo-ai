@@ -75,9 +75,11 @@ public class BingoAndroidTest {
                 +"el('rca').value=day;el('rca').dispatchEvent(new Event('change',{bubbles:true}));"
                 +"document.querySelector('[data-on=\"click:tab:settings\"]').click();el('deviceCheck').open=true");
             waitFor("stocare locală și IndexedDB","el('checkPhotos').dataset.state==='ok' && el('checkStorage').dataset.state==='ok'");
-            run("notificare imediată","el('sampleAlert').click()");
-            waitFor("confirmare de la adaptor","el('sampleResult').textContent.includes('trimisă')");
             NotificationManager manager=app.getSystemService(NotificationManager.class);
+            assertTrue("Permisiunea de notificare lipsește pe emulator",manager.areNotificationsEnabled());
+            run("notificare imediată","el('sampleAlert').click()");
+            waitFor("răspuns de la adaptor","!el('sampleAlert').disabled && el('sampleResult').textContent.length");
+            assertTrue("Adaptorul nu a confirmat proba",js("el('sampleResult').textContent.includes('trimisă')"));
             boolean found=false;
             for(int i=0;i<50 && !found;i++) {
                 for(StatusBarNotification n:manager.getActiveNotifications())if(n.getId()==9079)found=true;

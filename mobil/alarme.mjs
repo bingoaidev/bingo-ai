@@ -44,8 +44,9 @@ export async function sendSample(plugin) {
   let {display}=await plugin.checkPermissions();
   if(display!=='granted')({display}=await plugin.requestPermissions());
   if(display!=='granted')return 'Permite notificările în setările Android pentru a primi proba.';
+  // Capacitor 8.3.2 verifică implicit accesul la alarme exacte chiar și pentru o probă imediată.
   const result=await plugin.schedule({notifications:[{
-    id:PROBA,title:'BINGO AI',body:'Notificare de probă. Termenele tale au rămas neschimbate.'
+    id:PROBA,isExactNotification:false,title:'BINGO AI',body:'Notificare de probă. Termenele tale au rămas neschimbate.'
   }]});
   if(!result.notifications.some(item=>item.id===PROBA))throw Error('Proba neconfirmată');
   return 'Proba a fost trimisă către Android. Verifică panoul de notificări.';
