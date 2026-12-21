@@ -116,6 +116,7 @@ function render(){
  $('msg').placeholder='Întreabă '+(data.name||'BINGO')+'…';
  window.Atelier?.refresh();window.Club?.refresh();window.BingoWeek?.refresh();window.BingoScan?.refresh();
  $('endpoint').value=data.endpoint||'';$('token').value=data.token||'';
+ window.BingoChecks?.refresh();
  for(const k of ['rca','itp','rov','service','oil','interval'])$(k).value=data[k]??(k==='interval'?'10000':'');
  $('kmNow').value=c.km??'';
  updateOil();refreshTermene();refreshAI();
@@ -137,11 +138,16 @@ function tab(id){
  $('chatForm').classList.toggle('selected',id==='assistant');
  if(id!=='assistant'&&document.activeElement===$('msg'))$('msg').blur();
  window.scrollTo(0,0);
+ if(id!=='settings')window.BingoChecks?.reset();
  if(id==='assistant'){refreshAI();if(history.length)toInput()}
 }
 addEventListener('online',refreshAI);addEventListener('offline',refreshAI);
 
-function saveSettings(){data.personality=$('personality').value;data.name=str($('agentName').value,30)||'BINGO';data.endpoint=$('endpoint').value.trim().slice(0,500);const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?'':'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
+function saveSettings(){data.personality=$('personality').value;data.name=str($('agentName').value,30)||'BINGO';const proposed=$('endpoint').value.trim().slice(0,500);
+const changed=Boolean(data.token&&proposed!==(data.endpoint||''));
+if(changed)$('token').value='';
+data.endpoint=proposed;
+const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?(changed?'Ai schimbat serverul. Introdu codul acestui server, dacă este necesar.':''):'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
 function saveDates(){
 const bd=[],bo=[];
 for(const k of ['rca','itp','rov','service']){
@@ -240,7 +246,7 @@ function renderChat(){const c=$('chat');while(c.children.length>1)c.lastChild.re
 // BIN-7: cereri AI cu limită de timp, fără trimiteri simultane, erori clare în română.
 const TIMEOUT_MS=30000,ISTORIC_TRIMIS=20;let busy=false;
 function aiEndpoint(){return data.endpoint||(!standalone&&/\.workers\.dev$/i.test(location.hostname)?'/api/chat':'')}
-function validEndpoint(u){if(/^\/api\/[\w\/-]*$/.test(u))return !standalone;try{return new URL(u).protocol==='https:'}catch(e){return false}}
+function validEndpoint(u){if(/^\/api\/[\w\/-]*$/.test(u))return !standalone;try{const url=new URL(u);return url.protocol==='https:'&&!url.username&&!url.password&&!url.hash}catch(e){return false}}
 function errMsg(status,j){const m=j&&j.error&&typeof j.error.message==='string'?j.error.message.slice(0,300):'';return m||({401:'Cod de acces lipsă sau greșit. Verifică Setările.',403:'Serverul AI a refuzat cererea.',404:'Adresa serverului AI nu există. Verifică Setările.',413:'Mesajul este prea lung.',429:'Prea multe mesaje într-un timp scurt. Așteaptă puțin și încearcă din nou.'}[status]||(status>=500?'Serverul AI are o problemă temporară. Încearcă din nou.':'Cererea către serverul AI a eșuat (cod '+status+').'))}
 function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');$('state').textContent=b?'BINGO caută un răspuns…':''}
 async function send(){if(busy)return;let message=$('msg').value.trim();if(!message||window.openLearning?.(message))return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}

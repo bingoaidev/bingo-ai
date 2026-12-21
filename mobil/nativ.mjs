@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { program, syncNotifications } from './alarme.mjs';
+import { program, syncNotifications, notificationStatus, sendSample } from './alarme.mjs';
 
 // Acest adaptor se încarcă exclusiv în pachetul de test Android.
 // Datele și calculele calendarului provin din aceeași aplicație web.
@@ -10,6 +10,16 @@ if (Capacitor.getPlatform()==='android') init();
 
 function init(){
   const alerts=window.BingoAlerts;
+  window.BingoAndroidCheck={status:()=>notificationStatus(LocalNotifications)};
+  const sample=$('sampleAlert');
+  sample.classList.remove('hidden');
+  sample.onclick=async()=>{
+    if(sample.disabled)return;
+    sample.disabled=true;
+    try{$('sampleResult').textContent=await sendSample(LocalNotifications)}
+    catch{$('sampleResult').textContent='Android nu a confirmat proba. Verifică permisiunea și canalul de notificări.'}
+    finally{sample.disabled=false;window.BingoChecks?.local()}
+  };
   const toggle=document.createElement('button');
   toggle.type='button';toggle.id='localToggle';toggle.className='secondary';
   $('pushToggle').before(toggle);
@@ -46,7 +56,7 @@ function init(){
     }catch(error){
       status.textContent=error.message?.startsWith('Permite')?error.message:'Actualizarea programului nu a fost confirmată. Verifică permisiunile din Android.';
     }finally{
-      label();toggle.disabled=false;busy=false;
+      label();toggle.disabled=false;busy=false;window.BingoChecks?.local();
       if(queued){queued=false;refresh()}
     }
   }

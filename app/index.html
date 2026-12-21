@@ -7,7 +7,7 @@
 <script src="pornire.js"></script>
 <div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" data-on="click:aplicaActualizarea">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><div class="brand"><img src="icons/bingo-192.png" width="56" height="56" alt=""><h1>BINGO</h1></div>
-<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.8</span></div></div>
+<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.9</span></div></div>
 <div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><p class="muted">Completează marca, modelul, anul și kilometrajul.</p><div class="two"><label>Marcă<input id="make" maxlength="40" autocapitalize="characters" autocomplete="off"></label>
 <label>Model<input id="model" maxlength="40" autocapitalize="characters" autocomplete="off"></label></div>
 <div class="two"><label>An fabricație<input id="year" type="number" min="0" inputmode="numeric"></label>
@@ -100,11 +100,34 @@
 <button class="secondary" data-on="click:openReminders">Notificări și calendar</button>
 <h3>Istoric documente confirmate</h3><div id="receipts" class="stack"></div></section>
 <section id="parts" class="panel stack hidden"><h2>Căutare piese auto</h2><button id="openPartLab">Fotografiază o piesă · Atelier 3D</button><p class="muted">Căutarea Google necesită internet. Verifică compatibilitatea pieselor după codul OEM sau VIN.</p><form class="stack" id="partForm" data-on="submit:findPart"><input id="partQuery" aria-label="Piesa căutată" type="search" enterkeyhint="search" placeholder="Ex. alternator, filtru ulei"><button type="submit">Caută pe Google</button></form><p id="partStatus" class="muted"></p></section>
-<section id="settings" class="panel stack hidden"><h2>Setări AI</h2>
+<section id="settings" class="panel stack hidden"><details id="deviceCheck" class="device-check">
+<summary>Verifică aplicația</summary>
+<div class="stack">
+<p class="muted small" id="checkEdition"></p>
+<dl class="checks">
+<div><dt>Salvare pe dispozitiv</dt><dd id="checkStorage"></dd></div>
+<div><dt>Fotografiile mele</dt><dd id="checkPhotos"></dd></div>
+<div><dt>Animație la deschidere</dt><dd id="checkMotion"></dd></div>
+<div><dt>Notificări</dt><dd id="checkAlerts"></dd></div>
+</dl>
+<button class="secondary" id="checkAgain" type="button">Repetă verificarea locală</button>
+<button id="sampleAlert" class="hidden secondary" type="button">Trimite o notificare de probă</button>
+<p id="sampleResult" class="small" role="status"></p>
+</div></details>
+<h2>Setări AI</h2>
 <label>Stilul asistentului<select id="personality" data-on="change:saveSettings"><option value="direct">Direct</option><option value="friendly">Prietenos</option><option value="expert">Expert</option></select></label>
 <label>Numele asistentului<input id="agentName" value="BINGO" data-on="change:saveSettings"></label>
 <label>Adresa serverului AI (HTTPS)<input id="endpoint" type="url" inputmode="url" placeholder="https://serverul-tau.ro/api/chat" data-on="change:saveSettings"></label>
-<label>Cod de acces (opțional)<input id="token" type="password" autocomplete="off" data-on="change:saveSettings"></label><p class="muted">Pe workers.dev, BINGO folosește automat /api/chat. Folosește doar un server de încredere. Codul de acces rămâne pe dispozitiv și lipsește din export. Nu introduce chei API.</p><div class="reminders stack" id="reminders" tabindex="-1">
+<label>Cod de acces (opțional)<input id="token" type="password" autocomplete="off" data-on="change:saveSettings"></label><p class="muted">Pe workers.dev, BINGO folosește automat /api/chat. Folosește doar un server de încredere. Codul de acces este transmis serverului ales și lipsește din export. Nu introduce chei API.</p>
+<div class="server-test stack">
+<button class="secondary" id="checkServer" type="button" aria-describedby="probeInfo">Verifică serverul BINGO</button>
+<p id="probeInfo" class="muted small">Verificarea folosește codul de acces, dacă ai unul. Nu trimite datele mașinii și nu consumă mesaje AI.</p>
+<p id="serverResult" role="status" class="small"></p>
+<div class="stack hidden" id="testQuestion">
+<p class="small">Proba trimite doar întrebarea „Ce rol are filtrul de aer?” și folosește un mesaj din limita AI.</p>
+<button id="tryChat" type="button">Trimite întrebarea de probă</button>
+<p class="small" role="status" id="answerTest"></p>
+</div></div><div class="reminders stack" id="reminders" tabindex="-1">
 <h2>Notificări și calendar</h2>
 <p class="muted">BINGO programează notificări la ora 09:00, după ora locală a telefonului. Pentru RCA, cu 90, 60, 30, 7 și 1 zi înainte. Pentru ITP, rovinietă și revizie, cu 30, 7 și 1 zi înainte. Primești o notificare și în ziua termenului.</p>
 <p id="reminderPlan"></p>
@@ -312,4 +335,5 @@
 <script src="maestro.js"></script>
 <script src="descopera.js"></script>
 <script src="scanare.js"></script>
-<script src="asistent.js"></script></html>
+<script src="asistent.js"></script>
+<script src="verificare.js"></script></html>

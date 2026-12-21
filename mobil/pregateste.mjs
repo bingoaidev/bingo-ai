@@ -1,7 +1,7 @@
 // Generează doar proiectul Android de test. Fără publicare sau secrete de producție.
 import { masina } from './masina/pregateste.mjs';
 import { build } from 'esbuild';
-import { existsSync,readFileSync,writeFileSync,mkdirSync,cpSync,copyFileSync } from 'node:fs';
+import { existsSync,unlinkSync,readFileSync,writeFileSync,mkdirSync,cpSync,copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -13,12 +13,12 @@ const cap = command=>execFileSync(process.execPath,['node_modules/@capacitor/cli
 await import('../scripts/ocr.mjs');
 await import('../scripts/laborator.mjs');
 mkdirSync('www',{recursive:true});
-for(const f of ['img','auto','gen','clipuri','ocr','icons','stil.css','app.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','confidentialitate.html']){
+for(const f of ['img','auto','gen','clipuri','ocr','icons','stil.css','app.js','verificare.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','confidentialitate.html']){
   cpSync(app+f,'www/'+f,{recursive:true});
 }
 const html=read(app+'index.html')
   .replace('<link rel="manifest" href="manifest.webmanifest">','<meta name="bingo-mode" content="standalone">')
-  .replace('Versiunea de test v0.7.8','BINGO pentru Android · Test 0.7.8')
+  .replace('Versiunea de test v0.7.9','BINGO pentru Android · Test 0.7.9')
   .replace('Pe workers.dev, BINGO folosește automat /api/chat.', 'Pentru chat, introdu adresa HTTPS completă a serverului BINGO.')
   .replace('</html>','<script src="nativ.js"></script></html>');
 assert.ok(html.includes('name="bingo-mode"')&&html.includes('src="nativ.js"'));
@@ -53,11 +53,17 @@ const launchTheme=read(styles)
 assert.ok(launchTheme.includes('windowSplashScreenBackground">#000000')&&launchTheme.includes('windowSplashScreenAnimatedIcon">@drawable/bingo_boot'));
 writeFileSync(styles,launchTheme);
 const gradle='android/app/build.gradle';
-writeFileSync(gradle,read(gradle).replace(/versionName "[^"]*"/,'versionName "0.7.8-test"'));
+writeFileSync(gradle,read(gradle).replace(/versionCode [0-9]+/,'versionCode 79').replace(/versionName "[^"]*"/,'versionName "0.7.9-test"'));
+// Șablonul verifică alt identificator. Înlocuim exclusiv exemplul generat de Capacitor.
+const tests='android/app/src/androidTest/java';
+const example=tests+'/com/getcapacitor/myapp/ExampleInstrumentedTest.java';
+if(existsSync(example)&&read(example).includes('assertEquals("com.getcapacitor.app", appContext.getPackageName())'))unlinkSync(example);
+mkdirSync(tests+'/ro/bingoai/garaj/test',{recursive:true});
+copyFileSync('test/BingoAndroidTest.java',tests+'/ro/bingoai/garaj/test/BingoAndroidTest.java');
 masina();
 cap('sync');
 const target=main+'/assets/';
-for(const asset of ['index.html','app.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/injector.webm','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
+for(const asset of ['index.html','app.js','verificare.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/injector.webm','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
   assert.ok(readFileSync(target+'public/'+asset).equals(readFileSync('www/'+asset)),asset);
 }
 const plugins=JSON.parse(read(target+'capacitor.plugins.json')).map(p=>p.pkg);

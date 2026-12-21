@@ -698,8 +698,8 @@ async def _sw_activ(pg):
 async def test_pwa_service_worker_si_cache(pg, ctx):
     await seteaza(pg, date=DATE_V07)
     st = await _sw_activ(pg)
-    verifica(st["chei"] == ["bingo-shell-0.7.8"], f"cache-uri: {st['chei']}")
-    for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png","/app/club.js","/app/atelier.js","/app/fotografii.js","/app/pornire.js"]:
+    verifica(st["chei"] == ["bingo-shell-0.7.9"], f"cache-uri: {st['chei']}")
+    for f in ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icons/bingo-192.png", "/app/icons/bingo-512.png","/app/club.js","/app/atelier.js","/app/fotografii.js","/app/pornire.js","/app/verificare.js"]:
         verifica(f in st["fisiere"], f"{f} lipsește din cache")
     verifica(await pg.is_hidden("#update"), "anunț de actualizare la prima instalare")
     return st
@@ -820,10 +820,10 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.click("nav >> text=Revizii"); await pg.fill("#oil", "113000"); await pg.dispatch_event("#oil", "change")
         inainte = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         # se „publică” local o versiune nouă: VERSIUNE schimbată în sw.js și un marcaj în index.html
-        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.8';", "const VERSIUNE = '0.7.8-test';")
-        verifica("0.7.8-test" in sw, "VERSIUNE negăsită în sw.js")
+        sw = (tmp / "sw.js").read_text(encoding="utf-8").replace("const VERSIUNE = '0.7.9';", "const VERSIUNE = '0.7.9-test';")
+        verifica("0.7.9-test" in sw, "VERSIUNE negăsită în sw.js")
         (tmp / "sw.js").write_text(sw, encoding="utf-8")
-        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO AI · Garaj</title>", "<title>BINGO 0.7.8 – test</title>")
+        html = (tmp / "index.html").read_text(encoding="utf-8").replace("<title>BINGO AI · Garaj</title>", "<title>BINGO 0.7.9 – test</title>")
         (tmp / "index.html").write_text(html, encoding="utf-8")
         await _reg(pg, "await r.update(); return true;")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=15000)
@@ -831,20 +831,20 @@ async def test_pwa_actualizare_controlata_fara_pierderea_datelor(pg, ctx):
         await pg.reload()  # reîncărcarea simplă nu forțează actualizarea
         verifica(await pg.title() == "BINGO AI · Garaj", "reîncărcarea a aplicat actualizarea")
         await pg.wait_for_selector("#update:not(.hidden)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.8", "bingo-shell-0.7.8-test"], "cache-urile versiunilor")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.9", "bingo-shell-0.7.9-test"], "cache-urile versiunilor")
         async with pg.expect_navigation(timeout=15000):
             await pg.click("#updateBtn")
         await pg.wait_for_load_state()
-        verifica(await pg.title() == "BINGO 0.7.8 – test", "versiunea nouă nu s-a aplicat")
+        verifica(await pg.title() == "BINGO 0.7.9 – test", "versiunea nouă nu s-a aplicat")
         dupa = await pg.evaluate("[localStorage.getItem('bingo06'), localStorage.getItem('bingo06_backup')]")
         verifica(dupa == inainte, "datele utilizatorului s-au modificat la actualizare")
         verifica(await pg.is_visible("#app") and await pg.locator("#chat .bubble").count() == 3, "aplicația/istoricul după actualizare")
         verifica(await pg.is_hidden("#update"), "anunțul a rămas după actualizare")
         await pg.wait_for_function("caches.keys().then(k => k.length === 1)", timeout=10000)
-        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.8-test"], "cache-ul vechi nu a fost șters")
+        verifica((await pg.evaluate("caches.keys()")) == ["bingo-shell-0.7.9-test"], "cache-ul vechi nu a fost șters")
         await ctx.set_offline(True)
         await pg.reload()
-        verifica(await pg.title() == "BINGO 0.7.8 – test" and "DACIA" in await pg.text_content("#car"), "versiunea nouă offline")
+        verifica(await pg.title() == "BINGO 0.7.9 – test" and "DACIA" in await pg.text_content("#car"), "versiunea nouă offline")
         return {"date_pastrate_octeti": len(dupa[0])}
     finally:
         await ctx.set_offline(False)
@@ -856,7 +856,7 @@ async def test_pwa_versiune_raportata(pg, ctx):
     await _sw_activ(pg)
     v = await pg.evaluate("""() => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data);
         navigator.serviceWorker.controller.postMessage({tip: 'VERSIUNE'}, [c.port2]); })""")
-    verifica(v == {"versiune": "0.7.8", "cache": "bingo-shell-0.7.8"}, str(v))
+    verifica(v == {"versiune": "0.7.9", "cache": "bingo-shell-0.7.9"}, str(v))
 
 
 async def test_pwa_imagini_istorice_si_intro_vectorial(pg, ctx):

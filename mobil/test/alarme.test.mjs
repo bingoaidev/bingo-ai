@@ -44,3 +44,24 @@ test('O eroare la programare păstrează alarmele anterioare',async()=>{
  await assert.rejects(syncNotifications(p,program([event(21)])),/confirmate/);
  assert.ok(p.pending.has(120280220));
 });
+
+import { PROBA, notificationStatus, sendSample } from '../alarme.mjs';
+test('Verificarea permisiunii nu cere acces și proba respectă refuzul',async()=>{
+ const p=plugin(false);
+ assert.match(await notificationStatus(p),/Blocate/);
+ assert.equal(p.requests(),0);
+ assert.match(await sendSample(p),/Permite/);
+ assert.equal(p.requests(),1);
+ assert.deepEqual([...p.pending.keys()],[9]);
+});
+test('Proba separată nu activează, nu anulează și nu dublează termenele',async()=>{
+ const p=plugin();
+ await syncNotifications(p,program([event(29)]));
+ await sendSample(p);
+ await sendSample(p);
+ assert.deepEqual([...p.pending.keys()],[9,120280229,PROBA]);
+ assert.equal(p.pending.get(PROBA).schedule,undefined);
+ assert.match(await notificationStatus(p),/programate 1$/);
+ await syncNotifications(p,[]);
+ assert.deepEqual([...p.pending.keys()],[9,PROBA]);
+});

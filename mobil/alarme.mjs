@@ -30,3 +30,23 @@ export async function syncNotifications(plugin,notifications,askPermission=false
   if(cancel.length)await plugin.cancel({notifications:cancel});
   return notifications.length;
 }
+
+// Proba are un singur ID separat de calendar. O atingere repetată o înlocuiește.
+export const PROBA = 9079;
+export async function notificationStatus(plugin) {
+  const {display}=await plugin.checkPermissions();
+  if(display!=='granted')return display==='denied'?'Blocate în Android':'Permisiune neacordată';
+  const {notifications}=await plugin.getPending();
+  const count=notifications.filter(n=>isOurs(n.id)).length;
+  return count?'Permise · zile programate '+count:'Permise · fără programări';
+}
+export async function sendSample(plugin) {
+  let {display}=await plugin.checkPermissions();
+  if(display!=='granted')({display}=await plugin.requestPermissions());
+  if(display!=='granted')return 'Permite notificările în setările Android pentru a primi proba.';
+  const result=await plugin.schedule({notifications:[{
+    id:PROBA,title:'BINGO AI',body:'Notificare de probă. Termenele tale au rămas neschimbate.'
+  }]});
+  if(!result.notifications.some(item=>item.id===PROBA))throw Error('Proba neconfirmată');
+  return 'Proba a fost trimisă către Android. Verifică panoul de notificări.';
+}

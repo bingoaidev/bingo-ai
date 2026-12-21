@@ -310,3 +310,17 @@ blockquote{border-left:2px solid var(--copper);padding-left:9px;color:var(--sub)
 .caption .explorePart{padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--sun);font-size:15px}
 .film:fullscreen{border-radius:0;background:#080b0f}
 .film:fullscreen video{object-fit:contain}
+
+/* Starea dispozitivului în Setări */
+.device-check{border:1px solid var(--line);border-radius:16px;background:var(--raised);padding:0 15px}
+.device-check summary{min-height:48px;display:list-item;padding:15px 0;font-size:16px;font-weight:650}
+.checks{margin:0;display:grid;gap:0}
+.checks>div{border-top:1px solid var(--line);padding:11px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.checks dt{font-weight:600;font-size:14px;max-width:54%}
+.checks dd{margin:0;font-size:13px;text-align:right;color:var(--sub)}
+.checks [data-state=ok],.server-test [data-state=ok]{color:#a7e8cb}
+.checks [data-state=warn],.server-test [data-state=warn]{color:var(--sun)}
+.server-test{gap:9px}
+.server-test p:empty,#sampleResult:empty{display:none}
+#testQuestion{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--raised);gap:10px}
+#answerTest{overflow-wrap:anywhere;white-space:pre-wrap}

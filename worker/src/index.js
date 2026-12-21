@@ -298,13 +298,14 @@ export default {
       try { return await alerte(request, env, accesPermis(request,env)); }
       catch { return eroare(503, "alerte", "Programarea notificărilor este momentan indisponibilă."); }
     }
+    const verificare = url.pathname === "/api/stare";
     const vizual = url.pathname === "/api/piesa";
-    if (!vizual && url.pathname !== "/api/chat") {
+    if (!verificare && !vizual && url.pathname !== "/api/chat") {
       // Restul căilor sunt servite de Static Assets (app/); aici ajung doar căile /api/* necunoscute.
       return eroare(404, "negasit", "Ruta nu există.");
     }
     const origine = request.headers.get("Origin");
-    if (!originePermisa(origine, url, env)) return eroare(403, "origine", "Originea cererii nu este permisă.", { Vary: "Origin" });
+    if (origine === "null" || !originePermisa(origine, url, env)) return eroare(403, "origine", "Originea cererii nu este permisă.", { Vary: "Origin" });
     const cors = anteteCors(origine);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return eroare(405, "metoda", "Folosește metoda POST.", { Allow: "POST, OPTIONS", ...cors });
@@ -312,6 +313,12 @@ export default {
     if (env.LIMITA_CHAT && typeof env.LIMITA_CHAT.limit === "function") {
       const { success } = await env.LIMITA_CHAT.limit({ key: await cheieLimita(request, env) });
       if (!success) return eroare(429, "prea_multe_cereri", "Prea multe mesaje într-un timp scurt. Așteaptă un minut.", { "Retry-After": "60", ...cors });
+    }
+    // Probăm doar accesul și configurația locală. Nu invocăm modelul sau contorul zilnic.
+    if (verificare) {
+      const chat = typeof env.AI?.run === 'function' && typeof env.CONTOR_ZILNIC?.get === 'function';
+      const photo = Boolean(chat && env.ACCES_TOKEN && env.AI_VIZUAL === 'da');
+      return raspunsJson({ service:'bingo', protocol:1, chat, photo }, 200, cors);
     }
     let foto;
     if (vizual) {
