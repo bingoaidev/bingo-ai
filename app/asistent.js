@@ -29,6 +29,7 @@
    })
   }catch{loading=null;n.textContent='Atelierul nu s-a încărcat. Pe web, prima deschidere necesită internet.'}
  }
+ window.deseneazaPiesa=q=>startLab(q);
  $('labLink').onclick=()=>startLab();
  $('openPartLab').onclick=()=>startLab($('partQuery').value.trim(),true);
  $('pinCamera').onclick=()=>{openAssistant();startLab($('msg').value.trim(),true)};

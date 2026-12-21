@@ -3,6 +3,7 @@
  $('wordmark').onclick=()=>$('initials').showModal();
  const topics=['Mecanică','Piese','Mașina mea','Infrastructură'];
  const clips=[
+  ['injector',0,'Cum lucrează un injector?','De la impulsul electric la pulverizare. Urmărește cele șase repere sau explorează-le în 3D.'],
   ['motor',0,'Cum lucrează pistonul','Biela leagă pistonul de arborele cotit. Observă cum mișcarea alternativă și rotația se sincronizează.'],
   ['wheels',1,'Câte spițe alegi?','Compară jantele cu 5, 10 și 16 spițe.'],
   ['history',2,'Ce versiune ai?','Anul, motorizarea și echiparea te ajută să găsești experiențe relevante pentru mașina ta.'],
@@ -38,7 +39,7 @@
   const scores=signals();
   const top=ranked(clips);
   if(scores.every(s=>s===0)){
-   const trio=topics.map((_,i)=>top.find(c=>c.topic===i));
+   const trio=topics.map((_,i)=>i===0?clips.find(c=>c.id==='injector'):top.find(c=>c.topic===i));
    order=[...trio,...top.filter(c=>!trio.includes(c))]
   }else order=top;
   current=-1;feed.replaceChildren(...order.map(card));
@@ -82,9 +83,26 @@
   find('small').textContent=(order.indexOf(c)+1)+' / '+clips.length;
   find('.eyebrow').textContent=c.topic===2?[data.car?.make,data.car?.model].filter(Boolean).join(' '):topics[c.topic];
   find('h3').textContent=c.title;find('p').textContent=c.body;
-  const [label,url]=related(c);
-  find('a').textContent=label+' · YouTube ›';find('a').href=url;
+  if(c.id==='injector'||c.id==='motor'){
+   const explore=document.createElement('button');explore.className='link explorePart';explore.textContent='Deschide în Atelier 3D ›';
+   explore.onclick=()=>{stop();dialog.close();window.deseneazaPiesa(c.id==='injector'?'Injector':'Piston')};
+   find('a').replaceWith(explore)
+  }else{
+   const [label,url]=related(c);
+   find('a').textContent=label+' · YouTube ›';find('a').href=url
+  }
   v.setAttribute('aria-label',c.title);v.muted=true;
+  if(c.id==='injector'){
+   const full=document.createElement('button');full.className='expandVideo';full.textContent='⛶';
+   full.setAttribute('aria-label','Vezi lecția pe tot ecranul');
+   full.onclick=async()=>{
+    try{
+     if(document.fullscreenElement)await document.exitFullscreen();
+     else await find('.film').requestFullscreen()
+    }catch{find('small').textContent='Ecran complet indisponibil'}
+   };
+   if(document.fullscreenEnabled)find('.film').append(full)
+  }
   const updateLike=()=>{
    const yes=prefs().likes.includes(c.id);
    find('.like').textContent=yes?'♥ Apreciat':'♡ Îmi place';find('.like').setAttribute('aria-pressed',String(yes))

@@ -51,7 +51,14 @@ def check(html):
         print('Profil, 30 de fotografii, logo și hartă offline OK',flush=True)
         p.tap('#openReels')
         p.wait_for_function("document.querySelector('video').currentTime>0")
-        assert p.locator('.reel').count()==9
+        assert p.locator('.reel').count()==10
+        assert p.locator('.reel').first.get_attribute('data-id')=='injector'
+        assert p.evaluate("document.querySelector('video').duration>39")
+        p.locator('.reel').first.locator('.explorePart').tap()
+        expect(p.locator('#labSceneTitle')).to_have_text('Injector')
+        p.tap('#leaveLab')
+        p.tap('#openReels')
+        p.wait_for_function("document.querySelector('video').currentTime>0")
         assert p.evaluate("new Set([...document.querySelectorAll('.reel')].slice(0,3).map(e=>e.dataset.topic)).size")==3
         assert set(p.locator('.reel').evaluate_all("els=>els.map(e=>e.dataset.topic)"))=={'0','1','2','3'}
         if p.locator('.reel').first.get_attribute('data-topic')=='3':
@@ -64,7 +71,7 @@ def check(html):
             assert p.evaluate("document.querySelector('.reel').dataset.topic===document.querySelectorAll('.reel')[1].dataset.topic")
         p.locator('.next').first.tap()
         p.wait_for_function("document.querySelectorAll('video')[1].currentTime>0")
-        p.evaluate("document.querySelectorAll('video')[1].currentTime=8.85")
+        p.evaluate("()=>{const v=document.querySelectorAll('video')[1];v.currentTime=v.duration-.15}")
         p.wait_for_function("JSON.parse(localStorage.bingo06).taste.weight.some(v=>v>0)")
         assert p.inner_text('#xp')=='0'
         p.tap('#videoOptions')

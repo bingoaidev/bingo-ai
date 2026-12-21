@@ -7,8 +7,12 @@ export function masina(){
  if(!read(file).includes("include ':auto-os'"))writeFileSync(file,read(file)+"\ninclude ':auto-os'\n");
  cpSync('masina/auto-os','android/auto-os',{recursive:true});
  const gradle='android/app/build.gradle';
- if(!read(gradle).includes('androidx.car.app:app-projected:1.7.0'))
-  writeFileSync(gradle,read(gradle).replace('dependencies {','dependencies {\n    implementation "androidx.car.app:app-projected:1.7.0"'));
+ for(const name of ['app-projected','app']){
+  const dependency='androidx.car.app:'+name+':1.7.0';
+  if(!read(gradle).includes(dependency))
+   writeFileSync(gradle,read(gradle).replace('dependencies {','dependencies {\n    implementation "'+dependency+'"'));
+  assert.ok(read(gradle).includes(dependency))
+ }
  for(const target of ['app','auto-os']){
   const main='android/'+target+'/src/main';
   const dest=main+'/java/ro/bingoai/garaj/masina';

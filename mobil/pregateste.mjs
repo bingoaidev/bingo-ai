@@ -50,7 +50,7 @@ writeFileSync(gradle,read(gradle).replace(/versionName "[^"]*"/,'versionName "0.
 masina();
 cap('sync');
 const target=main+'/assets/';
-for(const asset of ['index.html','app.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
+for(const asset of ['index.html','app.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/injector.webm','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
   assert.ok(readFileSync(target+'public/'+asset).equals(readFileSync('www/'+asset)),asset);
 }
 const plugins=JSON.parse(read(target+'capacitor.plugins.json')).map(p=>p.pkg);
