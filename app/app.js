@@ -44,16 +44,12 @@ const m=migrate(o||{});if(m.newer){try{localStorage.setItem(NEWER,raw||readKey(B
 const r=clean(m.o);if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorate: '+r.bad.join(', ')+'.';
 return {d:r.d,msg}}
 function persist(){if(!storageOk)return false;try{const s=JSON.stringify(data);localStorage.setItem(KEY,s);try{localStorage.setItem(BACKUP,s)}catch(e){}if(saveFailed){saveFailed=false;note('')}return true}catch(e){saveFailed=true;note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');return false}}
-function show(id){['setup','intro','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-// BIN-19: un singur temporizator de intro (fără suprapuneri la „↻ Intro” repetat), intro care poate fi sărit, durată scurtă la „mișcare redusă”
-const INTRO_MS=2000,INTRO_REDUS_MS=800;let tmIntro=null;
-function gataIntro(){clearTimeout(tmIntro);tmIntro=null;if(!$('intro').classList.contains('hidden'))show(data.car?'app':'profile')}
+function show(id){['setup','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function start(){
  data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();
  show(data.car?'app':'profile');if(data.car)tab('garage');
 }
-function replay(){$('welcome').textContent=welcome[data.lang]||welcome.ro;show('intro');clearTimeout(tmIntro);tmIntro=setTimeout(gataIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?INTRO_REDUS_MS:INTRO_MS)}
-$('intro').addEventListener('click',gataIntro);document.addEventListener('keydown',e=>{if(tmIntro&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))gataIntro()});
+function replay(){window.BingoIntro?.play(welcome[data.lang]||welcome.ro)}
 // Aceeași mașină după o corectare de majuscule, cratime sau spațiere.
 function vehicleKey(c=data.car){
  const normal=value=>str(value,40).toUpperCase().replace(/[\s-]+/g,'');

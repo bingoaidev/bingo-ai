@@ -8,7 +8,7 @@ android {
         minSdkVersion 29
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
-        versionName "0.7.7-test-auto"
+        versionName "0.7.8-test-auto"
     }
 }
 

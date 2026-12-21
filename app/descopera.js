@@ -121,7 +121,7 @@
    if(v.paused){paused=false;v.play().catch(()=>{})}else{paused=true;v.pause()}
   };
   v.onplay=()=>{
-   if(!dialog.open||el!==feed.children[current]||document.hidden||$('taste').open){v.pause();return}
+   if(el!==feed.children[current]||!visible()){v.pause();return}
    playing=true;find('.play').setAttribute('aria-label','Pauză')
   };
   v.onpause=()=>{find('.play').setAttribute('aria-label','Redă clipul')};
@@ -130,11 +130,12 @@
    if(!viewed){
     viewed=true;setWeight(c,2);reorder()
    }
-   if(dialog.open&&!document.hidden&&!paused&&!$('taste').open)v.play().catch(()=>{})
+   if(visible()&&!paused)v.play().catch(()=>{})
   };
   v.onerror=()=>{find('small').textContent='Video indisponibil';find('.play').disabled=true};
   return el
  }
+ function visible(){return dialog.open&&!document.hidden&&!$('taste').open&&!$('intro').open}
  function stop(){
   for(const v of feed.querySelectorAll('video'))if(!v.paused)v.pause()
  }
@@ -155,10 +156,11 @@
  $('openReels').onclick=start;
  dialog.addEventListener('close',()=>{clearTimeout(timer);stop();current=-1;feed.replaceChildren()});
  function resume(){
-  if(!paused&&dialog.open&&!document.hidden&&!$('taste').open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if(!paused&&visible()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
    feed.children[current]?.querySelector('video').play().catch(()=>{})
  }
  document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());
+ $('intro').addEventListener('close',resume);
  $('videoOptions').onclick=()=>{
   stop();$('topics').replaceChildren();
   topics.forEach((name,i)=>{

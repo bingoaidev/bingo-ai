@@ -13,12 +13,12 @@ const cap = command=>execFileSync(process.execPath,['node_modules/@capacitor/cli
 await import('../scripts/ocr.mjs');
 await import('../scripts/laborator.mjs');
 mkdirSync('www',{recursive:true});
-for(const f of ['img','auto','gen','clipuri','ocr','icons','stil.css','app.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','confidentialitate.html']){
+for(const f of ['img','auto','gen','clipuri','ocr','icons','stil.css','app.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','confidentialitate.html']){
   cpSync(app+f,'www/'+f,{recursive:true});
 }
 const html=read(app+'index.html')
   .replace('<link rel="manifest" href="manifest.webmanifest">','<meta name="bingo-mode" content="standalone">')
-  .replace('Versiunea de test v0.7.7','BINGO pentru Android · Test 0.7.7')
+  .replace('Versiunea de test v0.7.8','BINGO pentru Android · Test 0.7.8')
   .replace('Pe workers.dev, BINGO folosește automat /api/chat.', 'Pentru chat, introdu adresa HTTPS completă a serverului BINGO.')
   .replace('</html>','<script src="nativ.js"></script></html>');
 assert.ok(html.includes('name="bingo-mode"')&&html.includes('src="nativ.js"'));
@@ -43,14 +43,21 @@ mkdirSync(draw,{recursive:true});
 copyFileSync(app+'icons/bingo-512.png',draw+'/bingo_launcher.png');
 writeFileSync(draw+'/ic_bingo_alert.xml','<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5,5 L19,5 L22,12 L22,20 L19,20 L19,18 L5,18 L5,20 L2,20 L2,12 Z M6,7 L4,12 L20,12 L18,7 Z M5,14 L5,16 L8,16 L8,14 Z M16,14 L16,16 L19,16 L19,14 Z" android:fillType="evenOdd"/></vector>');
 const styles=main+'/res/values/styles.xml';
-writeFileSync(styles,read(styles).replace('<item name="android:background">@drawable/splash</item>',
- '<item name="windowSplashScreenBackground">#121316</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/bingo_launcher</item>'));
+// Ecranul de sistem precedă animația WebView. Nu afișăm o a doua siglă.
+writeFileSync(draw+'/bingo_boot.xml','<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><size android:width="108dp" android:height="108dp"/><solid android:color="#000000"/></shape>');
+const launchTheme=read(styles)
+ .replace('<item name="android:background">@drawable/splash</item>',
+  '<item name="windowSplashScreenBackground">#000000</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/bingo_boot</item>')
+ .replace(/(<item name="windowSplashScreenBackground">)[^<]+/,'$1#000000')
+ .replace(/(<item name="windowSplashScreenAnimatedIcon">)[^<]+/,'$1@drawable/bingo_boot');
+assert.ok(launchTheme.includes('windowSplashScreenBackground">#000000')&&launchTheme.includes('windowSplashScreenAnimatedIcon">@drawable/bingo_boot'));
+writeFileSync(styles,launchTheme);
 const gradle='android/app/build.gradle';
-writeFileSync(gradle,read(gradle).replace(/versionName "[^"]*"/,'versionName "0.7.7-test"'));
+writeFileSync(gradle,read(gradle).replace(/versionName "[^"]*"/,'versionName "0.7.8-test"'));
 masina();
 cap('sync');
 const target=main+'/assets/';
-for(const asset of ['index.html','app.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/injector.webm','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
+for(const asset of ['index.html','app.js','pornire.js','termene.js','fotografii.js','atelier.js','club.js','maestro.js','descopera.js','scanare.js','asistent.js','nativ.js','gen/laborator.js','ocr/engine.js','clipuri/injector.webm','clipuri/motor.webm','auto/xc60-i-suv-negru.jpg','icons/bingo-512.png']){
   assert.ok(readFileSync(target+'public/'+asset).equals(readFileSync('www/'+asset)),asset);
 }
 const plugins=JSON.parse(read(target+'capacitor.plugins.json')).map(p=>p.pkg);

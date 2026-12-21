@@ -47,16 +47,15 @@ header,.section-head{justify-content:space-between}
 .brand img{border-radius:16px;filter:grayscale(1) sepia(.65)}
 .brand h1,header h1{font-size:24px;letter-spacing:-1.35px;font-weight:900;font-style:italic;line-height:1}
 .brand h1::before,header h1::before{content:'';display:inline-block;width:16px;height:.74em;transform:skewX(-20deg);background:repeating-linear-gradient(90deg,var(--copper) 0 4px,transparent 4px 6px);margin:0 6px 0 3px}
-#intro{position:fixed;inset:0;z-index:10;overflow:hidden;background:radial-gradient(ellipse at 30% 15%,#85482a,transparent 55%),#19191d;display:grid;place-items:center}
-.mascot{position:absolute;width:180px;height:180px;left:calc(50% - 90px);top:calc(45% - 90px);animation:mascot-in 1.8s ease-out both}
-.tire{position:absolute;inset:0;background:url("img/anvelopa.webp") center/contain no-repeat;animation:spin 1.5s ease-out 1}
-.face{position:absolute;left:35%;top:35%;width:30%;height:30%;background:url("img/fata.webp") center/contain no-repeat}
-.shadow{position:absolute;bottom:-13px;left:15%;width:70%;height:13px;background:#0005;border-radius:50%;filter:blur(8px)}
-.welcome{position:absolute;top:calc(45% + 110px);width:100%;text-align:center;font-size:34px;font-weight:900;text-shadow:0 3px 12px #000a;animation:welcome-in .65s .35s both}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes mascot-in{from{opacity:0;transform:translateY(22px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes welcome-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.mascot,.tire,.welcome{animation:none;opacity:1}}
+/* Sigla de pornire umple vizorul, inclusiv deasupra unei fișe deschise. */
+#intro{width:100%;height:100%;max-width:none;max-height:none;inset:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#000;margin:0;color:white}
+#intro::backdrop{background:#000}
+#skipIntro{display:grid;place-items:center;position:relative;padding:0;width:100%;height:100%;border-radius:0;color:white;background:#000;outline-offset:-6px}
+#skipIntro:focus{outline:none}
+#intro.keyboard #skipIntro:focus-visible{outline:2px solid #fff}
+#goCanvas{display:block;width:100%;height:min(45vw,55dvh,268px);pointer-events:none}
+#intro #welcome{position:absolute;top:calc(50% + min(14vw,17dvh,95px));font-size:clamp(16px,4vw,25px);font-weight:550;letter-spacing:-.02em;color:white}
+#intro #welcome:empty{display:none}
 
 #app{max-width:680px;padding-inline:clamp(12px,4vw,24px);padding-bottom:calc(165px + var(--safe))}
 header{margin-bottom:16px;gap:9px}
@@ -221,7 +220,7 @@ blockquote{border-left:2px solid var(--copper);padding-left:9px;color:var(--sub)
  #chatForm input{font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){
- #catalogPhoto,#photoView,#earned,.step.here,dialog[open]:not(#shorts){animation:appear .32s ease-out}
+ #catalogPhoto,#photoView,#earned,.step.here,dialog[open]:not(#shorts):not(#intro){animation:appear .32s ease-out}
  .shortcuts button,nav button{transition:background .25s,transform .15s}
  .shortcuts button:active,nav button:active{transform:scale(.965)}
  #rankBar::-webkit-progress-value{transition:width .45s}

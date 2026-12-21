@@ -1,10 +1,13 @@
-<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121316"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preload" as="image" type="image/webp" href="img/anvelopa.webp"><link rel="preload" as="image" type="image/webp" href="img/fata.webp">
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121316"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>BINGO AI · Garaj</title>
 <link rel="stylesheet" href="stil.css">
+<dialog id="intro" aria-label="BINGO • Animație de pornire">
+<button id="skipIntro" type="button" aria-label="Sari peste animația BINGO"><canvas id="goCanvas" aria-hidden="true"></canvas><span id="welcome"></span></button>
+</dialog>
+<script src="pornire.js"></script>
 <div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" data-on="click:aplicaActualizarea">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><div class="brand"><img src="icons/bingo-192.png" width="56" height="56" alt=""><h1>BINGO</h1></div>
-<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.7</span></div></div>
-<div id="intro" class="hidden" role="img" aria-label="Animație de bun venit BINGO. Atinge pentru a sări peste."><div class="mascot"><div class="shadow"></div><div class="tire"></div><div class="face"></div></div><div class="welcome" id="welcome"></div></div>
+<p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.8</span></div></div>
 <div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><p class="muted">Completează marca, modelul, anul și kilometrajul.</p><div class="two"><label>Marcă<input id="make" maxlength="40" autocapitalize="characters" autocomplete="off"></label>
 <label>Model<input id="model" maxlength="40" autocapitalize="characters" autocomplete="off"></label></div>
 <div class="two"><label>An fabricație<input id="year" type="number" min="0" inputmode="numeric"></label>

@@ -65,11 +65,12 @@ jobs:
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -Z1 "$apk" > "$RUNNER_TEMP/continut-bingo.txt"
-          for file in fotografii.js atelier.js maestro.js descopera.js club.js scanare.js asistent.js ocr/engine.js gen/laborator.js; do
+          for file in pornire.js fotografii.js atelier.js maestro.js descopera.js club.js scanare.js asistent.js ocr/engine.js gen/laborator.js; do
             grep -Fxq "assets/public/$file" "$RUNNER_TEMP/continut-bingo.txt"
           done
           test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 10
           test "$(grep -Ec '^assets/public/auto/[a-z0-9-]+[.]jpg$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 30
+          unzip -p "$apk" assets/public/pornire.js | cmp - ../app/pornire.js
           unzip -p "$apk" assets/public/clipuri/injector.webm | cmp - ../app/clipuri/injector.webm
           for photo in ../app/auto/*.jpg; do
             unzip -p "$apk" "assets/public/auto/${photo##*/}" | cmp - "$photo"
