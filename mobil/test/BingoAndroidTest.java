@@ -102,6 +102,24 @@ public class BingoAndroidTest {
                 +" && el('rca').value && localStorage.getItem('bingo_alarme_android_v1')==='on'");
             run("verifică programările","document.querySelector('[data-on=\"click:tab:settings\"]').click();el('deviceCheck').open=true");
             waitFor("șase zile după repornire","el('checkAlerts').textContent.includes('programate 6') && !el('localToggle').disabled");
+            // Schimbăm mașina doar pe emulatorul izolat. Termenele rămân ale profilului inițial.
+            run("adaugă aceeași generație fără RCA","window.firstCarKey=vehicleKey();window.firstRca=el('rca').value;"
+                +"el('editTop').click();const select=el('garageChoice');select.value='';select.dispatchEvent(new Event('change'));"
+                +"for(const [id,v] of Object.entries({make:'volvo',model:'xc60',year:'2011',km:'43000',color:'alb'})){"
+                +"el(id).value=v;el(id).dispatchEvent(new Event('input',{bubbles:true}))}"
+                +"el('onlinePhoto').checked=false;document.querySelector('[data-on=\"click:saveProfile\"]').click()");
+            waitFor("al doilea profil separat","el('garage').offsetWidth>0 && vehicleKey()!==window.firstCarKey"
+                +" && el('kmNow').value==='43000' && !el('rca').value && el('xp').textContent==='0'");
+            waitFor("fără programările primei mașini","el('localStatus').textContent.includes('Zile programate – 0.')"
+                +" && el('checkAlerts').textContent.includes('fără programări')");
+            run("selectează profilul inițial","el('editTop').click();const select=el('garageChoice');"
+                +"select.value=window.firstCarKey;select.dispatchEvent(new Event('change'));"
+                +"document.querySelector('[data-on=\"click:saveProfile\"]').click();"
+                +"document.querySelector('[data-on=\"click:tab:settings\"]').click();el('deviceCheck').open=true");
+            waitFor("RCA și kilometraj restaurate","vehicleKey()===window.firstCarKey && el('rca').value===window.firstRca"
+                +" && el('kmNow').value==='126000' && Object.keys(JSON.parse(localStorage.bingo06).garage).length===1");
+            waitFor("șase zile după revenire","el('localStatus').textContent.includes('Zile programate – 6.')"
+                +" && el('checkAlerts').textContent.includes('programate 6') && !el('localToggle').disabled");
             run("dezactivează","el('localToggle').click()");
             waitFor("anulare programări","el('localStatus').textContent.includes('oprite') && !localStorage.getItem('bingo_alarme_android_v1')");
             run("recitește starea","el('checkAgain').click()");

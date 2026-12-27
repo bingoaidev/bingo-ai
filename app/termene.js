@@ -39,10 +39,11 @@
 
   function calendar(events) {
     const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const suffix=garageId(data.car?.garageId)?'-'+data.car.garageId:'';
     const rows = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BINGO AI//Garaj//RO','CALSCALE:GREGORIAN'];
     for (const {key,iso,when,lead,label} of events) {
       const title = 'BINGO - '+label+' '+(lead ? 'peste '+zile(lead) : 'astăzi');
-      rows.push('BEGIN:VEVENT','UID:bingo-'+key+'-'+iso+'-'+lead+'@garaj.invalid','DTSTAMP:'+stamp,
+      rows.push('BEGIN:VEVENT','UID:bingo-'+key+'-'+iso+'-'+lead+suffix+'@garaj.invalid','DTSTAMP:'+stamp,
         'DTSTART:'+day(when)+'T090000','DTEND:'+day(when)+'T091500','SUMMARY:'+title,
         'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,
         'TRIGGER:PT0S','END:VALARM','END:VEVENT');

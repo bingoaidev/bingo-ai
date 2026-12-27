@@ -4,10 +4,11 @@ const standalone=Boolean(document.querySelector('meta[name="bingo-mode"][content
 const welcome={ro:'Bun venit!',en:'Welcome!',de:'Willkommen!',fr:'Bienvenue !',it:'Benvenuto!',es:'¡Bienvenido!'};
 // BIN-10: stocare robustă. Cheia bingo06 și formatul existent se păstrează; câmpurile necunoscute nu se șterg.
 const KEY='bingo06',BACKUP='bingo06_backup',CORRUPT='bingo06_corupt',NEWER='bingo06_versiune_noua',SNAP='bingo06_inainte_import',SCHEMA=1,MAXCHAT=40,LANGS=Object.keys(welcome);
+const MAX_IMPORT=8_000_000;
 const validVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v);
 const stiluri=['direct','friendly','expert'];
 const LIM={year:[1886,new Date().getFullYear()+1],km:[0,3000000],oil:[0,3000000],interval:[1000,100000]};
-let data={},history=[],storageOk=true,saveFailed=false,snap=null;
+let data={},history=[],storageOk=true,saveFailed=false,backupFailed=false;
 function note(t){const n=$('notice');n.textContent=t||'';n.classList.toggle('hidden',!t)}
 function readKey(k){try{return localStorage.getItem(k)}catch(e){storageOk=false;return null}}
 function parse(raw){if(raw==null||raw==='')return null;try{const o=JSON.parse(raw);return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
@@ -36,74 +37,229 @@ for(const k of ['oil','interval'])if(d[k]!==undefined){const v=intStr(d[k],...LI
 if(d.xp!==undefined){const x=Number(d.xp);d.xp=Number.isInteger(x)&&x>=0&&x<1e9?x:0}
 if(d.chat!==undefined){d.chat=Array.isArray(d.chat)?d.chat.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,4000)})).slice(-MAXCHAT):[]}
 return {d,bad}}
-function load(){const raw=readKey(KEY);let o=parse(raw),msg='';
-if(raw&&!o){try{localStorage.setItem(CORRUPT,raw)}catch(e){}o=parse(readKey(BACKUP));msg=o?'Datele salvate erau deteriorate și au fost restaurate din copia de siguranță.':'Datele salvate erau deteriorate. Aplicația a pornit cu date goale; conținutul vechi a fost păstrat separat ('+CORRUPT+').'}
-else if(!raw){o=parse(readKey(BACKUP));if(o)msg='Datele au fost restaurate din copia de siguranță.'}
-if(!storageOk)msg='Stocarea locală nu este disponibilă (mod privat sau blocată de browser). Datele nu vor fi păstrate după închidere; folosește exportul JSON.';
-const m=migrate(o||{});if(m.newer){try{localStorage.setItem(NEWER,raw||readKey(BACKUP)||'')}catch(e){}msg=(msg?msg+' ':'')+'Datele au fost create de o versiune mai nouă a aplicației (schema '+o.schema+'). O copie neschimbată a fost păstrată separat ('+NEWER+').'}
-const r=clean(m.o);if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorate: '+r.bad.join(', ')+'.';
-return {d:r.d,msg}}
-function persist(){if(!storageOk)return false;try{const s=JSON.stringify(data);localStorage.setItem(KEY,s);try{localStorage.setItem(BACKUP,s)}catch(e){}if(saveFailed){saveFailed=false;note('')}return true}catch(e){saveFailed=true;note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate; exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');return false}}
+function load(){
+ const raw=readKey(KEY);
+ let source=raw,o=parse(raw),msg='';
+ if(!o){
+  source=readKey(BACKUP);o=parse(source);
+  if(raw){
+   msg='Datele salvate erau deteriorate. ';
+   try{
+    localStorage.setItem(CORRUPT,raw);
+    msg+='Conținutul vechi a fost păstrat separat ('+CORRUPT+'). '
+   }catch{
+    storageOk=false;
+    msg+='Copia conținutului deteriorat nu a putut fi creată. '
+   }
+  }
+  if(o)msg+='Datele au fost restaurate din copia de siguranță.'
+ }
+ const m=migrate(o||{});
+ if(m.newer){
+  msg+=(msg?' ':'')+'Datele au fost create de o versiune mai nouă a aplicației (schema '+o.schema+'). ';
+  try{
+   localStorage.setItem(NEWER,source);
+   msg+='O copie neschimbată a fost păstrată separat ('+NEWER+').'
+  }catch{
+   storageOk=false;
+   msg+='Copia nu a putut fi creată. Datele originale sunt protejate împotriva suprascrierii.'
+  }
+ }
+ if(!storageOk)msg+=(msg?' ':'')+'Stocarea locală nu este disponibilă pentru salvare. Exportă modificările JSON înainte de închidere și verifică spațiul sau permisiunile.';
+ const r=clean(m.o);if(r.bad.length)msg=(msg?msg+' ':'')+'Valori invalide ignorate: '+r.bad.join(', ')+'.';
+ return {d:r.d,msg}
+}
+function persist(next=data){
+ if(!storageOk)return false;
+ const s=JSON.stringify(next);
+ try{localStorage.setItem(KEY,s)}
+ catch(e){
+  saveFailed=true;
+  note(e&&(e.name==='QuotaExceededError'||e.code===22)?'Spațiul de stocare este plin. Ultimele modificări nu au fost salvate. Exportă datele din Setări.':'Datele nu au putut fi salvate. Exportă datele din Setări.');
+  return false
+ }
+ try{
+  localStorage.setItem(BACKUP,s);
+  if(saveFailed||backupFailed){saveFailed=false;backupFailed=false;note('')}
+ }catch{
+  saveFailed=false;backupFailed=true;
+  note('Datele au fost salvate, dar copia de siguranță nu a fost actualizată. Exportă datele din Setări.')
+ }
+ return true
+}
 function show(id){['setup','profile','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function start(){
  data.lang=$('lang').value;document.documentElement.lang=data.lang;persist();
  show(data.car?'app':'profile');if(data.car)tab('garage');
 }
 function replay(){window.BingoIntro?.play(welcome[data.lang]||welcome.ro)}
-// Aceeași mașină după o corectare de majuscule, cratime sau spațiere.
-function vehicleKey(c=data.car){
+// Cheia cu trei elemente rămâne proprietara istoricului vechi.
+// Numai un profil suplimentar al aceluiași model primește un identificator opac.
+const garageId=id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id);
+function modelKey(c){
  const normal=value=>str(value,40).toUpperCase().replace(/[\s-]+/g,'');
  const make=normal(c?.make);
- return JSON.stringify([make==='VW'?'VOLKSWAGEN':make,normal(c?.model),str(c?.year,4)])
+ return [make==='VW'?'VOLKSWAGEN':make,normal(c?.model),str(c?.year,4)]
+}
+function vehicleKey(c=data.car){
+ const key=modelKey(c);
+ if(garageId(c?.garageId))key.push(c.garageId);
+ return JSON.stringify(key)
 }
 function previousKey(tag){
- try{const [make,model,year]=JSON.parse(tag);return vehicleKey({make,model,year})}catch{return ''}
+ try{
+  const v=JSON.parse(tag);
+  if(!Array.isArray(v)||!(v.length===3||v.length===4&&garageId(v[3])))return '';
+  return vehicleKey({make:v[0],model:v[1],year:v[2],garageId:v[3]})
+ }catch{return ''}
+}
+const sameModel=(a,b)=>JSON.stringify(modelKey(a))===JSON.stringify(modelKey(b));
+const deadlines=['rca','itp','rov','oil','interval','service'];
+const dict=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+function garage(){
+ const cars=new Map();
+ if(data.car)cars.set(vehicleKey(),data.car);
+ for(const [key,raw] of Object.entries(dict(data.garage))){
+  const {d,bad}=clean({car:raw});
+  if(!bad.length&&d.car?.make&&d.car.model&&d.car.year&&key===vehicleKey(d.car)&&!cars.has(key))cars.set(key,d.car)
+ }
+ // Și versiunile care salvau doar termene pot avea profiluri inactive.
+ const keys=new Set([...Object.keys(dict(data.schedules)),...Object.keys(dict(data.logbook))]);
+ if(Array.isArray(data.receipts))for(const r of data.receipts)keys.add(previousKey(r?.car));
+ for(const key of keys){
+  if(!key||cars.has(key)||key!==previousKey(key))continue;
+  const [make,model,year,id]=JSON.parse(key),vin=data.schedules?.[key]?.vin;
+  if(!make||!model||!intStr(year,...LIM.year))continue;
+  const c={make,model,year};
+  if(id)c.garageId=id;
+  if(typeof vin==='string'&&validVin(vin))c.vin=vin;
+  cars.set(key,c)
+ }
+ return cars
 }
 function switchSchedule(c){
- if(!data.car||vehicleKey(c)===vehicleKey())return;
- const fields=['rca','itp','rov','oil','interval','service','vin'];
- const schedules=data.schedules&&typeof data.schedules==='object'?{...data.schedules}:{};
- const saved=schedules[vehicleKey(c)]||{},previous={};
- for(const k of fields){
-  const value=k==='vin'?data.car.vin:data[k];
-  if(value!=null&&value!=='')previous[k]=value;
-  if(k!=='vin')delete data[k]
+ const next={...data,car:c},to=vehicleKey(c),from=vehicleKey();
+ if(!data.car||from===to)return next;
+ const cars={...dict(data.garage),[from]:data.car},schedules={...dict(data.schedules)};
+ const saved=dict(schedules[to]),previous={...dict(schedules[from])};
+ delete cars[to];next.garage=cars;
+ for(const k of deadlines){
+  delete previous[k];
+  if(data[k]!=null&&data[k]!=='')previous[k]=data[k];
+  delete next[k];
+  const v=k==='interval'||k==='oil'?intStr(saved[k],...LIM[k]):dateStr(saved[k]);
+  if(v)next[k]=v
  }
- if(Object.keys(previous).length)schedules[vehicleKey()]=previous;
- delete schedules[vehicleKey(c)];
- if(Object.keys(schedules).length)data.schedules=schedules;else delete data.schedules;
- // Copia JSON importată poate conține câmpuri străine. Restaurăm numai valori validate.
- for(const k of fields){
-  if(k==='vin'){
-   if(c.vin&&c.vin===data.car.vin)delete c.vin;
-   if(!c.vin&&typeof saved.vin==='string'&&validVin(saved.vin))c.vin=saved.vin;
-  }else{
-   const v=k==='interval'||k==='oil'?intStr(saved[k],...LIM[k]):dateStr(saved[k]);
-   if(v)data[k]=v
-  }
- }
+ delete previous.vin;
+ if(data.car.vin)previous.vin=data.car.vin;
+ delete previous.chat;
+ if(data.chat?.length)previous.chat=data.chat;
+ delete next.chat;
+ if(Array.isArray(saved.chat))next.chat=clean({chat:saved.chat}).d.chat;
+ if(Object.keys(previous).length)schedules[from]=previous;
+ const rest={...saved};
+ for(const k of [...deadlines,'vin','chat'])delete rest[k];
+ if(Object.keys(rest).length)schedules[to]=rest;else delete schedules[to];
+ if(Object.keys(schedules).length)next.schedules=schedules;else delete next.schedules;
+ return next
 }
+let editing,editingKey,editGeneration=0,profileGeneration=0,chatGeneration=0;
+const carLabel=c=>garageId(c.garageId)?'Profil '+c.garageId.slice(-4).toUpperCase():'Profil inițial';
+function editedDetails(base,c,target){
+ return Object.keys(c).some(k=>!['make','model','year','vin','garageId'].includes(k)&&c[k]!==base[k]&&c[k]!==target[k])
+}
+function fillCar(){
+ editingKey=$('garageChoice').value;
+ const c=editing.get(editingKey)||{};
+ $('vinStatus').textContent='';$('profileImage').value='';$('profileErr').textContent='';
+ for(const k of ['make','model','year','km','vin'])$(k).value=c[k]??'';
+ window.Atelier.edit(c);
+ if(!editingKey&&data.car?.disableSearch)$('onlinePhoto').checked=false;
+ $('historyChoice').value='';$('historyBox').hidden=true;
+ $('garageHelp').textContent=editingKey?
+  'Acest profil își păstrează jurnalul, punctele, actele și conversația. Pentru altă mașină, alege „Adaugă o mașină”.':
+  'Profil nou, fără istoric. Mașinile salvate rămân în listă.'
+}
+$('garageChoice').onchange=fillCar;
+function editProfile(){
+ editing=garage();editGeneration=profileGeneration;
+ const select=$('garageChoice');select.replaceChildren();
+ for(const [key,c] of editing){
+  const suffix=c.vin?'VIN …'+c.vin.slice(-4):[c.color,c.km?km(c.km):''].filter(Boolean).join(' · ')||'fără VIN';
+  select.add(new Option([carLabel(c),'·',suffix,'·',c.make,c.model,c.year,key===vehicleKey()?'(activă)':''].join(' '),key))
+ }
+ select.add(new Option('＋ Adaugă o mașină',''));
+ $('garageBox').hidden=!data.car;
+ fillCar();$('anuleazaProfil').classList.toggle('hidden',!data.car);
+ show('profile');window.scrollTo(0,0)
+}
+for(const id of ['make','model','year','vin'])$(id).addEventListener('input',()=>{
+ $('historyChoice').value='';$('historyBox').hidden=true
+});
 function saveProfile(){
- const c={...(data.car||{}),make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)};
+ const fail=t=>{$('profileErr').textContent=t};
+ if(editing&&editGeneration!==profileGeneration)return fail('Garajul s-a schimbat. Anulează și redeschide profilul.');
+ const base=editing?.get(editingKey),cars=editing||garage();
+ let c={make:str($('make').value,40),model:str($('model').value,40),year:intStr($('year').value,...LIM.year),km:intStr($('km').value,...LIM.km)};
  const errors=[],vin=$('vin').value.trim().toUpperCase();
  if(!c.make||!c.model)errors.push('completează marca și modelul');
  if(!c.year||!/^\d{4}$/.test($('year').value))errors.push('anul trebuie să fie între '+LIM.year[0]+' și '+LIM.year[1]);
  if(!c.km||$('km').validity.badInput)errors.push('kilometrajul trebuie să fie între 0 și 3.000.000 km, fără zecimale');
  if(vin&&!validVin(vin))errors.push('VIN trebuie să conțină 17 litere sau cifre, fără I, O sau Q');
- if(errors.length){$('profileErr').textContent=errors.join('. ')+'.';return}
+ if(errors.length)return fail(errors.join('. ')+'.');
+ const same=base&&sameModel(base,c);
+ const image=$('profileImage').files[0];
+ if(same)c={...base,...c};
  if(!window.Atelier.readProfile(c))return;
- if(vin)c.vin=vin;else delete c.vin;
- switchSchedule(c);
- $('profileErr').textContent='';data.car=c;persist();render();show('app');tab('garage');
- const image=$('profileImage').files[0];$('profileImage').value='';$('savedImage').textContent='';
- if(image)window.BingoPhoto.save(image,true);else window.Atelier.afterSave()
+ if(vin&&(same||base?.vin!==vin))c.vin=vin;else delete c.vin;
+ const matching=[...cars.values()].filter(x=>sameModel(x,c));
+ const found=c.vin&&[...cars.values()].find(x=>x.vin===c.vin&&x!==base);
+ if(found){
+  if(!same||!sameModel(found,c)||!found.km)return fail('VIN-ul există în garaj. Alege profilul salvat din „Mașinile mele”.');
+  if(image||editedDetails(base,c,found))return fail('Alege întâi profilul salvat, apoi modifică detaliile sau fotografia.');
+  c={...found}
+ }else if(same&&base.vin!==c.vin){
+  const saved=editingKey===vehicleKey()?data:data.schedules?.[editingKey];
+  const hasJournal=data.logbook?.[editingKey]||
+    Array.isArray(data.receipts)&&data.receipts.some(r=>previousKey(r?.car)===editingKey);
+  const choice=$('historyChoice').value;
+  const uncertain=hasJournal||base.vin&&(!c.vin||saved?.chat?.length||deadlines.some(k=>saved?.[k]));
+  if(uncertain&&!choice){
+   $('historyChoice').options[1].textContent=c.vin?'Păstrez istoricul la VIN …'+c.vin.slice(-4):'Elimin VIN-ul și păstrez istoricul';
+   $('historyChoice').options[2].textContent='Altă mașină, fără istoricul vechi';
+   $('historyBox').hidden=false;$('historyChoice').focus();
+   return fail('Alege ce faci cu istoricul. Nu s-a schimbat nimic.')
+  }
+  if(choice==='new'){
+   $('garageChoice').value='';fillCar();
+   for(const k of ['make','model','year','vin'])$(k).value=c[k]||'';
+   $('km').focus();return fail('Completează kilometrajul și detaliile noii mașini. Istoricul vechi rămâne intact.')
+  }
+  if(base.vin&&choice!=='keep'){
+   c={make:c.make,model:c.model,year:c.year,vin:c.vin,km:c.km};
+   if(!window.Atelier.readProfile(c))return;
+   c.garageId=newGarageId()
+  }
+ }else if(!same&&matching.length){
+  if(!base)c.garageId=newGarageId();
+  else if(matching.length===1&&!c.vin){
+   if(image||editedDetails(base,c,matching[0]))return fail('Alege profilul din „Mașinile mele” înainte de a modifica datele sau fotografia.');
+   const old=matching[0];
+   c=old.km?{...old}:{...c,...old}
+  }else return fail('Există deja acest model. Alege mașina salvată sau „Adaugă o mașină”.')
+ }
+ const next=switchSchedule(c);
+ if(!persist(next)&&(data.car||storageOk))return fail('Salvarea nu a reușit. Profilul anterior a fost păstrat.');
+ $('profileErr').textContent='';editing=null;useProfile(next,false);show('app');tab('garage');
+ $('profileImage').value='';$('savedImage').textContent='';
+ if(image)window.BingoPhoto.save(image,true);
+ else{
+  window.Atelier.afterSave();
+  if(same&&vehicleKey(base)===vehicleKey(c)&&base.vin!==c.vin)window.BingoPhoto.recoverVin(base)
+ }
 }
-function editProfile(){
- const c=data.car||{};$('vinStatus').textContent='';$('profileImage').value='';
- for(const k of ['make','model','year','km','vin'])$(k).value=c[k]??'';
- window.Atelier.edit(c);
- $('profileErr').textContent='';$('anuleazaProfil').classList.toggle('hidden',!data.car);
- show('profile');window.scrollTo(0,0);
+function newGarageId(){
+ return Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')
 }
 function openReminders(){tab('settings');$('reminders').focus();$('reminders').scrollIntoView({block:'start'})}
 function cancelProfile(){show('app');window.scrollTo(0,0)}
@@ -188,7 +344,7 @@ function renderGarage(azi=new Date()){
  const c=data.car||{},fields=[c.make,c.model,c.year,c.km,data.rca,data.itp,data.rov,data.oil];
  const count=fields.filter(v=>v!=null&&v!=='').length;
  $('garageCar').textContent=[c.make,c.model].filter(Boolean).join(' ').toUpperCase()||'Profil auto';
- $('garageInfo').textContent=[c.year,str(c.generation,22),str(c.color,32),str(c.engine,36),str(c.drive,10),c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
+ $('garageInfo').textContent=[data.garage?carLabel(c):'',c.year,str(c.generation,22),str(c.color,32),str(c.engine,36),str(c.drive,10),c.km!=null&&c.km!==''?km(c.km):'Adaugă kilometrajul'].filter(Boolean).join('  ·  ');
  $('garageBar').value=count;
  $('garageStatus').textContent=count+' / '+fields.length+' · '+Math.round(count*100/fields.length)+'%';
  const docs=Object.keys(NUME_DOC).filter(k=>data[k]).map(k=>({key:k,...stareDoc(data[k],azi)})).sort((a,b)=>a.n-b.n);
@@ -251,36 +407,91 @@ function errMsg(status,j){const m=j&&j.error&&typeof j.error.message==='string'?
 function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');$('state').textContent=b?'BINGO caută un răspuns…':''}
 async function send(){if(busy)return;let message=$('msg').value.trim();if(!message||window.openLearning?.(message))return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
 if(!validEndpoint(ep)){bubble('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).','bot');toInput();return}
-setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
+const sentGeneration=chatGeneration;setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
 const {make,model,year,km}=data.car||{};
 const payload={message,history:history.slice(-ISTORIC_TRIMIS),car:{make,model,year,km}};
 if(data.personality)payload.personality=data.personality;
 let res=await fetch(ep,{method:'POST',headers:h,body:JSON.stringify(payload),signal:ctl.signal,redirect:'error'});let json=null;try{json=await res.json()}catch(e){}
+if(sentGeneration!==chatGeneration)return;
 if(!res.ok){bubble(errMsg(res.status,json),'bot');toInput();return}
 if(!json||typeof json.reply!=='string'||!json.reply.trim()){bubble('Serverul AI a trimis un răspuns într-un format necunoscut.','bot');toInput();return}
 bubble(json.reply,'bot');toInput();history.push({role:'user',content:message.slice(0,4000)},{role:'assistant',content:json.reply.slice(0,4000)});history=history.slice(-MAXCHAT);data.chat=history;persist();render()}
-catch(e){bubble(e&&e.name==='AbortError'?'Serverul AI nu a răspuns în '+TIMEOUT_MS/1000+' de secunde. Încearcă din nou.':'Nu s-a putut contacta serverul AI. Verifică conexiunea la internet și adresa din Setări.','bot');toInput()}
+catch(e){if(sentGeneration!==chatGeneration)return; bubble(e&&e.name==='AbortError'?'Serverul AI nu a răspuns în '+TIMEOUT_MS/1000+' de secunde. Încearcă din nou.':'Nu s-a putut contacta serverul AI. Verifică conexiunea la internet și adresa din Setări.','bot');toInput()}
 finally{clearTimeout(tm);setBusy(false)}}
 function findPart(){const q=$('partQuery').value.trim();if(!q)return;if(!navigator.onLine){$('partStatus').textContent='Nu există conexiune la internet.';return}const c=data.car||{};const term=[c.make,c.model,c.year,q,'piese auto'].filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank','noopener,noreferrer');$('partStatus').textContent='Căutarea a fost deschisă în browser.'}
-function importData(inp){const f=inp.files&&inp.files[0],st=t=>$('settingsStatus').textContent=t;inp.value='';if(!f)return;if(f.size>1e6){st('Fișierul este prea mare (maximum 1 MB). Datele existente nu au fost modificate.');return}
-const r=new FileReader();r.onerror=()=>st('Fișierul nu a putut fi citit.');r.onload=()=>{const o=parse(r.result);if(!o){st('Fișier JSON invalid. Datele existente nu au fost modificate.');return}
-if(!confirm('Înlocuiești datele actuale cu cele din fișier? Exportă-le întâi dacă vrei să le păstrezi.'))return;
-const c=clean(migrate(o).o);snap=JSON.stringify(data);try{localStorage.setItem(SNAP,snap)}catch(e){}
-// Un import nu poate muta un cod de acces salvat către alt server.
-delete c.d.token;
-if(data.token && (data.endpoint||'')===(c.d.endpoint||''))c.d.token=data.token;
-data=c.d;history=data.chat||[];const ok=persist();if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}render();renderChat();$('undoImport').classList.remove('hidden');
-st('Datele au fost importate'+(c.bad.length?'; valori invalide ignorate: '+c.bad.join(', '):'')+'.'+(ok?'':' Atenție: nu au putut fi salvate permanent.')+' Datele anterioare pot fi recuperate cu „Anulează importul”.')};r.readAsText(f)}
-function undoImport(){const o=parse(snap||readKey(SNAP));if(!o){$('settingsStatus').textContent='Nu există date anterioare importului.';return}
-if(!confirm('Revii la datele de dinaintea importului?'))return;data=clean(migrate(o).o).d;history=data.chat||[];persist();if(data.lang)$('lang').value=data.lang;render();renderChat();
-snap=null;try{localStorage.removeItem(SNAP)}catch(e){}$('undoImport').classList.add('hidden');$('settingsStatus').textContent='Datele de dinaintea importului au fost restaurate.'}
-function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stringify({...data,token:undefined},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='bingo-date.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const L=load();data=L.d;history=data.chat||[];note(L.msg);
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){data=clean(migrate(o).o).d;history=data.chat||[];render();renderChat()}}});
+// Schimbăm profilul afișat numai după scrierea noii stări în cheia principală.
+function useProfile(next,replacing=true){
+ profileGeneration++;
+ if(replacing||vehicleKey()!==vehicleKey(next.car)||data.car?.vin!==next.car?.vin||data.endpoint!==next.endpoint||data.token!==next.token){
+  chatGeneration++;$('msg').value=''
+ }
+ data=next;history=data.chat||[];
+ if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}
+ render();renderChat()
+}
+function showUndo(){
+ $('undoImport').classList.toggle('hidden',!parse(readKey(SNAP)))
+}
+function importData(inp){
+ const f=inp.files&&inp.files[0],st=t=>$('settingsStatus').textContent=t;
+ inp.value='';if(!f)return;
+ if(f.size>MAX_IMPORT)return st('Fișierul este prea mare (maximum 8 MB). Datele existente nu au fost modificate.');
+ const r=new FileReader();
+ r.onerror=()=>st('Fișierul nu a putut fi citit.');
+ r.onload=()=>{
+  const o=parse(r.result);
+  if(!o)return st('Fișier JSON invalid. Datele existente nu au fost modificate.');
+  const m=migrate(o);
+  if(m.newer)return st('Fișierul provine dintr-o versiune mai nouă. Actualizează aplicația înainte de import. Datele existente nu au fost modificate.');
+  if(!confirm('Înlocuiești datele actuale cu cele din fișier? Exportă-le întâi dacă vrei să le păstrezi.'))return;
+  const c=clean(m.o);
+  // Un import nu poate muta un cod de acces salvat către alt server.
+  delete c.d.token;
+  if(data.token&&(data.endpoint||'')===(c.d.endpoint||''))c.d.token=data.token;
+  const previous=readKey(SNAP);
+  if(!storageOk)return st('Import oprit. Stocarea locală nu permite o copie de recuperare.');
+  try{localStorage.setItem(SNAP,JSON.stringify(data))}
+  catch{return st('Import oprit. Copia de recuperare nu a putut fi salvată. Verifică spațiul disponibil.')}
+  if(!persist(c.d)){
+   // Păstrăm inclusiv posibilitatea de a anula un import anterior.
+   try{
+    if(previous===null)localStorage.removeItem(SNAP);
+    else localStorage.setItem(SNAP,previous)
+   }catch{
+    showUndo();
+    return st('Import oprit. Profilul activ s-a păstrat, dar copia de recuperare anterioară nu a putut fi repusă.')
+   }
+   return st('Import oprit. Profilul activ nu a fost înlocuit. Verifică stocarea locală.')
+  }
+  useProfile(c.d);showUndo();
+  st('Datele au fost importate'+(c.bad.length?'. Valori invalide ignorate: '+c.bad.join(', '):'')+'. Datele anterioare pot fi recuperate cu „Anulează importul”.')
+ };
+ r.readAsText(f)
+}
+function undoImport(){
+ const st=t=>$('settingsStatus').textContent=t,o=parse(readKey(SNAP));
+ if(!o)return st('Nu există date anterioare importului.');
+ const m=migrate(o);
+ if(m.newer)return st('Copia provine dintr-o versiune mai nouă. Actualizează aplicația înainte de restaurare.');
+ if(!confirm('Revii la datele de dinaintea importului? Modificările făcute după import vor fi înlocuite.'))return;
+ const next=clean(m.o).d;
+ if(!persist(next))return st('Restaurarea nu a reușit. Copia a fost păstrată. Verifică spațiul și încearcă din nou.');
+ useProfile(next);
+ try{localStorage.removeItem(SNAP)}
+ catch{return st('Datele au fost restaurate. Copia de recuperare nu a putut fi eliminată.')}
+ showUndo();st('Datele de dinaintea importului au fost restaurate.')
+}
+function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stringify({...data,token:undefined},null,2)],{type:'application/json'});if(blob.size>MAX_IMPORT)note('Exportul depășește 8 MB. Păstrează și aplicația actuală. Fișierul nu poate fi reimportat aici.');a.href=URL.createObjectURL(blob);a.download='bingo-date.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const L=load();data=L.d;history=data.chat||[];note(L.msg);showUndo();
+addEventListener('storage',e=>{if(e.key===SNAP||e.key===null)showUndo();if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){
+ const m=migrate(o);
+ if(m.newer){storageOk=false;profileGeneration++;chatGeneration++;note('Date mai noi în altă filă. Salvarea este oprită. Actualizează aplicația.');return}
+ useProfile(clean(m.o).d,false)
+}}});
 if(storageOk&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 // BIN-9: PWA. Service worker-ul ține interfața în cache; actualizarea se aplică doar când utilizatorul o cere.
 let swNou=null,swCerut=false;
-function aplicaActualizarea(){if(!swNou)return;persist();swCerut=true;$('updateBtn').disabled=true;swNou.postMessage({tip:'ACTUALIZEAZA'})}
+function aplicaActualizarea(){if(!swNou||!persist())return;swCerut=true;$('updateBtn').disabled=true;swNou.postMessage({tip:'ACTUALIZEAZA'})}
 if(!standalone&&'serviceWorker' in navigator&&isSecureContext&&/^https?:$/.test(location.protocol)){
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swCerut){swCerut=false;location.reload()}});
 addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{

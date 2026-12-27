@@ -8,7 +8,10 @@
 <div id="notice" class="notice hidden" role="alert"></div><div id="update" class="notice hidden" role="status">Este disponibilă o versiune nouă a aplicației. Datele tale rămân salvate. <button id="updateBtn" type="button" data-on="click:aplicaActualizarea">Actualizează</button></div>
 <div id="setup" class="screen"><div class="panel stack"><div class="brand"><img src="icons/bingo-192.png" width="56" height="56" alt=""><h1>BINGO</h1></div>
 <p>Alege limba de întâmpinare.</p><select id="lang" aria-label="Limba aplicației"><option value="ro">Română</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select><button data-on="click:start">Continuă</button><span class="muted">Versiunea de test v0.7.9</span></div></div>
-<div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1><p class="muted">Completează marca, modelul, anul și kilometrajul.</p><div class="two"><label>Marcă<input id="make" maxlength="40" autocapitalize="characters" autocomplete="off"></label>
+<div id="profile" class="screen hidden"><div class="panel stack"><h1>Profilul mașinii</h1>
+<div id="garageBox" hidden><label>Mașinile mele<select id="garageChoice"></select></label>
+<p id="garageHelp" class="muted"></p><small class="muted">După salvare, alertele se programează doar pentru mașina activă.</small></div>
+<p class="muted">Completează marca, modelul, anul și kilometrajul.</p><div class="two"><label>Marcă<input id="make" maxlength="40" autocapitalize="characters" autocomplete="off"></label>
 <label>Model<input id="model" maxlength="40" autocapitalize="characters" autocomplete="off"></label></div>
 <div class="two"><label>An fabricație<input id="year" type="number" min="0" inputmode="numeric"></label>
 <label>Kilometraj<input id="km" type="number" min="0" inputmode="numeric"></label></div>
@@ -34,6 +37,9 @@
 <div class="two"><label>Cutie<select id="gear"><option value="">Alege</option><option>Manuală</option><option>Automată</option><option>CVT</option><option>Robotizată</option></select></label>
 <label>Tracțiune<select id="drive"><option value="">Alege</option><option>Față</option><option>Spate</option><option>AWD</option><option>4×4</option></select></label></div>
 </div></details>
+<div id="historyBox" hidden><label>Cărei mașini îi aparține istoricul?
+<select id="historyChoice"><option value="">Alege înainte de salvare</option><option value="keep">Aceasta e mașina. Păstrez istoricul pentru VIN-ul introdus.</option><option value="new">E altă mașină. Încep un profil separat.</option></select></label>
+<small class="muted">Jurnalul, punctele, documentele și conversația rămân împreună. Poți păstra și fotografia la corectarea seriei.</small></div>
 <p id="profileErr" class="status small" role="alert"></p><button data-on="click:saveProfile">Salvează și continuă</button>
 <button id="anuleazaProfil" class="secondary hidden" data-on="click:cancelProfile">Anulează</button></div></div>
 <div id="app" class="screen hidden"><header><div><h1><button id="wordmark" aria-label="BINGO · semnificația numelui">BINGO</button></h1><div id="car" class="muted"></div></div>

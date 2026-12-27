@@ -178,8 +178,7 @@ window.Atelier=(()=>{
 // Fotografie separată pe vehicul, doar în baza locală. Fișierul nu intră în profil, export sau Club.
 (()=>{
  let db,record,selected='',run=0;
- const model=()=>{
-  const c=data.car||{};
+ const model=(c=data.car||{})=>{
   return 'garaj:'+JSON.stringify([vehicleKey(c),c.vin||'',c.generation||'',c.bodyType||'',c.color||'',c.colorCode||''])
  };
  const hint=t=>{$('photoStatus').textContent=t};
@@ -196,7 +195,7 @@ window.Atelier=(()=>{
   const database=await openDB();
   return new Promise((resolve,reject)=>{
    const tx=database.transaction('pictures',action==='get'?'readonly':'readwrite'),store=tx.objectStore('pictures');
-   const request=action==='put'?store.put(value,key):store[action](key);
+   const request=action==='put'||action==='add'?store[action](value,key):store[action](key);
    tx.oncomplete=()=>resolve(request.result);tx.onabort=tx.onerror=()=>reject(Error())
   })
  }
@@ -252,7 +251,18 @@ window.Atelier=(()=>{
   const key=model();try{await stored('delete',null,key);if(model()!==key)return;record=null;run++;$('photoView').width=0;showPhoto(false);hint('Fotografie eliminată.')}
   catch{hint('Ștergerea fotografiei nu a reușit.')}
  };
- window.BingoPhoto={save,catalog:(action,value)=>stored(action,value,'catalog'),refresh:()=>{if(selected!==model())draw().catch(()=>showPhoto(false))}};
+ // O corecție de VIN nu mută și nu șterge imaginea de la cheia veche.
+ async function recoverVin(previous){
+  const to=model(),from=model(previous);
+  try{
+   const [old,now]=await Promise.all([stored('get',null,from),stored('get',null,to)]);
+   if(!old||old.model!==from||now||to!==model())return;
+   if(!confirm('Folosești și fotografia de dinainte de corectarea VIN-ului? Originalul rămâne salvat.'))return;
+   await stored('add',{file:old.file,model:to},to);
+   if(to===model())await draw()
+  }catch{if(to===model())$('savedImage').textContent='Fotografia anterioară a rămas la seria inițială.'}
+ }
+ window.BingoPhoto={save,recoverVin,catalog:(action,value)=>stored(action,value,'catalog'),refresh:()=>{if(selected!==model())draw().catch(()=>showPhoto(false))}};
 
 })();
 window.Atelier.refresh();

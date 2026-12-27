@@ -43,7 +43,7 @@
   let ok=false;
   try{
    localStorage.setItem(k,'test');
-   ok=localStorage.getItem(k)==='test'&&storageOk&&!saveFailed
+   ok=localStorage.getItem(k)==='test'&&storageOk&&!saveFailed&&!backupFailed
   }catch{}finally{try{localStorage.removeItem(k)}catch{ok=false}}
   set('checkStorage',ok?'Scriere și citire reușite':'Salvarea nu este sigură. Exportă datele.',ok?'ok':'warn');
   const motion=window.BingoIntro;

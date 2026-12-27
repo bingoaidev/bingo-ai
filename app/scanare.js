@@ -1,8 +1,8 @@
 // Fotografiile și textul brut nu se salvează în profil sau în jurnal.
 window.BingoScan=(()=>{
- let running,source,timeout,revision=0,carTag;
+ let running,source,timeout,revision=0,scanGeneration,carTag;
  const tag=()=>vehicleKey();
- const list=()=>Array.isArray(data.receipts)?data.receipts.filter(r=>r&&typeof r==='object').slice(0,100):[];
+ const list=()=>Array.isArray(data.receipts)?data.receipts.filter(r=>r&&typeof r==='object'):[];
  const displayDate=s=>dateStr(s)?s.split('-').reverse().join('.'):'';
  const status=t=>{$('scanStatus').textContent=t};
  const warn=t=>{$('reviewError').textContent=t};
@@ -19,7 +19,7 @@ window.BingoScan=(()=>{
   status('');warn('')
  }
  for(const button of document.querySelectorAll('button.scan'))button.onclick=()=>{
-  reset();carTag=tag();$('kind').value=button.closest('#docs')?'rca':'invoice';
+  reset();scanGeneration=profileGeneration;carTag=tag();$('kind').value=button.closest('#docs')?'rca':'invoice';
   $('scanner').showModal();$('scanner').scrollTop=0
  };
  $('scanner').addEventListener('close',reset);
@@ -110,7 +110,7 @@ window.BingoScan=(()=>{
   }catch{fail()}
  };
  $('confirmScan').onclick=()=>{
-  if(tag()!==carTag)return warn('Profilul s-a schimbat. Redeschide scanarea.');
+  if(scanGeneration!==profileGeneration||tag()!==carTag)return warn('Profilul s-a schimbat. Redeschide scanarea.');
   const policy=$('kind').value==='rca',row={kind:$('kind').value,car:tag()};
   const changes={},total=$('amount').value.trim(),old=data;
   if(total){row.amount=amount(total);if(!row.amount)return warn('Verifică suma în lei.')}
@@ -134,8 +134,9 @@ window.BingoScan=(()=>{
    }
   }
   if(list().some(x=>JSON.stringify({...x,car:previousKey(x.car)})===JSON.stringify(row)))return warn('Acest document este deja în istoric.');
+  if(list().filter(r=>previousKey(r.car)===tag()).length>=100)return warn('Ai deja 100 de documente pentru această mașină. Exportă o copie și eliberează un loc.');
   if(Object.keys(changes).some(k=>data[k]&&data[k]!==changes[k])&&!confirm('Înlocuiești datele existente și recalculezi alertele?'))return;
-  data={...data,...changes,receipts:[row,...list()].slice(0,100)};
+  data={...data,...changes,receipts:[row,...list()]};
   const gained=policy?0:window.BingoWeek.invoice(row,$('wasOil').checked,old);
   if(!persist()){data=old;return warn('Salvarea nu a reușit. Datele anterioare au fost păstrate.')}
   render();$('scanner').close();tab(policy?'docs':'maintenance');
@@ -144,14 +145,16 @@ window.BingoScan=(()=>{
  };
  function refresh(){
   const box=$('receipts');box.replaceChildren();
-  list().forEach((r,i)=>{
+  list().forEach(r=>{
    if(previousKey(r.car)!==tag())return;
    const card=document.createElement('div'),b=document.createElement('button'),p=document.createElement('p');
    card.className='entry';p.textContent=[r.kind==='rca'?'RCA · expirare':str(r.job,80),displayDate(str(r.date,10)),r.meter?km(r.meter):'',r.amount?str(r.amount,16)+' lei':''].filter(Boolean).join(' · ');
    b.className='link';b.textContent='Șterge';
    b.onclick=()=>{
     if(!confirm('Elimini această înregistrare din istoric? Termenele salvate rămân neschimbate.'))return;
-    data.receipts=list().filter((_,j)=>i!==j);persist();refresh()
+    if(previousKey(r.car)!==tag()||!list().includes(r))return;
+    const next={...data,receipts:list().filter(x=>x!==r)};
+    if(persist(next)){data=next;refresh()}
    };
    card.append(p,b);box.append(card)
   });

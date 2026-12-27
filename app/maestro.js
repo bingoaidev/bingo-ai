@@ -64,7 +64,9 @@ window.BingoWeek=(()=>{
   else if([kinds.oil,kinds.service].includes($('workJob').value))$('workJob').value=''
  }
  $('workKind').onchange=hint;
+ let workGeneration;
  for(const btn of document.querySelectorAll('.logWork'))btn.onclick=()=>{
+  workGeneration=profileGeneration;
   btn.closest('dialog')?.close();$('workForm').reset();
   $('workError').textContent='';$('workDate').max=$('workDate').value=local();
   $('workDate').min=Math.max(1990,Number(data.car.year)||1990)+'-01-01';
@@ -73,6 +75,7 @@ window.BingoWeek=(()=>{
  $('workForm').onsubmit=e=>{
   e.preventDefault();
   const fail=text=>{$('workError').textContent=text};
+  if(workGeneration!==profileGeneration)return fail('Profilul s-a schimbat. Redeschide jurnalul.');
   const item={kind:$('workKind').value,job:str($('workJob').value,80),date:dateStr($('workDate').value),meter:intStr($('workKm').value,...LIM.km)};
   const raw=$('workCost').value.trim().replace(',','.'),next=dateStr($('workNext').value);
   if(!valid(item)||!item.meter||Number(item.meter)>Number(data.car.km))return fail('Verifică lucrarea, data și kilometrajul.');

@@ -1,8 +1,7 @@
-name: Verificare compilare Android
+name: Verificare Android · Garaj 0.7.9
 on:
   push:
-    branches: [ui-premium-turcoaz]
-    paths: ['.github/workflows/verificare-android.yml']
+    branches: [verificare-android-garaj-079-20261227]
 permissions:
   contents: read
 
@@ -72,9 +71,11 @@ jobs:
           done
           test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 10
           test "$(grep -Ec '^assets/public/auto/[a-z0-9-]+[.]jpg$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 30
-          unzip -p "$apk" assets/public/pornire.js | cmp - ../app/pornire.js
+          for f in app.js atelier.js confidentialitate.html maestro.js scanare.js termene.js verificare.js pornire.js; do
+            unzip -p "$apk" "assets/public/$f" | cmp - "../app/$f"
+          done
+          unzip -p "$apk" assets/public/index.html | cmp - www/index.html
           unzip -p "$apk" assets/public/nativ.js | cmp - www/nativ.js
-          unzip -p "$apk" assets/public/verificare.js | cmp - ../app/verificare.js
           unzip -p "$apk" assets/public/clipuri/injector.webm | cmp - ../app/clipuri/injector.webm
           for photo in ../app/auto/*.jpg; do
             unzip -p "$apk" "assets/public/auto/${photo##*/}" | cmp - "$photo"
