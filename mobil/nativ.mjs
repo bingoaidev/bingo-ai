@@ -54,6 +54,7 @@ function init(){
       last=start?key:'';
       status.textContent=start?'Notificări locale active. Zile programate – '+count+'.':'Notificările locale au fost oprite.';
     }catch(error){
+      last='';
       status.textContent=error.message?.startsWith('Permite')?error.message:'Actualizarea programului nu a fost confirmată. Verifică permisiunile din Android.';
     }finally{
       label();toggle.disabled=false;busy=false;window.BingoChecks?.local();
@@ -61,6 +62,9 @@ function init(){
     }
   }
   function refresh(){
+    // Prima permisiune poate fi încă în așteptare când se schimbă profilul.
+    // Recalculăm după răspuns, fără a solicita din nou accesul.
+    if(busy){queued=true;return}
     if(!enabled())return;
     clearTimeout(timer);
     timer=setTimeout(()=>apply(),250);

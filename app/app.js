@@ -163,7 +163,7 @@ function switchSchedule(c){
  if(Object.keys(schedules).length)next.schedules=schedules;else delete next.schedules;
  return next
 }
-let editing,editingKey,editGeneration=0,profileGeneration=0,chatGeneration=0;
+let editing,editingKey,editGeneration=0,profileGeneration=0;
 const carLabel=c=>garageId(c.garageId)?'Profil '+c.garageId.slice(-4).toUpperCase():'Profil inițial';
 function editedDetails(base,c,target){
  return Object.keys(c).some(k=>!['make','model','year','vin','garageId'].includes(k)&&c[k]!==base[k]&&c[k]!==target[k])
@@ -279,8 +279,8 @@ function render(){
 }
 function refreshAI(){
  const ep=aiEndpoint(),ok=Boolean(ep&&validEndpoint(ep));
- $('aiInfo').textContent=!navigator.onLine?'Ești offline. Pentru chat ai nevoie de internet.':ok?'Înainte de a trimite, verifică dacă mesajul conține date personale.':'Adaugă adresa serverului în Setări pentru a primi răspunsuri AI.';
- $('configureAI').classList.toggle('hidden',ok)
+ $('aiInfo').textContent=location.protocol==='file:'?'Acest fișier oferă acces local la garaj. Pentru chatul BINGO folosește aplicația Android sau versiunea web.':!navigator.onLine?'Ești offline. Pentru chat ai nevoie de internet.':ok?'Înainte de a trimite, verifică dacă mesajul conține date personale.':'Adaugă adresa serverului în Setări pentru a primi răspunsuri AI.';
+ $('configureAI').classList.toggle('hidden',ok||location.protocol==='file:')
 }
 function tab(id){
  const sections=['garage','assistant','docs','maintenance','parts','settings'];
@@ -292,6 +292,7 @@ function tab(id){
  });
  $('mapNotice').textContent='';
  $('chatForm').classList.toggle('selected',id==='assistant');
+ if(id!=='assistant')window.BingoLocal?.clear();
  if(id!=='assistant'&&document.activeElement===$('msg'))$('msg').blur();
  window.scrollTo(0,0);
  if(id!=='settings')window.BingoChecks?.reset();
@@ -300,10 +301,13 @@ function tab(id){
 addEventListener('online',refreshAI);addEventListener('offline',refreshAI);
 
 function saveSettings(){data.personality=$('personality').value;data.name=str($('agentName').value,30)||'BINGO';const proposed=$('endpoint').value.trim().slice(0,500);
+const oldEndpoint=data.endpoint||'',oldToken=data.token||'';
 const changed=Boolean(data.token&&proposed!==(data.endpoint||''));
 if(changed)$('token').value='';
 data.endpoint=proposed;
-const tk=str($('token').value,200);if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?(changed?'Ai schimbat serverul. Introdu codul acestui server, dacă este necesar.':''):'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
+const tk=str($('token').value,200);
+if(oldEndpoint!==proposed||oldToken!==tk){stopChat();renderChat()}
+if(tk)data.token=tk;else delete data.token;const ok=!data.endpoint||validEndpoint(data.endpoint);$('settingsStatus').textContent=ok?(changed?'Ai schimbat serverul. Introdu codul acestui server, dacă este necesar.':''):'Atenție: adresa serverului AI trebuie să înceapă cu https:// sau să fie /api/chat.';persist();render()}
 function saveDates(){
 const bd=[],bo=[];
 for(const k of ['rca','itp','rov','service']){
@@ -399,31 +403,92 @@ $('openMap').addEventListener('click',()=>{
 });
 addEventListener('online',()=>{$('mapNotice').textContent=''});
 function renderChat(){const c=$('chat');while(c.children.length>1)c.lastChild.remove();for(const m of history)bubble(m.content,m.role==='user'?'me':'bot')}
-// BIN-7: cereri AI cu limită de timp, fără trimiteri simultane, erori clare în română.
-const TIMEOUT_MS=30000,ISTORIC_TRIMIS=20;let busy=false;
+// O singură cerere activă. Bugetul include JSON-ul complet, măsurat în UTF-8.
+const TIMEOUT_MS=30000,ISTORIC_TRIMIS=20,CHAT_BYTES=32*1024;
+let activeChat=null;
 function aiEndpoint(){return data.endpoint||(!standalone&&/\.workers\.dev$/i.test(location.hostname)?'/api/chat':'')}
 function validEndpoint(u){if(/^\/api\/[\w\/-]*$/.test(u))return !standalone;try{const url=new URL(u);return url.protocol==='https:'&&!url.username&&!url.password&&!url.hash}catch(e){return false}}
-function errMsg(status,j){const m=j&&j.error&&typeof j.error.message==='string'?j.error.message.slice(0,300):'';return m||({401:'Cod de acces lipsă sau greșit. Verifică Setările.',403:'Serverul AI a refuzat cererea.',404:'Adresa serverului AI nu există. Verifică Setările.',413:'Mesajul este prea lung.',429:'Prea multe mesaje într-un timp scurt. Așteaptă puțin și încearcă din nou.'}[status]||(status>=500?'Serverul AI are o problemă temporară. Încearcă din nou.':'Cererea către serverul AI a eșuat (cod '+status+').'))}
-function setBusy(b){busy=b;const btn=$('chatForm').querySelector('button');btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');$('state').textContent=b?'BINGO caută un răspuns…':''}
-async function send(){if(busy)return;let message=$('msg').value.trim();if(!message||window.openLearning?.(message))return;openAssistant();$('msg').value='';bubble(message,'me');toInput();if(!navigator.onLine){bubble('Ești offline. Datele mașinii rămân disponibile, dar AI necesită internet.','bot');toInput();return}const ep=aiEndpoint();if(!ep){bubble('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.','bot');toInput();return}
-if(!validEndpoint(ep)){bubble('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).','bot');toInput();return}
-const sentGeneration=chatGeneration;setBusy(true);const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),TIMEOUT_MS);try{const h={'Content-Type':'application/json'};if(data.token)h.Authorization='Bearer '+data.token;
-const {make,model,year,km}=data.car||{};
-const payload={message,history:history.slice(-ISTORIC_TRIMIS),car:{make,model,year,km}};
-if(data.personality)payload.personality=data.personality;
-let res=await fetch(ep,{method:'POST',headers:h,body:JSON.stringify(payload),signal:ctl.signal,redirect:'error'});let json=null;try{json=await res.json()}catch(e){}
-if(sentGeneration!==chatGeneration)return;
-if(!res.ok){bubble(errMsg(res.status,json),'bot');toInput();return}
-if(!json||typeof json.reply!=='string'||!json.reply.trim()){bubble('Serverul AI a trimis un răspuns într-un format necunoscut.','bot');toInput();return}
-bubble(json.reply,'bot');toInput();history.push({role:'user',content:message.slice(0,4000)},{role:'assistant',content:json.reply.slice(0,4000)});history=history.slice(-MAXCHAT);data.chat=history;persist();render()}
-catch(e){if(sentGeneration!==chatGeneration)return; bubble(e&&e.name==='AbortError'?'Serverul AI nu a răspuns în '+TIMEOUT_MS/1000+' de secunde. Încearcă din nou.':'Nu s-a putut contacta serverul AI. Verifică conexiunea la internet și adresa din Setări.','bot');toInput()}
-finally{clearTimeout(tm);setBusy(false)}}
+function errMsg(status,j){
+ const m=typeof j?.error?.message==='string'?j.error.message.slice(0,300):'';
+ return m||({401:'Cod de acces lipsă sau greșit. Verifică Setările.',403:'Serverul AI a refuzat cererea.',404:'Adresa serverului AI nu există. Verifică Setările.',413:'Mesajul este prea lung.',429:'Prea multe mesaje într-un timp scurt. Așteaptă puțin și încearcă din nou.'}[status]||(status>=500?'Serverul AI are o problemă temporară. Încearcă din nou.':'Cererea către serverul AI a eșuat (cod '+status+').'))
+}
+function setBusy(b){
+ const btn=$('chatForm').querySelector('[type=submit]');
+ btn.disabled=b;btn.setAttribute('aria-busy',b?'true':'false');
+ $('state').textContent=b?'BINGO caută un răspuns…':''
+}
+function stopChat(){
+ const previous=activeChat;activeChat=null;
+ previous?.abort();setBusy(false);
+ $('msg').value='';$('chatContext').textContent='';
+ window.BingoLocal?.clear()
+}
+function chatBody(message){
+ const {make,model,year,km}=data.car||{};
+ const payload={message,history:history.slice(-ISTORIC_TRIMIS),car:{make,model,year,km}};
+ if(data.personality)payload.personality=data.personality;
+ const encoder=new TextEncoder();
+ let body=JSON.stringify(payload);
+ // Eliminăm doar din copia de trimis. Nu lăsăm o replică fără întrebarea ei.
+ while(encoder.encode(body).length>CHAT_BYTES&&payload.history.length){
+  payload.history.shift();
+  while(payload.history[0]?.role==='assistant')payload.history.shift();
+  body=JSON.stringify(payload)
+ }
+ return {body,shortened:payload.history.length<Math.min(history.length,ISTORIC_TRIMIS)}
+}
+async function send(){
+ if(activeChat)return;
+ const input=$('msg'),draft=input.value,message=draft.trim();
+ if(!message)return;
+ openAssistant();
+ $('chatContext').textContent='';
+ if(message.length<=2000&&window.openLearning?.(message))return;
+ const fail=t=>{
+  if(!input.value)input.value=draft;
+  bubble(t,'bot');toInput()
+ };
+ bubble(message.slice(0,2000)+(message.length>2000?'…':''),'me');toInput();
+ if(message.length>2000)return fail('Mesajul depășește 2000 de caractere. Scurtează-l înainte de trimitere.');
+ if(!navigator.onLine)return fail('Ești offline. Poți verifica datele din garaj fără internet. Mesajul rămâne aici până îl trimiți.');
+ const ep=aiEndpoint();
+ if(!ep)return fail('Conexiunea AI nu este configurată. Adaugă adresa unui backend securizat în Setări.');
+ if(!validEndpoint(ep))return fail('Adresa serverului trebuie să înceapă cu https:// (sau să fie /api/chat pe Cloudflare Workers).');
+ if(location.protocol==='file:'&&new URL(ep,location.href).pathname==='/api/chat')
+  return fail('Pentru chatul BINGO deschide aplicația Android sau versiunea web. Fișierul local nu poate accesa serverul BINGO.');
+ const {body,shortened}=chatBody(message);
+ if(shortened)$('chatContext').textContent='Am inclus doar mesajele recente care încap în cerere. Istoricul local rămâne disponibil.';
+ const ctl=activeChat=new AbortController();
+ const timer=setTimeout(()=>ctl.abort(),TIMEOUT_MS);
+ input.value='';setBusy(true);
+ try{
+  const headers={'Content-Type':'application/json'};
+  if(data.token)headers.Authorization='Bearer '+data.token;
+  const res=await fetch(ep,{method:'POST',headers,body,signal:ctl.signal,redirect:'error',
+   credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+  if(activeChat!==ctl)return;
+  const json=await res.json().catch(()=>null);
+  if(activeChat!==ctl)return;
+  if(ctl.signal.aborted)throw ctl.signal.reason;
+  if(!res.ok)return fail(errMsg(res.status,json));
+  if(typeof json?.reply!=='string'||!json.reply.trim())return fail('Serverul AI a trimis un răspuns într-un format necunoscut.');
+  bubble(json.reply,'bot');toInput();
+  history=[...history,{role:'user',content:message},{role:'assistant',content:json.reply.slice(0,4000)}].slice(-MAXCHAT);
+  data.chat=history;persist();render()
+ }catch{
+  if(activeChat!==ctl)return;
+  fail(ctl.signal.aborted?'Serverul AI nu a răspuns în '+TIMEOUT_MS/1000+' de secunde. Încearcă din nou.':'Nu s-a putut contacta serverul AI. Verifică conexiunea la internet și adresa din Setări.')
+ }finally{
+  clearTimeout(timer);
+  if(activeChat===ctl){activeChat=null;setBusy(false)}
+ }
+}
 function findPart(){const q=$('partQuery').value.trim();if(!q)return;if(!navigator.onLine){$('partStatus').textContent='Nu există conexiune la internet.';return}const c=data.car||{};const term=[c.make,c.model,c.year,q,'piese auto'].filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank','noopener,noreferrer');$('partStatus').textContent='Căutarea a fost deschisă în browser.'}
 // Schimbăm profilul afișat numai după scrierea noii stări în cheia principală.
 function useProfile(next,replacing=true){
  profileGeneration++;
  if(replacing||vehicleKey()!==vehicleKey(next.car)||data.car?.vin!==next.car?.vin||data.endpoint!==next.endpoint||data.token!==next.token){
-  chatGeneration++;$('msg').value=''
+  stopChat()
  }
  data=next;history=data.chat||[];
  if(data.lang){$('lang').value=data.lang;document.documentElement.lang=data.lang}
@@ -485,7 +550,7 @@ function exportData(){let a=document.createElement('a'),blob=new Blob([JSON.stri
 const L=load();data=L.d;history=data.chat||[];note(L.msg);showUndo();
 addEventListener('storage',e=>{if(e.key===SNAP||e.key===null)showUndo();if(e.key===KEY&&e.newValue){const o=parse(e.newValue);if(o){
  const m=migrate(o);
- if(m.newer){storageOk=false;profileGeneration++;chatGeneration++;note('Date mai noi în altă filă. Salvarea este oprită. Actualizează aplicația.');return}
+ if(m.newer){storageOk=false;profileGeneration++;stopChat();note('Date mai noi în altă filă. Salvarea este oprită. Actualizează aplicația.');return}
  useProfile(clean(m.o).d,false)
 }}});
 if(storageOk&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

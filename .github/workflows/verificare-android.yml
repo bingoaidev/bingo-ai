@@ -1,7 +1,7 @@
-name: Verificare Android · Garaj 0.7.9
+name: Verificare Android · Asistent 0.7.9
 on:
   push:
-    branches: [verificare-android-garaj-079-20261227]
+    branches: [verificare-android-asistent-079-20261228]
 permissions:
   contents: read
 
@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
@@ -33,6 +34,17 @@ jobs:
         run: |
           npm ci --no-fund --no-audit
           npm test
+      - name: Compilare Garaj pentru verificarea actualizării
+        run: |
+          parent=a809c81219a4997ea2b4fdd6aead7a0ae17e744a
+          test "$(git rev-parse HEAD^)" = "$parent"
+          mkdir "$RUNNER_TEMP/garaj-surse"
+          git -C .. archive "$parent" | tar -x -C "$RUNNER_TEMP/garaj-surse"
+          cd "$RUNNER_TEMP/garaj-surse/mobil"
+          npm ci --no-fund --no-audit
+          npm run pregateste
+          (cd android && ./gradlew --no-daemon :app:assembleDebug)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/garaj-control.apk"
       - name: Compilare Android de test
         run: |
           test -f "$ANDROID_HOME/platforms/android-36/android.jar"
@@ -71,7 +83,7 @@ jobs:
           done
           test "$(grep -Ec '^assets/public/clipuri/[a-z]+[.]webm$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 10
           test "$(grep -Ec '^assets/public/auto/[a-z0-9-]+[.]jpg$' "$RUNNER_TEMP/continut-bingo.txt")" -eq 30
-          for f in app.js atelier.js confidentialitate.html maestro.js scanare.js termene.js verificare.js pornire.js; do
+          for f in app.js asistent.js stil.css atelier.js confidentialitate.html maestro.js scanare.js termene.js verificare.js pornire.js; do
             unzip -p "$apk" "assets/public/$f" | cmp - "../app/$f"
           done
           unzip -p "$apk" assets/public/index.html | cmp - www/index.html
@@ -87,6 +99,10 @@ jobs:
         if: always()
         working-directory: .
         run: |
+          rm -f "$RUNNER_TEMP/garaj-control.apk"
+          if [ -d "$RUNNER_TEMP/garaj-surse" ]; then
+            find "$RUNNER_TEMP/garaj-surse" -type f -name '*.apk' -delete
+          fi
           if [ -d mobil/android ]; then
             find mobil/android -type f -name '*.apk' -delete
           fi

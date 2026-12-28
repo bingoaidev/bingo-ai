@@ -64,3 +64,45 @@
   finally{clearTimeout(tm);$('vinLookup').disabled=false}
  }
 })();
+
+// Aceste răspunsuri vin exclusiv din profilul activ. Nu ajung în istoricul AI.
+window.BingoLocal=(()=>{
+ const controls=[...document.querySelectorAll('#quickGarage [data-local]')];
+ const box=$('garageAnswer'),summary=$('garageSummary'),action=$('garageAction');
+ const date=iso=>iso.split('-').reverse().join('.');
+ let selected='';
+ function clear(){
+  selected='';box.hidden=true;summary.textContent='';action.onclick=null;
+  for(const btn of controls)btn.setAttribute('aria-expanded','false')
+ }
+ function showLocal(id){
+  const closing=selected===id;
+  clear();
+  if(closing)return;
+  selected=id;
+  for(const btn of controls)btn.setAttribute('aria-expanded',String(btn.dataset.local===id));
+  let lines=[];
+  if(id==='docs'){
+   const due=['rca','itp','rov','service'].map(k=>({key:k,...stareTermen(k)}))
+    .filter(x=>x.n!==null).sort((a,b)=>a.n-b.n);
+   lines=due.map(x=>(NUME_DOC[x.key]||'Revizie')+' · '+date(data[x.key])+'\n'+x.t);
+   if(!lines.length)lines.push('Nu ai încă termene salvate pentru această mașină.');
+   action.textContent='Vezi actele și polițele';action.onclick=()=>tab('docs')
+  }else if(id==='oil'){
+   const oil=stareUlei(data.oil,data.interval,data.car?.km);
+   if(data.oil)lines.push('Ultimul schimb · '+km(data.oil));
+   if(oil.r!=null)lines.push('Următorul schimb · '+km(Number(data.car.km)+oil.r)+
+    (data.interval?'':' (interval implicit de 10.000 km)'));
+   lines.push(oil.t||'Adaugă kilometrajul de la ultimul schimb și intervalul potrivit mașinii tale.');
+   action.textContent='Verifică intervalul în Revizii';action.onclick=()=>tab('maintenance')
+  }else{
+   const row=window.BingoWeek.latest();
+   lines.push(row?'Ultima lucrare · '+date(row.date)+'\n'+row.job+(row.meter?' · '+km(row.meter):''):'Nu ai înregistrat încă lucrări pentru această mașină.');
+   action.textContent=row?'Deschide jurnalul':'Înregistrează o lucrare';
+   action.onclick=()=>row?$('openLog').click():$('garage').querySelector('.logWork').click()
+  }
+  box.hidden=false;summary.textContent=lines.join('\n\n')
+ }
+ for(const btn of controls)btn.onclick=()=>showLocal(btn.dataset.local);
+ return {clear}
+})();

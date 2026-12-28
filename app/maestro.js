@@ -243,5 +243,9 @@ window.BingoWeek=(()=>{
  };
  $('duelClub').onclick=()=>{$('duel').close();$('openClub').click()};
  refresh();
- return {refresh,medals,saveMedals,displayPins,pins,invoice,score,csv}
+ function latest(){
+  const item=rows().reduce((best,row)=>!best||row.date>best.date?row:best,null);
+  return item?{job:item.job,date:item.date,meter:item.meter}:null
+ }
+ return {refresh,medals,saveMedals,displayPins,pins,invoice,score,csv,latest}
 })();

@@ -27,7 +27,13 @@ export async function syncNotifications(plugin,notifications,askPermission=false
     const ids=new Set(res.notifications.map(n=>n.id));
     if(!notifications.every(n=>ids.has(n.id)))throw Error('Unele notificări nu au putut fi confirmate.');
   }
-  if(cancel.length)await plugin.cancel({notifications:cancel});
+  if(cancel.length){
+    await plugin.cancel({notifications:cancel});
+    const pending=(await plugin.getPending()).notifications;
+    if(pending.some(n=>isOurs(n.id)&&!wanted.has(n.id))){
+      throw Error('Anularea notificărilor vechi nu a fost confirmată.');
+    }
+  }
   return notifications.length;
 }
 

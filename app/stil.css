@@ -324,3 +324,14 @@ blockquote{border-left:2px solid var(--copper);padding-left:9px;color:var(--sub)
 .server-test p:empty,#sampleResult:empty{display:none}
 #testQuestion{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--raised);gap:10px}
 #answerTest{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Răspunsuri din datele locale ale mașinii */
+#quickGarage{min-width:0;border-block:1px solid var(--line);padding-block:14px}
+.quickCaption,.quickActions{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.quickCaption{font-weight:680;flex-wrap:wrap;margin-bottom:12px}
+.quickCaption span{color:var(--sub);font-size:13px;font-weight:450}
+.quickActions button{background:var(--raised);border:1px solid #44474d;color:var(--ink);flex:1;padding:11px 2px;font-size:14px;font-weight:600;display:grid;place-items:center;gap:5px}
+.quickActions button[aria-expanded=true]{border-color:var(--copper);background:#382b23}
+.quickActions svg{width:21px;height:21px;color:var(--copper);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#garageSummary{font-size:15px;line-height:1.5;white-space:pre-line;padding-top:15px}
+#garageAction{text-align:left;padding:8px 0;font-size:15px}

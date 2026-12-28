@@ -122,7 +122,10 @@
       if(stop) {
         if(sub) {
           await post(sub,[]);
-          await sub.unsubscribe();
+          const removed=await sub.unsubscribe();
+          // Unele browsere întorc false dacă abonamentul a dispărut deja.
+          // Păstrăm cererea de oprire până la confirmarea ambelor operații.
+          if(!removed && await registration.pushManager.getSubscription())throw new Error('abonament');
         }
         setPref(null);lastSync='';
         status.textContent='Notificările acestui browser sunt oprite.';
@@ -152,6 +155,7 @@
     }catch(error) {
       if(created)await created.unsubscribe().catch(()=>{});
       const messages={
+        abonament:'Programul a fost șters de pe server, dar browserul a păstrat abonamentul.',
         stocare:'Datele nu pot fi salvate pe dispozitiv.',
         cod:'Ai nevoie de serverul BINGO pe aceeași adresă și de codul de acces din Setări.',
         server:'Serverul de notificări nu este configurat sau nu răspunde.',

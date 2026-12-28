@@ -46,7 +46,8 @@ adb shell settings put global transition_animation_scale 0
 # Păstrăm durata implicită a animațiilor din aplicație.
 apkdir=android/app/build/outputs/apk
 app=ro.bingoai.garaj.test
-adb install -t "$apkdir/debug/app-debug.apk"
+# Începem cu versiunea Garaj compilată din părintele verificat.
+adb install -t "$RUNNER_TEMP/garaj-control.apk"
 adb install -t "$apkdir/androidTest/debug/app-debug-androidTest.apk"
 adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS
 run_check() {
@@ -57,5 +58,7 @@ run_check() {
 }
 run_check initial
 adb shell am force-stop "$app"
+echo 'Instalare peste Garaj, fără ștergerea datelor'
+adb install -t -r "$apkdir/debug/app-debug.apk"
 run_check restored
-echo 'Android 15 OK · pornire, profil, revenire, stocare, notificare și programări'
+echo 'Android 15 OK · actualizare Garaj → Asistent, date izolate, pornire, profil, revenire, stocare, notificare și programări'

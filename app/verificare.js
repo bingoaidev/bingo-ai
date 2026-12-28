@@ -103,6 +103,7 @@
    }
    const result=await res.json().catch(()=>null);
    if(controller!==ctrl||!sameSettings())return;
+   if(ctrl.signal.aborted)throw ctrl.signal.reason;
    if(ask){
     const reply=typeof result?.reply==='string'?result.reply.trim().slice(0,600):'';
     return set(what,reply?'Răspuns de probă · '+reply:'Serverul nu a returnat un răspuns valid.',reply?'ok':'warn')

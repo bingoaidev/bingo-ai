@@ -66,3 +66,14 @@ test('Proba separată nu activează, nu anulează și nu dublează termenele',as
  await syncNotifications(p,[]);
  assert.deepEqual([...p.pending.keys()],[9,PROBA]);
 });
+test('O anulare incompletă nu confirmă oprirea și poate fi repetată',async()=>{
+ const p=plugin();
+ await syncNotifications(p,program([event(15),event(17)]));
+ const cancel=p.cancel;
+ p.cancel=async()=>{};
+ await assert.rejects(syncNotifications(p,[]),/Anularea/);
+ assert.equal(p.pending.size,3);
+ p.cancel=cancel;
+ assert.equal(await syncNotifications(p,[]),0);
+ assert.deepEqual([...p.pending.keys()],[9]);
+});
