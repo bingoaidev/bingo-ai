@@ -45,10 +45,13 @@ def verify():
     if (get(prefix+'subdomain') or {}).get('subdomain')!='workj2564':
         stop('destinație neconfirmată')
     cfg=get(prefix+'scripts/'+TARGET+'/settings') or {}
-    names={x.get('name') for x in cfg.get('bindings',[])}
-    if not {'CONTROL_ACCES','PROBA_PANA','AI'}<=names or cfg.get('migration_tag') or 'CONTOR_PROBA' in names:
-        stop('configurația anterioară nu corespunde sau proba este deja instalată')
-    print('BINGO · cont unic și Worker de control anterior confirmate')
+    bindings={x.get('name'):x for x in cfg.get('bindings',[])}
+    quota=bindings.get('CONTOR_PROBA',{})
+    if (not {'CONTROL_ACCES','PROBA_PANA','AI','LIMITA_CHAT','CONTOR_PROBA'}<=bindings.keys()
+        or quota.get('type')!='durable_object_namespace' or quota.get('class_name')!='ContorZilnic'
+        or quota.get('script_name') not in (None,'',TARGET) or cfg.get('migration_tag') not in (None,'proba079')):
+        stop('contorul instalat nu a fost confirmat')
+    print('BINGO · cont unic, aceeași destinație și contor de probă existente')
     return account,free
 
 if __name__=='__main__':

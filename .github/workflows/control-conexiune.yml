@@ -21,7 +21,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: python3 worker/control/cont.py
   verificare:
-    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && github.event.before == '66cf142b57866f7839a539e2d5c122b4ad4275ae' && startsWith(github.event.head_commit.message, 'UNICA079:')
+    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && github.event.before == 'edf64d409cbe1633080d485676524dbc16e681b5' && startsWith(github.event.head_commit.message, 'CORS079:')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -43,6 +43,7 @@ jobs:
           cd worker
           npm ci --ignore-scripts --no-fund --no-audit
           node --test test/proba-unica.test.js control/stare.test.mjs
+          python3 control/test_preflight.py
           node test/proba-unica-local.mjs
           node_modules/.bin/wrangler deploy --dry-run --config control/unica.jsonc
       - name: Simulare offline în Chrome, resurse Android
