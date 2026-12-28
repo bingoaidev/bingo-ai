@@ -21,7 +21,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: python3 worker/control/cont.py
   verificare:
-    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && startsWith(github.event.head_commit.message, 'SIM079:')
+    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && github.event.before == '66cf142b57866f7839a539e2d5c122b4ad4275ae' && startsWith(github.event.head_commit.message, 'UNICA079:')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -51,3 +51,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/navigator"
           "$RUNNER_TEMP/navigator/bin/pip" install --disable-pip-version-check playwright==1.56.0
           "$RUNNER_TEMP/navigator/bin/python3" worker/control/simulare.py
+
+      - name: Acces temporar exclusiv pe Workerul de control expirat
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_LOG: log
+          PLAN_CONFIRMAT: workers-free
+        run: python3 worker/control/temporar.py
+      - name: Verificare acces și întrebare prestabilită o singură dată
+        run: |
+          python3 worker/control/preflight.py
+          "$RUNNER_TEMP/navigator/bin/python3" worker/control/intrebare.py "$RUNNER_TEMP/unica-079"
+      - name: Eliminarea codului de probă din mediul temporar
+        if: always()
+        run: rm -f "$RUNNER_TEMP/unica-079"
