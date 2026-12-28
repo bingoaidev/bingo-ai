@@ -1,0 +1,12 @@
+{
+  "name": "bingo-ai-control-52269538376",
+  "main": "unica.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled":false},
+  "ai": {"binding":"AI"},
+  "ratelimits": [{"name":"LIMITA_CHAT","namespace_id":"1079","simple":{"limit":10,"period":60}}],
+  "durable_objects": {"bindings":[{"name":"CONTOR_PROBA","class_name":"ContorZilnic"}]},
+  "migrations": [{"tag":"proba079","new_sqlite_classes":["ContorZilnic"]}]
+}

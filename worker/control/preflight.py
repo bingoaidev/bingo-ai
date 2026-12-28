@@ -1,8 +1,7 @@
 """Verifică negocierea CORS înainte de verificarea din Chrome."""
-import http.client,time,os
-run_id=os.environ['GITHUB_RUN_ID']
-assert run_id.isdecimal()
-host='bingo-ai-control-'+run_id+'.workj2564.workers.dev'
+import http.client,time
+from cont import TARGET
+host=TARGET+'.workj2564.workers.dev'
 def check(origin,expected):
     conn=http.client.HTTPSConnection(host,timeout=8)
     try:

@@ -20,3 +20,34 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: python3 worker/control/cont.py
+  verificare:
+    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && startsWith(github.event.head_commit.message, 'SIM079:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CI: 'true'
+      CAPACITOR_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_HIDE_BANNER: 'true'
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Teste locale, contor SQLite și simularea împachetării
+        run: |
+          cd worker
+          npm ci --ignore-scripts --no-fund --no-audit
+          node --test test/proba-unica.test.js control/stare.test.mjs
+          node test/proba-unica-local.mjs
+          node_modules/.bin/wrangler deploy --dry-run --config control/unica.jsonc
+      - name: Simulare offline în Chrome, resurse Android
+        run: |
+          (cd mobil && npm ci --no-fund --no-audit && npm run pregateste)
+          python3 -m venv "$RUNNER_TEMP/navigator"
+          "$RUNNER_TEMP/navigator/bin/pip" install --disable-pip-version-check playwright==1.56.0
+          "$RUNNER_TEMP/navigator/bin/python3" worker/control/simulare.py
