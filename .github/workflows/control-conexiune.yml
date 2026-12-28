@@ -1,0 +1,53 @@
+name: BINGO · Controlul conexiunii Android
+on:
+  push:
+    branches: [verificare-conexiune-079-20261228]
+permissions:
+  contents: read
+concurrency:
+  group: bingo-control-079-28dec26
+  cancel-in-progress: false
+jobs:
+  control:
+    if: github.repository == 'bingoaidev/bingo-ai' && github.run_attempt == 1 && startsWith(github.event.head_commit.message, 'CONTROL079:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      CAPACITOR_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_LOG: error
+      WRANGLER_HIDE_BANNER: 'true'
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Validarea serviciului separat
+        run: |
+          cd worker
+          npm ci --ignore-scripts --no-fund --no-audit
+          node --test control/stare.test.mjs
+          node_modules/.bin/wrangler deploy --dry-run --config control/wrangler.jsonc
+      - name: Interfața Android și Chrome
+        run: |
+          (cd mobil && npm ci --no-fund --no-audit && npm run pregateste)
+          google-chrome --version
+          python3 -m venv "$RUNNER_TEMP/navigator"
+          "$RUNNER_TEMP/navigator/bin/pip" install --disable-pip-version-check playwright==1.56.0
+      - name: Publicare izolată cu expirare automată a accesului
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_LOG: log
+        run: python3 worker/control/deploy.py
+      - name: Verificare CORS și stare fără inferență
+        run: |
+          python3 worker/control/preflight.py
+          "$RUNNER_TEMP/navigator/bin/python3" worker/control/browser.py "$RUNNER_TEMP/bingo-control"
+      - name: Eliminarea codului temporar de pe runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/bingo-control"

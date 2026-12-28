@@ -110,6 +110,10 @@
    }
    if(result?.service!=='bingo'||result.protocol!==1||typeof result.chat!=='boolean'||typeof result.photo!=='boolean')
     return issue('Serverul nu a confirmat versiunea BINGO pentru această verificare.');
+   if(result.mode==='control'){
+    if(result.chat||result.photo||result.aiBinding!==true)return issue('Conexiune stabilită. Configurarea de test este incompletă.');
+    return set(what,'Conexiune verificată. Chatul și analiza foto sunt oprite în acest test. Nu s-a apelat modelul AI.','ok')
+   }
    if(!result.chat)return issue('Serverul a răspuns. Configurarea AI este incompletă.');
    bound.ready=true;
    set(what,'Server accesibil. Chat configurat. Analiză foto '+(result.photo?'configurată.':'oprită.')+' Răspunsul AI se verifică separat.','ok');

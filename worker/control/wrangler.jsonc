@@ -1,0 +1,9 @@
+{
+  "name": "bingo-ai-control-079-28dec26",
+  "main": "stare.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": false }
+}
